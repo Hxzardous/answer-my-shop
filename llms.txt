@@ -1,0 +1,62 @@
+# Answer My Shop
+
+> Answer My Shop is a done-for-you 24/7 phone answering and booking service for shops and small offices. It answers a business's phone around the clock in the business's own name, books jobs into the calendar software the business already uses, texts the owner or on-call person right after every call, and sends a weekly report showing the jobs it recovered. Tagline: "Your phone, answered. Your jobs, booked. 24/7."
+
+Website: https://answermyshop.com/
+Contact email: hello@answermyshop.com
+Based in: Pennsylvania's Lehigh Valley, United States
+Service area: All of the United States (the service is delivered by phone; the customer's number is never moved or ported — calls forward to the service only when the business can't answer)
+
+## Who it's for
+
+- HVAC companies
+- Plumbing companies
+- Electrical contractors
+- Auto repair shops
+- Also serving: garage door, locksmith, appliance repair, and pest control companies
+- Healthcare offices (dental first, then medical) — a separate privacy-first tier; the first group is now forming
+- Law firms — after-hours legal intake tier
+- Light-use businesses such as salons and barbers may qualify for a lightweight tier
+
+## What the service does
+
+- 24/7 answering in the shop's name: nights, weekends, holidays, lunch hours, and daytime overflow. If the shop answers first, the service never enters the picture.
+- Missed-call text-back: a caller whose call isn't answered gets a text right away.
+- Real booking: jobs are booked directly into Jobber, Housecall Pro, and ServiceTitan for home-service shops, and Shopmonkey for auto repair — or into a plain calendar. Booking follows the windows and rules the owner sets at setup.
+- Tailored intake: callers are only asked for what that business needs. A plumber's caller is asked for the service address; an auto shop's caller is asked about the vehicle, never a home address; a dental caller is asked only for a name, callback number, and a general reason from a short list the office approves.
+- Estimate follow-up sequences (Growth plan and up).
+- Review requests after completed jobs (Growth plan and up).
+- Owner and on-call text alerts immediately after each call.
+- A weekly "Recovered Revenue" report every Monday, showing booked jobs and minute usage before any overage is billed.
+- Emergency safety rule: if a caller reports a gas smell, fire, sparking, carbon-monoxide symptoms, an injury, or medical distress, the service tells them to hang up and call 911 (and to leave the building first if they smell gas). It never troubleshoots a dangerous situation. The shop's on-call tech is alerted in parallel.
+- Honest disclosure: the greeting tells callers up front that they are speaking with the shop's answering assistant and that the call may be recorded.
+- Reliability, stated honestly: calls run on one phone network with a second on standby. The system is designed for 99.9% availability — a target, not a guarantee. After 90 days, each shop is shown its real measured availability number.
+
+## Pricing (published, exact)
+
+Monthly plans for trade shops (setup fee separate, see below):
+- Core: $799/month — 1,200 answering minutes included. For smaller shops that mainly need nights, weekends, and overflow covered.
+- Growth: $1,149/month — 2,400 answering minutes included. Adds estimate follow-up and review requests. For busy shops of roughly 3–10 trucks.
+- Volume: $1,599/month — 4,000 answering minutes included. Adds multiple locations/numbers and expanded on-call rosters. For high-call-volume shops.
+
+Other tiers:
+- Healthcare (dental & medical offices): $1,299/month — 1,000 answering minutes included.
+- Legal intake (law firms): $999/month — 800 answering minutes included.
+- Lightweight tier for light-use businesses (e.g. salons, barbers): $449/month — ask for details.
+
+Overage: $0.35 per extra minute for trade shops; $0.40 per extra minute for healthcare and legal plans. Overage is averaged over a rolling three months, and usage is shown in the Monday report before any overage is billed.
+
+One-time setup fee:
+- Trade shops: $2,500
+- Healthcare offices: $3,500
+- Law firms: $2,950
+- The setup fee is waived on a 12-month agreement (if the customer leaves early, only the pro-rated part for the months left is owed), or it can be spread over the first 3 monthly bills at no extra cost.
+- Pilot offer: the first three shops pay a $1,250 setup fee in exchange for a testimonial and shared results.
+
+Getting started: setup begins with a free after-hours audit — the service tests what happens when a customer calls the shop after hours and reports back. Setup itself takes about a week and includes roughly 50 test calls that the owner approves before going live. Customers keep their existing phone number; cancelling is done by turning call forwarding off.
+
+## Links
+
+- Website and free audit request: https://answermyshop.com/
+- Privacy policy: https://answermyshop.com/privacy
+- Email: hello@answermyshop.com

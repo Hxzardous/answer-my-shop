@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://answermyshop.com/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <!-- DEPLOYMENT DEPENDENCY: /privacy must exist as a real page before this
+       sitemap is submitted. Today the policy is a JS view at /#full-privacy.
+       Create privacy/index.html in the repo first (see SEO_AUDIT.md). -->
+  <url>
+    <loc>https://answermyshop.com/privacy</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>
