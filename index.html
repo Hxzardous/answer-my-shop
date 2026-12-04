@@ -261,20 +261,32 @@
         border: 1px solid rgba(233,155,45,0.5); border-radius: 999px; padding: 3px 12px;
       }
 
-      /* Sample report */
+      /* Sample report — blank template mock */
       .report {
         margin-top: 44px; background: var(--navy-card); border: 1px solid rgba(255,255,255,0.1);
-        border-radius: var(--radius); padding: 28px; display: grid;
-        grid-template-columns: 1fr 2fr; gap: 28px; align-items: center;
+        border-radius: var(--radius); padding: 30px 32px;
       }
-      @media (max-width: 760px) { .report { grid-template-columns: 1fr; } }
+      @media (max-width: 480px) { .report { padding: 24px 20px; } }
+      .report-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+        gap: 8px 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.14);
+      }
       .report h3 { color: #fff; font-size: 1.7rem; font-weight: 600; }
-      .report .rsub { color: var(--on-navy-soft); margin-top: 8px; font-size: 0.99rem; }
-      .report-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-      @media (max-width: 480px) { .report-nums { grid-template-columns: 1fr; } }
-      .rnum { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 16px; }
-      .rnum .v { font-family: "Barlow Condensed", sans-serif; font-size: 2rem; font-weight: 700; color: var(--amber); line-height: 1.05; }
-      .rnum .l { color: var(--on-navy-soft); font-size: 0.9rem; margin-top: 4px; }
+      .report .rweek { color: var(--on-navy-soft); font-size: 1rem; white-space: nowrap; }
+      .report .rblank {
+        display: inline-block; width: 118px; margin-left: 8px;
+        border-bottom: 2px solid rgba(255,255,255,0.38);
+      }
+      .rrow {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+        padding: 15px 2px; border-bottom: 1px dashed rgba(255,255,255,0.09);
+      }
+      .rrow .rl { color: var(--on-navy); font-size: 1.02rem; font-weight: 500; }
+      .rrow .rv {
+        font-family: "Barlow Condensed", sans-serif; font-size: 1.55rem; font-weight: 700;
+        color: var(--amber); line-height: 1; letter-spacing: 0.14em;
+      }
+      .report .rcap { color: var(--on-navy-soft); font-size: 0.9rem; margin-top: 16px; }
 
       /* Trades */
       .trades { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -388,17 +400,25 @@
       .setup li { padding-left: 26px; position: relative; font-size: 1rem; }
       .setup li::before { content: "✓"; position: absolute; left: 2px; color: var(--amber); font-weight: 700; }
       .other-tiers {
-        margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch;
       }
-      @media (max-width: 760px) { .other-tiers { grid-template-columns: 1fr; } }
-      .tier-note {
-        background: var(--surface); border: 1px dashed var(--amber-deep); border-radius: var(--radius);
-        padding: 24px 26px;
+      @media (max-width: 900px) { .other-tiers { grid-template-columns: 1fr; } }
+      .plan h3.long { font-size: 1.32rem; line-height: 1.25; }
+      .plan .pcopy { margin-top: 16px; margin-bottom: 26px; }
+      .plan .pcopy p { color: var(--ink-soft); font-size: 0.98rem; }
+      .plan .pcopy p + p { margin-top: 10px; }
+      .plan-lite {
+        margin-top: 20px; background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: var(--radius); padding: 20px 26px; box-shadow: var(--shadow);
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px;
       }
-      @media (prefers-color-scheme: dark) { .tier-note { border-color: var(--amber); } }
-      .tier-note h3 { font-size: 1.4rem; font-weight: 600; }
-      .tier-note .tp { font-family: "Barlow Condensed", sans-serif; font-size: 1.9rem; font-weight: 700; margin: 4px 0 6px; }
-      .tier-note p { color: var(--ink-soft); font-size: 0.98rem; }
+      .plan-lite .pl-name {
+        font-family: "Barlow Condensed", sans-serif; font-size: 1.5rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap;
+      }
+      .plan-lite .pl-name .amt { color: var(--amber-deep); }
+      @media (prefers-color-scheme: dark) { .plan-lite .pl-name .amt { color: var(--amber); } }
+      .plan-lite p { color: var(--ink-soft); font-size: 0.98rem; flex: 1 1 340px; }
       .fineprint { margin-top: 22px; color: var(--ink-soft); font-size: 0.95rem; max-width: 62em; }
 
       /* Audit */
@@ -523,6 +543,117 @@
       .foot-links a { color: var(--on-navy); text-decoration: none; padding: 8px 2px; display: inline-block; min-height: 40px; }
       .foot-links a:hover { color: var(--amber); }
       .foot-fine { margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; max-width: 70em; }
+
+      /* ---------- Pip chat ---------- */
+      .pip-sr {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+      @keyframes pip-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } to { opacity: 1; transform: none; } }
+      @keyframes pip-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes pip-blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+      .pip-btn {
+        position: fixed; right: 20px; bottom: 20px; z-index: 40;
+        width: 64px; height: 64px; border-radius: 50%; padding: 0; cursor: pointer;
+        background: var(--navy-deep); border: 2.5px solid var(--amber);
+        box-shadow: var(--shadow-lift); overflow: hidden;
+        animation: pip-in 0.5s ease 0.8s backwards;
+        transition: transform 0.15s ease;
+      }
+      .pip-btn:hover { transform: translateY(-2px) scale(1.04); }
+      .pip-btn img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+      .pip-panel {
+        position: fixed; right: 20px; bottom: 96px; z-index: 40;
+        width: min(380px, calc(100vw - 24px)); height: min(600px, calc(100dvh - 116px));
+        display: flex; flex-direction: column; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow-lift); animation: pip-up 0.22s ease;
+      }
+      .pip-panel[hidden] { display: none; }
+      .pip-head {
+        display: flex; align-items: center; gap: 12px; flex: none;
+        background: var(--navy-deep); color: #fff; padding: 12px 14px;
+      }
+      .pip-head img {
+        width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover;
+        border: 2px solid var(--amber); background: var(--navy-deep);
+      }
+      .pip-head-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+      .pip-title { font-family: "Barlow Condensed", sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.02em; }
+      .pip-sub { font-size: 0.8rem; color: var(--on-navy-soft); }
+      .pip-close {
+        margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 9px;
+        background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #fff;
+        font-size: 1rem; line-height: 1; cursor: pointer;
+      }
+      .pip-close:hover { border-color: #fff; }
+      .pip-msgs {
+        flex: 1; overflow-y: auto; padding: 14px; background: var(--paper);
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .pip-msg {
+        max-width: 86%; padding: 10px 13px; border-radius: 14px;
+        font-size: 0.95rem; line-height: 1.45; overflow-wrap: break-word;
+      }
+      .pip-msg p { margin: 0; }
+      .pip-msg p + p { margin-top: 8px; }
+      .pip-bot {
+        align-self: flex-start; background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-bottom-left-radius: 4px;
+      }
+      .pip-user {
+        align-self: flex-end; background: var(--navy); color: #fff;
+        border-bottom-right-radius: 4px;
+      }
+      .pip-typing { display: inline-flex; gap: 5px; align-items: center; padding: 14px 16px; }
+      .pip-typing span {
+        width: 7px; height: 7px; border-radius: 50%; background: var(--ink-soft);
+        opacity: 0.35; animation: pip-blink 1s infinite;
+      }
+      .pip-typing span:nth-child(2) { animation-delay: 0.15s; }
+      .pip-typing span:nth-child(3) { animation-delay: 0.3s; }
+      .pip-cta {
+        display: inline-block; margin-top: 10px; background: var(--amber); color: #201503;
+        font: inherit; font-size: 0.92rem; font-weight: 700; border: none; border-radius: 9px;
+        padding: 10px 16px; min-height: 44px; cursor: pointer;
+      }
+      .pip-cta:hover { background: #f2ab47; }
+      .pip-chips {
+        flex: none; display: flex; flex-wrap: wrap; gap: 8px;
+        padding: 10px 12px 2px; background: var(--surface); border-top: 1px solid var(--line);
+      }
+      .pip-chip {
+        border: 1.5px solid var(--amber-deep); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 0.88rem;
+        font-weight: 600; cursor: pointer; min-height: 36px;
+      }
+      @media (prefers-color-scheme: dark) { .pip-chip { border-color: var(--amber); } }
+      .pip-chip:hover { background: var(--amber-soft); }
+      .pip-inputrow {
+        flex: none; display: flex; gap: 8px; padding: 10px 12px;
+        background: var(--surface);
+      }
+      .pip-inputrow input {
+        flex: 1; min-width: 0; height: 44px; padding: 10px 12px; font: inherit; font-size: 1rem;
+        border: 1.5px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink);
+      }
+      .pip-inputrow input:focus { outline: 3px solid var(--amber); outline-offset: 1px; border-color: var(--amber-deep); }
+      .pip-send {
+        flex: none; min-height: 44px; padding: 0 16px; border: none; border-radius: 9px;
+        background: var(--amber); color: #201503; font: inherit; font-weight: 700; cursor: pointer;
+      }
+      .pip-send:hover { background: #f2ab47; }
+      .pip-foot {
+        flex: none; margin: 0; padding: 0 12px 10px; background: var(--surface);
+        font-size: 0.78rem; color: var(--ink-soft); text-align: center;
+      }
+      @media (max-width: 560px) {
+        .pip-panel {
+          left: 0; right: 0; bottom: 0; width: auto;
+          height: min(80dvh, 680px); max-height: 80dvh;
+          border-radius: 18px 18px 0 0; border-bottom: none;
+        }
+      }
     </style>
     <script>document.documentElement.className += ' js';</script>
     <script type="application/ld+json">
@@ -878,15 +1009,16 @@
             </div>
           </div>
 
-          <div class="report" role="img" aria-label="Illustrative example of the Monday report, showing the format: calls answered, jobs booked, and estimated revenue recovered.">
-            <div>
-              <h3>The Monday “Recovered Revenue” Report</h3>
-              <p class="rsub">One page, dollars first. This example shows the format — yours arrives every Monday with your shop's real numbers.</p>
-            </div>
-            <div class="report-nums" aria-hidden="true">
-              <div class="rnum"><div class="v">[your calls]</div><div class="l">calls answered</div></div>
-              <div class="rnum"><div class="v">[jobs booked]</div><div class="l">jobs booked</div></div>
-              <div class="rnum"><div class="v">[$ — figured with the average job value you give us — until you give us one, the report counts jobs, not dollars]</div><div class="l">est. revenue recovered</div></div>
+          <div class="report" role="img" aria-label="Blank template of the Monday Recovered Revenue report, showing the format: calls answered, jobs booked, and estimated revenue recovered. Your report arrives every Monday with your shop's real numbers filled in.">
+            <div aria-hidden="true">
+              <div class="report-head">
+                <h3>The Monday “Recovered Revenue” Report</h3>
+                <p class="rweek">Week of<span class="rblank"></span></p>
+              </div>
+              <div class="rrow"><span class="rl">Calls answered</span><span class="rv">——</span></div>
+              <div class="rrow"><span class="rl">Jobs booked</span><span class="rv">——</span></div>
+              <div class="rrow"><span class="rl">Estimated revenue recovered</span><span class="rv">——</span></div>
+              <p class="rcap">Shown as a blank template — yours arrives every Monday with your shop's real numbers filled in.</p>
             </div>
           </div>
         </div>
@@ -927,7 +1059,7 @@
               </ul>
             </article>
             <article class="trade">
-              <div class="t-photo"><img src="images/trade-electrical.jpg" alt="An open electrical panel with rows of breakers and neatly bundled, color-coded wiring." width="900" height="600" loading="lazy" /></div>
+              <div class="t-photo"><img src="images/trade-electrical.jpg" alt="An electrician's gloved hands fitting a breaker into an open electrical panel, lit by a warm work light at dusk." width="900" height="600" loading="lazy" /></div>
               <div class="t-head">
                 <h3>Electrical</h3>
               </div>
@@ -1085,6 +1217,35 @@
             </div>
           </div>
 
+          <div class="plan-lite">
+            <span class="pl-name">Lightweight — <span class="amt">$449</span>/mo</span>
+            <p>For light-use businesses such as salons and barbers that may qualify for a lighter plan. Ask us what's included for your business — we'll tell you honestly whether it fits, or whether a full plan serves you better.</p>
+          </div>
+
+          <div class="other-tiers">
+            <div class="plan">
+              <h3 class="long">Healthcare — dental &amp; medical offices</h3>
+              <p class="price"><span class="amt">$1,299</span> <span class="per">/ month</span></p>
+              <p class="mins">1,000 answering minutes included</p>
+              <div class="pcopy">
+                <p>Built for privacy from the ground up. We ask only for a name, a callback number, and the general reason for calling — from a short list your office approves, like a cleaning, tooth pain, or a reschedule — then offer a callback or a text back from your office. No health details, no insurance numbers, nothing clinical. Before your office goes live, every company that touches your calls must sign a privacy agreement with us — a condition of the service, not an option.</p>
+                <p>This tier's first group is now forming, starting with dental offices. If you'd like to be one of the first, ask for the free audit and we'll talk through timing honestly before anything is signed.</p>
+                <p>One-time setup is $3,500. Stay with us for 12 months and the setup fee is waived — leave early and you only owe the part of the fee for the months left. Prefer no agreement? You can spread it over your first 3 monthly bills — three monthly payments of $1,167, $1,167, and $1,166: $3,500 total, not a cent more.</p>
+              </div>
+              <a class="btn btn-navy" href="#audit">Start With a Free Audit</a>
+            </div>
+            <div class="plan">
+              <h3>Legal intake</h3>
+              <p class="price"><span class="amt">$999</span> <span class="per">/ month</span></p>
+              <p class="mins">800 answering minutes included</p>
+              <div class="pcopy">
+                <p>After-hours intake for law firms: we ask for a name, a callback number, the general type of matter, and whether it's urgent — then we pass it to your team right away. Nothing detailed or confidential is taken on an intake call. A missed call in personal injury or family law is a case that signs with someone else. Start dates run in sign-up order through our install queue — you'll get your date before you sign.</p>
+                <p>One-time setup is $2,950. Stay with us for 12 months and the setup fee is waived — leave early and you only owe the part of the fee for the months left. Prefer no agreement? You can spread it over your first 3 monthly bills — three monthly payments of $983, $983, and $984: $2,950 total, not a cent more.</p>
+              </div>
+              <a class="btn btn-navy" href="#audit">Start With a Free Audit</a>
+            </div>
+          </div>
+
           <div class="setup">
             <div>
               <h3>One-Time Setup</h3>
@@ -1107,25 +1268,7 @@
             </ul>
           </div>
 
-          <div class="other-tiers">
-            <div class="tier-note">
-              <h3>Healthcare — dental &amp; medical offices</h3>
-              <p class="tp">$1,299 <span style="font-size:1rem; font-weight:500;">/ month</span></p>
-              <p style="font-weight:600; color:var(--ink);">1,000 answering minutes included</p>
-              <p style="margin-top:6px;">Built for privacy from the ground up. We ask only for a name, a callback number, and the general reason for calling — from a short list your office approves, like a cleaning, tooth pain, or a reschedule — then offer a callback or a text back from your office. No health details, no insurance numbers, nothing clinical. Before your office goes live, every company that touches your calls must sign a privacy agreement with us — a condition of the service, not an option.</p>
-              <p style="margin-top:10px;">This tier's first group is now forming, starting with dental offices. If you'd like to be one of the first, ask for the free audit and we'll talk through timing honestly before anything is signed.</p>
-              <p style="margin-top:10px;">One-time setup is $3,500. Stay with us for 12 months and the setup fee is waived — leave early and you only owe the part of the fee for the months left. Prefer no agreement? You can spread it over your first 3 monthly bills — three monthly payments of $1,167, $1,167, and $1,166: $3,500 total, not a cent more.</p>
-            </div>
-            <div class="tier-note">
-              <h3>Legal intake</h3>
-              <p class="tp">$999 <span style="font-size:1rem; font-weight:500;">/ month</span></p>
-              <p style="font-weight:600; color:var(--ink);">800 answering minutes included</p>
-              <p style="margin-top:6px;">After-hours intake for law firms: we ask for a name, a callback number, the general type of matter, and whether it's urgent — then we pass it to your team right away. Nothing detailed or confidential is taken on an intake call. A missed call in personal injury or family law is a case that signs with someone else. Start dates run in sign-up order through our install queue — you'll get your date before you sign.</p>
-              <p style="margin-top:10px;">One-time setup is $2,950. Stay with us for 12 months and the setup fee is waived — leave early and you only owe the part of the fee for the months left. Prefer no agreement? You can spread it over your first 3 monthly bills — three monthly payments of $983, $983, and $984: $2,950 total, not a cent more.</p>
-            </div>
-          </div>
-
-          <p class="fineprint"><strong>Overage, handled honestly:</strong> extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans, averaged over a rolling 3 months so one storm week doesn't spike your bill — and your Monday report shows your usage <em>before</em> any overage is billed. No surprise invoices, ever. Start two ways: a 12-month agreement with the setup fee waived (leave early and you owe only the part for the months left), or month-to-month with the fee spread over your first 3 bills. After a 12-month agreement ends, your plan continues month-to-month. Light-use businesses (such as salons and barbers) may qualify for a $449/mo lightweight tier — ask us.</p>
+          <p class="fineprint"><strong>Overage, handled honestly:</strong> extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans, averaged over a rolling 3 months so one storm week doesn't spike your bill — and your Monday report shows your usage <em>before</em> any overage is billed. No surprise invoices, ever. Start two ways: a 12-month agreement with the setup fee waived (leave early and you owe only the part for the months left), or month-to-month with the fee spread over your first 3 bills. After a 12-month agreement ends, your plan continues month-to-month.</p>
         </div>
       </section>
 
@@ -1153,7 +1296,7 @@
             </div>
             <form class="contact" id="contactForm" novalidate>
               <h3>Request Your Free Audit</h3>
-              <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. Tell us about your shop and we'll be in touch within one business day. Prefer email? Reach us any time at <a href="mailto:hello@answermyshop.com">hello@answermyshop.com</a>.</p>
+              <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. Tell us about your shop and we'll be in touch within one business day. Prefer to write to us directly? Email <a href="mailto:hello@answermyshop.com">hello@answermyshop.com</a> any time.</p>
               <div class="form-row">
                 <div class="field">
                   <label for="f-name">Your name <span class="req" aria-hidden="true">*</span></label>
@@ -1207,7 +1350,7 @@
                 <span>Text me about my audit at the number above. Message frequency varies; message &amp; data rates may apply. Reply STOP to opt out. Consent is not a condition of service.</span>
               </label>
               <button class="btn btn-amber" type="submit">Request My Free Audit</button>
-              <p class="form-note">Submitting opens your email app with everything filled in — just press send. We reply within one business day. We never share your information.</p>
+              <p class="form-note">Submitting sends your request straight to us from this page — no email app needed. We reply within one business day. We never share your information.</p>
               <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -1329,7 +1472,7 @@
 
             <h3>Information we collect</h3>
             <ul>
-              <li><strong>From this website:</strong> the details you send through our contact form or by email — your name, shop name, trade, phone number, email address, and your message.</li>
+              <li><strong>From this website:</strong> the details you send through our contact form or by email — your name, shop name, trade, phone number, email address, and your message. Audit requests sent through the form on this site are delivered to us by FormSubmit, a form-delivery service.</li>
               <li><strong>From calls we answer for a business:</strong> only what that business needs to help the caller. That always includes a name and a callback number. Beyond that, it depends on the business. A plumber, electrician, or HVAC shop also needs the service address and what's wrong (for example, "no heat" or "water heater leaking"), because the tech comes to you. An auto repair shop needs the vehicle — year, make, and model — and what it's doing; it does not need, and we do not ask for, your home address. A dental or medical office needs only the general reason for calling, from a short list the office approves. A salon needs the service you want and a time that works for you. A law firm needs the general type of matter and whether it's urgent. Plus appointment details when something is booked. If a caller offers information a business doesn't need, we steer the conversation back and don't write it down. Calls may be recorded for quality and training, with disclosure at the start of the call.</li>
               <li><strong>From text messages:</strong> the content of text conversations related to missed-call text-back, booking confirmations, estimate follow-up, and review requests.</li>
               <li><strong>Basic website information:</strong> the kind of routine records every website keeps, like which pages were visited, so we can keep this site running and secure.</li>
@@ -1420,7 +1563,7 @@
               if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
             });
           }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-          document.querySelectorAll('.step, .feature, .trade, .safety-item, .panel, .plan, .report, .setup, .tier-note, .emergency, .contact-card, form.contact, details.faq').forEach(function (el) {
+          document.querySelectorAll('.step, .feature, .trade, .safety-item, .panel, .plan, .plan-lite, .report, .setup, .emergency, .contact-card, form.contact, details.faq').forEach(function (el) {
             el.classList.add('reveal');
             var r = el.getBoundingClientRect();
             if (r.top < window.innerHeight && r.bottom > 0) { el.classList.add('in'); }
@@ -1507,25 +1650,75 @@
             firstBad.focus();
             return;
           }
-          var subject = 'Free After-Hours Audit Request — ' + shop;
-          var lines = [
-            'Name: ' + name,
-            'Shop: ' + shop,
-            'Trade: ' + trade,
-            'Phone: ' + phone,
-            'Email: ' + email,
-            'Text me about my audit: ' + (sms ? 'Yes' : 'No'),
-            '',
-            msg ? msg : '(no additional notes)'
-          ];
-          var href = 'mailto:hello@answermyshop.com?subject=' +
-            encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-          status.className = 'form-status show ok';
+          // Send the request straight from this page — FormSubmit delivers it to our
+          // inbox. If that send fails for any reason, fall back to composing an email
+          // in the visitor's own email app: the exact behavior this form had before.
+          var submitBtn = form.querySelector('button[type="submit"]');
+          var mailtoFallback = function () {
+            var subject = 'Free After-Hours Audit Request — ' + shop;
+            var lines = [
+              'Name: ' + name,
+              'Shop: ' + shop,
+              'Trade: ' + trade,
+              'Phone: ' + phone,
+              'Email: ' + email,
+              'Text me about my audit: ' + (sms ? 'Yes' : 'No'),
+              '',
+              msg ? msg : '(no additional notes)'
+            ];
+            var href = 'mailto:hello@answermyshop.com?subject=' +
+              encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+            status.className = 'form-status show ok';
+            status.style.background = '';
+            status.style.color = '';
+            status.style.border = '';
+            status.textContent = 'Your email app should open with your audit request ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn\'t open, no problem — email us directly at hello@answermyshop.com and we\'ll take it from there.';
+            window.location.href = href;
+          };
+          if (!window.fetch) { mailtoFallback(); return; }
+          status.className = 'form-status show';
           status.style.background = '';
           status.style.color = '';
           status.style.border = '';
-          status.textContent = 'Your email app should open with your audit request ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn\'t open, no problem — email us directly at hello@answermyshop.com and we\'ll take it from there.';
-          window.location.href = href;
+          status.textContent = 'Sending your audit request…';
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+          fetch('https://formsubmit.co/ajax/hello@answermyshop.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              name: name,
+              shop: shop,
+              trade: trade,
+              phone: phone,
+              email: email,
+              message: msg ? msg : '(no additional notes)',
+              texting_consent: sms ? 'yes' : 'no',
+              _subject: 'Free After-Hours Audit Request — ' + shop,
+              _template: 'table'
+            })
+          }).then(function (res) {
+            if (!res.ok) { throw new Error('Form send failed'); }
+            return res.json().catch(function () { return {}; });
+          }).then(function (data) {
+            if (data && (data.success === false || data.success === 'false')) { throw new Error('Form send failed'); }
+            form.innerHTML = '';
+            var done = document.createElement('div');
+            done.className = 'form-status show ok';
+            done.style.marginTop = '0';
+            var h = document.createElement('h3');
+            h.style.marginBottom = '8px';
+            h.textContent = 'Request received';
+            var p = document.createElement('p');
+            p.textContent = 'Got it — your audit request is in. We\'ll be in touch within one business day.';
+            done.appendChild(h);
+            done.appendChild(p);
+            form.appendChild(done);
+            done.setAttribute('tabindex', '-1');
+            done.focus();
+          }).catch(function () {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Request My Free Audit'; }
+            mailtoFallback();
+          });
         });
 
         // Privacy policy: full policy lives in its own view (becomes /privacy at deployment)
@@ -1554,6 +1747,295 @@
           if (a && privacyPage && !privacyPage.hidden) { showHome(); }
         });
         if (window.location.hash === '#full-privacy' || window.location.pathname.indexOf('/privacy') !== -1) { showPrivacy(); }
+      })();
+    </script>
+
+    <!-- ============ PIP CHAT (on-page only — nothing typed here is sent or stored) ============ -->
+    <button class="pip-btn" id="pipBtn" type="button" aria-label="Chat with Pip, our automated helper" aria-expanded="false" aria-controls="pipPanel">
+      <img src="images/mascot-pip.webp" alt="" width="240" height="240" />
+    </button>
+    <div class="pip-panel" id="pipPanel" role="dialog" aria-label="Chat with Pip, our automated helper" hidden>
+      <div class="pip-head">
+        <img src="images/mascot-pip.webp" alt="" width="240" height="240" />
+        <div class="pip-head-txt">
+          <span class="pip-title">Ask Pip</span>
+          <span class="pip-sub">Automated helper — answers instantly, day or night</span>
+        </div>
+        <button class="pip-close" id="pipClose" type="button" aria-label="Close chat">✕</button>
+      </div>
+      <div class="pip-msgs" id="pipMsgs" aria-live="polite"></div>
+      <div class="pip-chips" id="pipChips" role="group" aria-label="Suggested questions"></div>
+      <form class="pip-inputrow" id="pipForm">
+        <label class="pip-sr" for="pipInput">Type your question for Pip</label>
+        <input id="pipInput" type="text" autocomplete="off" placeholder="Ask about pricing, plans, how it works…" />
+        <button class="pip-send" type="submit">Send</button>
+      </form>
+      <p class="pip-foot">This chat stays on this page — nothing you type is sent or stored.</p>
+    </div>
+
+    <script>
+      (function () {
+        // Pip — Answer My Shop's on-page automated helper. Everything runs in the
+        // visitor's own browser: answers come only from what this page publishes,
+        // and nothing typed here is sent anywhere or stored.
+        var pipBtn = document.getElementById('pipBtn');
+        var pipPanel = document.getElementById('pipPanel');
+        if (!pipBtn || !pipPanel) return;
+        var pipClose = document.getElementById('pipClose');
+        var pipMsgs = document.getElementById('pipMsgs');
+        var pipChips = document.getElementById('pipChips');
+        var pipForm = document.getElementById('pipForm');
+        var pipInput = document.getElementById('pipInput');
+        var pipStarted = false;
+        var pipFlow = null; // 'trade' | 'volume' while the plan finder is running
+        var pipTrade = null;
+
+        var MAIN_CHIPS = ['Pricing', 'Which plan fits my shop?', 'How does it work?', 'Is it safe for emergencies?', 'How fast can we start?'];
+        var TRADE_CHIPS = ['HVAC', 'Plumbing', 'Electrical', 'Auto repair', 'Other'];
+        var VOLUME_CHIPS = ['Under 100', '100–300', '300–600', 'Over 600', 'Not sure'];
+
+        function scrollMsgs() { pipMsgs.scrollTop = pipMsgs.scrollHeight; }
+        function addUser(text) {
+          var d = document.createElement('div');
+          d.className = 'pip-msg pip-user';
+          d.textContent = text;
+          pipMsgs.appendChild(d);
+          scrollMsgs();
+        }
+        function addBot(paras, ctaLabel) {
+          var d = document.createElement('div');
+          d.className = 'pip-msg pip-bot';
+          paras.forEach(function (p) {
+            var el = document.createElement('p');
+            el.textContent = p;
+            d.appendChild(el);
+          });
+          if (ctaLabel) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pip-cta';
+            b.textContent = ctaLabel;
+            b.addEventListener('click', goToAudit);
+            d.appendChild(b);
+          }
+          pipMsgs.appendChild(d);
+          scrollMsgs();
+        }
+        function showChips(list) {
+          pipChips.innerHTML = '';
+          list.forEach(function (label) {
+            var c = document.createElement('button');
+            c.type = 'button';
+            c.className = 'pip-chip';
+            c.textContent = label;
+            c.addEventListener('click', function () { send(label); });
+            pipChips.appendChild(c);
+          });
+        }
+        function showTyping() {
+          var d = document.createElement('div');
+          d.className = 'pip-msg pip-bot pip-typing';
+          d.setAttribute('aria-hidden', 'true');
+          for (var i = 0; i < 3; i++) { d.appendChild(document.createElement('span')); }
+          pipMsgs.appendChild(d);
+          scrollMsgs();
+          return d;
+        }
+        function goToAudit() {
+          var pp = document.getElementById('privacyPage');
+          if (pp && !pp.hidden) {
+            var back = pp.querySelector('[data-home-link]');
+            if (back) { back.click(); }
+          }
+          closePip();
+          setTimeout(function () {
+            var target = document.getElementById('audit');
+            if (target) {
+              var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+            }
+          }, 60);
+        }
+        function openPip() {
+          pipPanel.hidden = false;
+          pipBtn.setAttribute('aria-expanded', 'true');
+          if (!pipStarted) {
+            pipStarted = true;
+            addBot(["Hi, I'm Pip — the automated helper for Answer My Shop. I can answer quick questions about pricing, plans, and how the service works, right here on this page. What would you like to know?"]);
+            showChips(MAIN_CHIPS);
+          }
+          pipInput.focus();
+        }
+        function closePip() {
+          pipPanel.hidden = true;
+          pipBtn.setAttribute('aria-expanded', 'false');
+          pipBtn.focus();
+        }
+        pipBtn.addEventListener('click', function () {
+          if (pipPanel.hidden) { openPip(); } else { closePip(); }
+        });
+        pipClose.addEventListener('click', closePip);
+        document.addEventListener('keydown', function (e) {
+          if ((e.key === 'Escape' || e.key === 'Esc') && !pipPanel.hidden) { closePip(); }
+        });
+
+        function say(paras, cta) { return { paras: paras, cta: cta || null, chips: MAIN_CHIPS }; }
+
+        var PRICING = ["Every price is published right on this page — no “call for a quote.” Core is $799/mo with 1,200 answering minutes included. Growth is $1,149/mo with 2,400 minutes. Volume is $1,599/mo with 4,000 minutes.", "Healthcare offices are $1,299/mo (1,000 minutes) and legal intake is $999/mo (800 minutes). Extra minutes are $0.35 each for trade shops and $0.40 each on healthcare and legal plans, averaged over a rolling 3 months — and your Monday report shows usage before any overage is billed.", "Want me to find the plan that fits your shop? Tap “Which plan fits my shop?” below."];
+        var MINUTES = ["Core includes 1,200 answering minutes a month, Growth 2,400, and Volume 4,000. Healthcare includes 1,000 and legal intake 800.", "If you go over, extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans — averaged over a rolling 3 months, so one storm week doesn't spike your bill. Your Monday report shows your usage before any overage is billed, so you'll never open a surprise invoice from us."];
+        var SETUP_FEE = ["Setup is a one-time fee: $2,500 for trade shops, $3,500 for healthcare offices, and $2,950 for law firms.", "You choose how to handle it. Sign a 12-month agreement and the fee is waived — leave early and you owe only the part for the months left. Or go month-to-month and spread it over your first 3 bills: trades $833, $833, and $834; healthcare $1,167, $1,167, and $1,166; legal $983, $983, and $984 — each adds up to the exact fee, not a cent more.", "Our first three pilot shops pay $1,250 instead, in exchange for a testimonial and shared results."];
+        var SETUP_PROCESS = ["Setup is mostly a conversation with you: your services, where you'll travel, the prices we're allowed to mention, what counts as an emergency, who should get alerted after hours, and exactly what to ask your callers — only what your business needs, set trade by trade.", "Then we build it, hook it into your calendar, and run about 50 test calls — emergencies, price-shoppers, noisy backgrounds, people who interrupt — for you to approve. Kickoff to live usually takes one to two weeks."];
+        var HOW = ["Here's the short version. Your number stays exactly as it is — we never port it. Calls that ring unanswered, hit a busy line, or come in after the hours you choose forward to us instead of voicemail.", "We answer in your shop's name, ask only what your business needs, book the job into your system, and text you the details the moment the call ends. When you or your office picks up, we never enter the picture.", "Before you go live, we build the flow around your services and rules and run about 50 test calls for your sign-off."];
+        var SAFETY = ["Yes — emergencies are where our rules are strictest. If a caller reports a gas smell, a fire, sparking or smoke, carbon-monoxide symptoms, an injury, or medical distress, the service stops and tells them, plainly: “Hang up and call 911. If you smell gas, leave the building first, then call from outside.”", "It never troubleshoots a dangerous situation or walks a caller through a repair. Your on-call tech is alerted in parallel — but the 911 instruction always comes first, and the rule is tested before your shop goes live."];
+        var TIMELINE = ["Kickoff to live usually takes one to two weeks. The build and the test calls set most of the pace, and your texting registration can take a few business days on its own — we'd rather give you the honest range than a fast promise."];
+        var BOOKING = ["Yes — with one honest difference by platform. We book directly into Jobber and Shopmonkey, in the booking windows and with the rules you set during setup.", "With ServiceTitan, we create the booking in its bookings queue with the caller's details and the window they chose — your dispatcher sees it immediately and confirms it on the board.", "Housecall Pro works differently: the path it sets up for outside services is its leads inbox, so the caller's details land there the moment the call ends and you get a text — your office confirms the time. That connection needs Housecall Pro's MAX plan; we'll confirm your plan during setup, before anything is signed. And if you run on a plain calendar, we can book there too."];
+        var REVIEWS = ["Review requests come with the Growth and Volume plans. After a completed job, your customer gets a friendly text asking for a review.", "We know the job is finished because your system tells us — Jobber, Shopmonkey, ServiceTitan, and Housecall Pro all report completed jobs to us on their own. If you don't run one of those systems, we send you a short list each day and you tap the jobs that are done — the text only goes out for work that's actually finished. Every customer gets asked the same way."];
+        var ESTIMATES = ["Estimate follow-up comes with the Growth and Volume plans. Quotes that went quiet get polite, scheduled follow-up texts until the customer answers one way or the other — the job you already drove out and priced shouldn't die in an inbox.", "Follow-ups run off the estimates in your system once it's connected during setup. If you don't use one of those systems, we work from the list of estimates you give us."];
+        var REPORT = ["Every Monday you get a one-page Recovered Revenue report: calls answered, jobs booked, after-hours saves, and what they're worth in dollars — figured with the average job value you give us. Until you give us one, the report counts jobs, not dollars.", "It also shows your minute usage before any overage is billed."];
+        var TEXTBACK = ["If a caller hangs up before we connect, they get an automatic text right away: “Sorry we missed you — how can we help?” Many reply by text — a hang-up becomes a conversation instead of a lost job. It comes with every plan."];
+        var NUMBER = ["You keep your number — always. It stays with your current provider, on your trucks, your cards, and Google, exactly as it is today. We never port or take ownership of it.", "Calls simply forward to us when you can't answer, using a feature your phone line already has. And if you ever leave, turning forwarding off makes your calls entirely yours again in seconds — no hostage numbers."];
+        var DAYTIME = ["Nothing changes during the day. If you or your office picks up, we never enter the picture — callers just talk to you.", "We only receive calls that ring unanswered, hit a busy line, or come in after the hours you choose. Many shops also forward during lunch or when the office is out on jobs. You control the rules, and you can change them any time."];
+        var CANTHANDLE = ["Then it doesn't guess. The service takes a careful message — who's calling, what they need, the best callback number — and texts you or your on-call person immediately. Anything outside the flows you approved comes straight to a human: you."];
+        var IDENTITY = ["I'm Pip — an automated helper, not a person. I answer the quick questions right here on this page, using only what's published on it.", "Anything I can't answer goes to a real person: email hello@answermyshop.com and the team replies within one business day. And on actual customer calls, the service says up front that it's the shop's answering assistant and that the call may be recorded."];
+        var VOICE = ["Callers hear your shop's name and a natural, professional voice. We use the best-sounding voice we can put in front of your customers — and whichever voice it is, it has to pass the same test battery before it answers for you.", "Callers can interrupt, correct themselves, or change their mind mid-sentence — the service listens and keeps up. Names, callback numbers, and the key detail for your trade are read back to confirm, because one wrong digit is a lost job."];
+        var RELIABILITY = ["Honestly? Nobody can promise you'll never miss a call — anyone who does is selling you something no phone system can back up.", "Here's how it's actually built: two phone networks, not one — if the first has an outage, calls switch to the second on their own. The system is designed for 99.9% availability, and after 90 days we show you the real measured number from our own checks. We also test our own lines around the clock and test-call your shop's number every day, so if forwarding gets turned off by accident, we find out from our checks — not from lost jobs."];
+        var CANCEL = ["Yes. Month-to-month plans can be cancelled any time — and if you were splitting your setup fee, the split stops when you cancel; only the installments already billed are owed.", "On a 12-month agreement with the setup fee waived, leaving early means you owe only the part of that fee for the months left — nothing more. After a 12-month agreement ends, your plan continues month-to-month. And since your number was never moved, leaving is as simple as turning forwarding off."];
+        var PRIVACY = ["Never. Caller information is used only to answer, book, and follow up for your shop. It is never sold, never shared with other businesses, and never mixed with another shop's data.", "Each shop's line, flows, and data stay separate. The full Privacy Policy is on this page if you'd like the details."];
+        var TRADES = ["We're built for HVAC, plumbing, electrical, and auto repair shops — and the same service also serves garage door, locksmith, appliance repair, and pest control shops, each with its own flow.", "Healthcare offices and law firms have their own tiers (ask me about those). Coming next: veterinary clinics and property management — ask us and we'll tell you honestly where yours stands. And we work with shops anywhere in the U.S."];
+        var LIGHT = ["Light-use businesses — such as salons and barbers — may qualify for our $449/mo lightweight tier.", "Tell us about your shop through the free audit and we'll tell you honestly whether it's enough for you, or whether a full plan fits better."];
+        var HEALTH = ["Our healthcare tier is $1,299/mo with 1,000 answering minutes included; extra minutes are $0.40 each. One-time setup is $3,500, with the same choices as the trades — waived on a 12-month agreement, or split over your first 3 bills at $1,167, $1,167, and $1,166.", "It's built for privacy: we ask only for a name, a callback number, and the general reason for calling — from a short list your office approves — then offer a callback or a text back from the office. No health details, no insurance numbers, nothing clinical. Before your office goes live, every company that touches your calls must sign a privacy agreement with us — a condition of the service, not an option.", "This tier's first group is now forming, starting with dental offices. Ask for the free audit and we'll talk through timing honestly before anything is signed."];
+        var LEGAL = ["Legal intake is $999/mo with 800 answering minutes included; extra minutes are $0.40 each. One-time setup is $2,950 — waived on a 12-month agreement, or split over your first 3 bills at $983, $983, and $984.", "On an intake call we ask for a name, a callback number, the general type of matter, and whether it's urgent — then pass it to your team right away. Nothing detailed or confidential is taken.", "Start dates run in sign-up order through our install queue — you'll get your date before you sign."];
+        var AUDIT = ["The audit is free, for any shop in the U.S. With your go-ahead, we test-call your shop at 7:30 on a weeknight and on a Sunday — the way a customer with a real problem would — and document exactly what happens.", "You get the report: answered or voicemail, whether there was a callback and how fast, and a dollar estimate of what that pattern costs over a month, using the average job value you give us — if you don't have one handy, we use a typical figure for your trade and label it as an estimate.", "Then you decide — no pressure. If the numbers scare you, we'll show you the service live on a demo call and you can judge it with your own ears."];
+        var HANDOFF = ["That's one for a person, not a bot — I don't want to guess and give you a wrong answer.", "Two fast ways: the free audit form (the button below), or email hello@answermyshop.com — we reply within one business day."];
+        var HANDOFF_EMAIL = ["You can reach a person on our team any time at hello@answermyshop.com — we read every message and reply within one business day.", "And if your real question is whether this pays off at your shop, the free audit answers it with your own numbers."];
+
+        function matchTrade(t) {
+          if (t.indexOf('hvac') !== -1 || t.indexOf('heating') !== -1 || t.indexOf('air condition') !== -1 || t.indexOf('furnace') !== -1) return 'HVAC';
+          if (t.indexOf('plumb') !== -1) return 'Plumbing';
+          if (t.indexOf('electric') !== -1) return 'Electrical';
+          if (t.indexOf('auto') !== -1 || t.indexOf('mechanic') !== -1 || t.indexOf('car repair') !== -1) return 'Auto repair';
+          if (t.indexOf('other') !== -1 || t.indexOf('garage') !== -1 || t.indexOf('locksmith') !== -1 || t.indexOf('appliance') !== -1 || t.indexOf('pest') !== -1) return 'Other';
+          return null;
+        }
+        function matchVolume(t) {
+          if (t.indexOf('not sure') !== -1 || t.indexOf("don't know") !== -1 || t.indexOf('dont know') !== -1 || t.indexOf('no idea') !== -1 || t.indexOf('unsure') !== -1) return 'unsure';
+          if (t.indexOf('under') !== -1 || t.indexOf('less than') !== -1 || t.indexOf('below') !== -1 || t.indexOf('fewer') !== -1) return 'under';
+          if (t.indexOf('over') !== -1 || t.indexOf('more than') !== -1) return 'over';
+          var nums = t.match(/\d+/g);
+          if (nums && nums.length) {
+            var n = parseInt(nums[0], 10);
+            if (nums.length > 1) {
+              var n2 = parseInt(nums[1], 10);
+              if (n === 100 && n2 === 300) return 'mid';
+              if (n === 300 && n2 === 600) return 'high';
+              n = n2;
+            }
+            if (n < 100) return 'under';
+            if (n <= 300) return 'mid';
+            if (n <= 600) return 'high';
+            return 'over';
+          }
+          return null;
+        }
+        function recommend(bucket) {
+          if (bucket === 'under') return say(["With under 100 calls a month, Core is the usual fit — $799/mo with 1,200 answering minutes included, plus booking, missed-call text-back, and the Monday report.", "One more option: light-use businesses may qualify for our $449/mo lightweight tier — ask us and we'll tell you honestly whether it's enough for you.", "The surest way to know is the free audit — we measure what your phones are actually doing after hours, and you decide from your own numbers."], 'Get my free audit');
+          if (bucket === 'mid') return say(["At 100–300 calls a month, Core is the fit for most shops — $799/mo with 1,200 answering minutes included.", "If your calls tend to run long, look at Growth ($1,149/mo, 2,400 minutes) — it also adds estimate follow-up and review requests on top of everything in Core.", "Want proof before you decide? The free audit shows you what your phones are missing after hours."], 'Get my free audit');
+          if (bucket === 'high') return say(["At 300–600 calls a month, Growth is the fit — $1,149/mo with 2,400 answering minutes included, built for busy shops that miss calls all day, not just after hours.", "It includes everything in Core, plus estimate follow-up and review requests after completed jobs.", "The free audit is the honest first step — it measures your real call pattern before you pay a cent."], 'Get my free audit');
+          if (bucket === 'over') return say(["At over 600 calls a month, Volume is the fit — $1,599/mo with 4,000 answering minutes included, made for high-call-volume shops and multi-location operations.", "It includes everything in Growth: estimate follow-up, review requests, and the Monday Recovered Revenue report.", "Start with the free audit and we'll show you your own numbers first."], 'Get my free audit');
+          return say(["No problem — most shops start on Core: $799/mo with 1,200 minutes included. If you go over, extra minutes are $0.35 each, averaged over a rolling 3 months, and your Monday report shows usage before anything is billed — so there's no surprise either way.", "And the free audit is the way to measure your real call volume: we test-call your shop after hours and report back what actually happens."], 'Get my free audit');
+        }
+        function looksLikeOtherIntent(t) {
+          var keys = ['price', 'pricing', 'cost', 'setup', 'set up', 'cancel', 'emergency', 'gas', 'audit', 'review', 'book', 'estimate', 'how does', 'how fast', 'email', 'contact', 'human', 'voice', 'report', 'minute'];
+          for (var i = 0; i < keys.length; i++) { if (t.indexOf(keys[i]) !== -1) return true; }
+          return false;
+        }
+        function routeIntent(t, raw) {
+          var has = function (s) { return t.indexOf(s) !== -1; };
+          if (has('thank')) return say(["You're welcome! Ask me anything else — pricing, plans, how it works — or tap below when you're ready for the free audit."], 'Get my free audit');
+          if (/^(hi|hello|hey|howdy)\b/.test(t) && t.length < 30) return say(["Hi there! I'm Pip, Answer My Shop's automated helper. Ask me about pricing, which plan fits your shop, or how the service works — or tap a quick question below."]);
+          // Revenue offered instead of call volume: plans run on minutes, so ask about calls.
+          var revM = raw.match(/\$\s?([\d,]+(?:\.\d+)?)\s*(k|m|thousand|million)?/i);
+          if (has('revenue') || has('turnover') || (revM && has('month'))) {
+            pipFlow = 'volume';
+            var amt = null;
+            if (revM) { amt = '$' + revM[1] + (revM[2] ? revM[2].charAt(0).toLowerCase() : ''); }
+            var sizeLine = amt ? ('A shop doing ' + amt + ' a month often lands on Core or Growth — it comes down to how many calls that is.') : 'A shop your size often lands on Core or Growth — it comes down to how many calls that is.';
+            return { paras: ["Revenue hints at size, but our plans run on call minutes, not revenue — so the honest pick depends on how many calls that revenue brings in.", sizeLine, "Roughly how many calls come in during a typical month? A rough guess is fine."], cta: null, chips: VOLUME_CHIPS };
+          }
+          // A call volume stated outright goes straight to a recommendation.
+          if (has('call') && /\d/.test(t)) {
+            var b = matchVolume(t);
+            if (b) return recommend(b);
+          }
+          if (has('emergency') || has('emergencies') || has('911') || has('gas') || has('fire') || has('carbon') || (has('safe') && !has('data') && !has('information') && !has('privacy'))) return say(SAFETY);
+          if (has('privacy') || has('sold') || has('sell my') || has('sell our') || has('share my') || has('shared with') || has('my data') || has('data safe')) return say(PRIVACY);
+          if (has('setup') || has('set up') || has('installation') || has('pilot')) {
+            if (has('fee') || has('cost') || has('pay') || has('much') || has('waive') || has('pilot') || has('split')) return say(SETUP_FEE);
+            return say(SETUP_PROCESS);
+          }
+          if (has('lightweight') || has('light use') || has('salon') || has('barber')) return say(LIGHT, 'Get my free audit');
+          if (has('vet') || has('garage') || has('locksmith') || has('appliance') || has('pest') || has('property management') || has('serve') || has('what trades') || has('which trades')) return say(TRADES);
+          if (has('dental') || has('dentist') || has('medical') || has('healthcare') || has('doctor') || has('hipaa') || has('clinic')) return say(HEALTH, 'Get my free audit');
+          if (has('law firm') || has('attorney') || has('lawyer') || has('legal')) return say(LEGAL, 'Get my free audit');
+          if (has('which plan') || has('what plan') || has('plan fits') || has('plan for my') || has('recommend') || has('suggest') || has('quote') || has('pick a plan') || has('choose a plan') || has('right plan')) {
+            pipFlow = 'trade';
+            return { paras: ["Happy to help you pick. First — what's your trade?"], cta: null, chips: TRADE_CHIPS };
+          }
+          if (has('price') || has('pricing') || has('cost') || has('how much') || has('monthly')) return say(PRICING);
+          if (has('minute') || has('overage') || has('go over')) return say(MINUTES);
+          if (has('how fast') || has('how long') || has('timeline') || has('when can we') || has('how soon') || has('long does it take')) return say(TIMELINE, 'Get my free audit');
+          if (has('audit') || has('sign up') || has('get started') || has('demo')) return say(AUDIT, 'Get my free audit');
+          if ((has('book') && !has('facebook')) || has('jobber') || has('servicetitan') || has('service titan') || has('housecall') || has('shopmonkey') || has('software') || has('calendar')) return say(BOOKING);
+          if (has('review')) return say(REVIEWS);
+          if (has('estimate') || has('follow-up') || has('follow up') || has('followup')) return say(ESTIMATES);
+          if (has('report') || has('monday')) return say(REPORT);
+          if (has('text back') || has('text-back') || has('textback') || has('hang up') || has('hangs up') || has('missed call')) return say(TEXTBACK);
+          if (has('my number') || has('port my number') || has('porting') || has('keep my') || has('change my number') || has('number stay')) return say(NUMBER);
+          if (has('during the day') || has('daytime') || has('business hours') || has('lunch') || has('when i can answer') || has('when we can answer') || has('office answers')) return say(DAYTIME);
+          if (has("can't handle") || has('cannot handle') || has('cant handle') || has('unusual') || has('frustrated')) return say(CANTHANDLE);
+          if (has('are you human') || has('real person') || has('a robot') || has('a bot') || has('you a human') || has('actual person')) return say(IDENTITY);
+          if (has('voice') || has('sound')) return say(VOICE);
+          if (has('reliab') || has('uptime') || has('99') || has('outage') || has('guarantee') || has('go down') || has('downtime')) return say(RELIABILITY);
+          if (has('cancel') || has('contract') || has('locked in') || has('agreement')) return say(CANCEL);
+          if (has('how does it work') || has('how it works') || has('how does this work') || has('how do you work') || has('forward')) return say(HOW);
+          if (has('email') || has('contact') || has('talk to') || has('speak to') || has('human') || has('call you')) return say(HANDOFF_EMAIL, 'Get my free audit');
+          return say(HANDOFF, 'Go to the free audit form');
+        }
+        function route(raw) {
+          var t = raw.toLowerCase().replace(/[–—]/g, '-');
+          if (pipFlow === 'trade') {
+            var trade = matchTrade(t);
+            if (!trade && looksLikeOtherIntent(t)) { pipFlow = null; return routeIntent(t, raw); }
+            if (!trade && raw.indexOf('?') === -1 && raw.trim().length > 1) { trade = 'Other'; }
+            if (trade) {
+              pipTrade = trade;
+              pipFlow = 'volume';
+              return { paras: [trade + ' — got it.', 'Roughly how many calls come in during a typical month? A rough guess is fine.'], cta: null, chips: VOLUME_CHIPS };
+            }
+            return { paras: ['Pick whichever is closest: HVAC, plumbing, electrical, auto repair, or something else.'], cta: null, chips: TRADE_CHIPS };
+          }
+          if (pipFlow === 'volume') {
+            var bucket = matchVolume(t);
+            if (bucket) { pipFlow = null; return recommend(bucket); }
+            if (looksLikeOtherIntent(t)) { pipFlow = null; return routeIntent(t, raw); }
+            return { paras: ['A rough guess is fine — under 100, 100–300, 300–600, or over 600 calls a month. Or tap “Not sure” and I\'ll suggest a safe starting point.'], cta: null, chips: VOLUME_CHIPS };
+          }
+          return routeIntent(t, raw);
+        }
+        function send(text) {
+          var raw = (text || '').trim();
+          if (!raw) return;
+          addUser(raw);
+          pipInput.value = '';
+          var typing = showTyping();
+          setTimeout(function () {
+            if (typing.parentNode) { typing.parentNode.removeChild(typing); }
+            var r = route(raw);
+            addBot(r.paras, r.cta || null);
+            showChips(r.chips || MAIN_CHIPS);
+          }, 600);
+        }
+        pipForm.addEventListener('submit', function (e) { e.preventDefault(); send(pipInput.value); });
       })();
     </script>
   </body>
