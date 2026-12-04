@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. We answer your phone, book the job, and text you after every call. Free audit." />
+    <meta name="description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. Keep your number. Book appointments or send requests, depending on your setup." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://answermyshop.com/" />
     <meta name="theme-color" content="#0a1828" />
@@ -12,11 +12,11 @@
     <meta property="og:site_name" content="Answer My Shop" />
     <meta property="og:url" content="https://answermyshop.com/" />
     <meta property="og:title" content="Answering Service for Shops, 24/7 — Answer My Shop" />
-    <meta property="og:description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. We answer your phone, book the job, and text you after every call. Free audit." />
+    <meta property="og:description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. Keep your number. Book appointments or send requests, depending on your setup." />
     <meta property="og:image" content="https://answermyshop.com/images/hero-shop-night.jpg" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Answering Service for Shops, 24/7 — Answer My Shop" />
-    <meta name="twitter:description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. We answer your phone, book the job, and text you after every call. Free audit." />
+    <meta name="twitter:description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. Keep your number. Book appointments or send requests, depending on your setup." />
     <meta name="twitter:image" content="https://answermyshop.com/images/hero-shop-night.jpg" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23e99b2d'/%3E%3Cg transform='translate(2.4 2.4) scale(0.8)'%3E%3Cpath d='M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z' fill='none' stroke='%23201503' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E" />
     <title>Answering Service for Shops, 24/7 — Answer My Shop</title>
@@ -180,6 +180,11 @@
       .hero h1 .accent { color: var(--amber); }
       .hero .lede { font-size: 1.22rem; color: var(--on-navy-soft); margin-top: 18px; max-width: 34em; }
       .hero .lede strong { color: #fff; font-weight: 600; }
+      .hero-integrations {
+        list-style: none; margin: 0 0 20px; padding: 0;
+        display: grid; gap: 5px; font-size: .95rem; line-height: 1.4;
+      }
+      .hero-integrations li { margin: 0; }
       .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
       .hero-note { margin-top: 16px; font-size: 0.95rem; color: var(--on-navy-soft); }
       .hero-art { align-self: end; }
@@ -663,8 +668,8 @@
       "@id": "https://answermyshop.com/#business",
       "name": "Answer My Shop",
       "url": "https://answermyshop.com/",
-      "slogan": "Your phone, answered. Your jobs, booked. 24/7.",
-      "description": "Answer My Shop is a done-for-you 24/7 answering and booking service for HVAC, plumbing, electrical, and auto repair shops. It answers in the shop's name, books jobs into the calendar software the shop already uses, texts the owner after every call, and sends a weekly Recovered Revenue report.",
+      "slogan": "Your shop’s phone, answered when you can’t.",
+      "description": "24/7 answering service for HVAC, plumbing, electrical and auto repair shops. Keep your number. Book appointments or send requests, depending on your setup.",
       "email": "hello@answermyshop.com",
       "address": {
         "@type": "PostalAddress",
@@ -838,7 +843,7 @@
         {
           "@type": "Question",
           "name": "Does it book into the software I already use?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes — with one honest difference by platform. We book into Jobber and Shopmonkey, in the booking windows and with the rules you set during setup. With ServiceTitan, we create the booking in its bookings queue with the caller's details and the window they chose — your dispatcher sees it immediately and confirms it on the board. Housecall Pro works differently: the path it sets up for outside services is its leads inbox, so the caller's details land there the moment the call ends and you get a text — your office confirms the time. That connection needs Housecall Pro's MAX plan; if you're on a lower plan, we'll tell you before you sign, and the choice to upgrade is yours. If you run on a plain calendar, we can book there too." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Booking depends on your setup. Once the connection is configured and tested for your shop, Jobber can book directly on your calendar and Shopmonkey can create an appointment directly, within the windows you approve. ServiceTitan gets a request in its bookings queue; the appointment is pending until your dispatcher confirms it. Housecall Pro MAX gets a lead in Job Inbox; your office follows up and schedules it. A lead is not a booking. Before you sign, we’ll confirm which setup your shop can use, including whether a plain calendar is an option." }
         },
         {
           "@type": "Question",
@@ -853,7 +858,7 @@
         {
           "@type": "Question",
           "name": "Will callers know it's not a person answering?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes — and that's on purpose. The greeting says it's your shop's answering assistant and that the call may be recorded. Recording laws in many states say everyone on a recorded call has to know — and honestly, your customers deserve to know too. What callers care about is simple: somebody answered, and their job got booked." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes — and that's on purpose. The greeting says it's your shop's answering assistant and that the call may be recorded. Recording laws in many states say everyone on a recorded call has to know — and honestly, your customers deserve to know too. What matters is that someone answered and the caller knows whether they have an appointment or should expect a follow-up." }
         },
         {
           "@type": "Question",
@@ -900,8 +905,14 @@
       <div class="hero" id="top">
         <div class="wrap hero-grid">
           <div>
-            <h1>Your phone, <span class="accent">answered.</span><br />Your jobs, <span class="accent">booked.</span><br />24/7.</h1>
-            <p class="lede">Answer My Shop is a <strong>done-for-you answering and booking service</strong> for HVAC, plumbing, electrical, and auto repair shops. When you can't pick up — on a job, after hours, on the weekend — we answer in your shop's name, book the job into your calendar, and text you the details. <strong>You keep your number. You keep your phone system. We catch what you'd miss.</strong></p>
+            <h1>Your shop’s phone,<br /><span class="accent">answered</span> when you can’t.</h1>
+            <p class="lede">An <strong>AI answering assistant</strong> takes forwarded calls in your shop’s name, collects the details, and books or sends a request based on your setup. For HVAC, plumbing, electrical, and auto repair shops. <strong>You keep your number and your phone system.</strong></p>
+            <ul class="hero-integrations" aria-label="What each integration does after setup">
+              <li><strong>Jobber:</strong> Direct calendar booking</li>
+              <li><strong>ServiceTitan:</strong> Request in queue; dispatcher confirms</li>
+              <li><strong>Shopmonkey:</strong> Direct appointment booking</li>
+              <li><strong>Housecall Pro MAX:</strong> Lead only; your office schedules it</li>
+            </ul>
             <div class="hero-ctas">
               <a class="btn btn-amber" href="#audit">Get My Free After-Hours Audit</a>
               <a class="btn btn-outline" href="#how">See How It Works</a>
@@ -935,7 +946,7 @@
         <div class="wrap">
           <div class="head">
             <h2 id="how-h">Your number. Your system. We just catch the calls you can't.</h2>
-            <p class="sub">Nothing to install, nothing to rip out. Your phone line already has the one feature this needs — call forwarding — and we build everything around it. In plain terms: a phone answering service that answers in your shop's name and books the job, not one that just takes a message.</p>
+            <p class="sub">Nothing to install, nothing to rip out. Your phone line already has the one feature this needs — call forwarding — and we build everything around it. In plain terms: a phone answering service that answers in your shop’s name and can book an appointment or send a request, depending on your setup.</p>
           </div>
           <div class="steps">
             <div class="step">
@@ -950,13 +961,13 @@
             </div>
             <div class="step">
               <div class="n" aria-hidden="true">3</div>
-              <h3>The job gets booked — for real</h3>
-              <p>During setup we connect to the system you already use. With Jobber, ServiceTitan, or Shopmonkey, the job lands in your system in the booking windows you set. With Housecall Pro, the caller's details land in your leads inbox the moment the call ends, with an instant text to you — your office confirms the time, the same way it works today. No sticky notes, no “we'll call you back.”</p>
+              <h3>The next step goes to the right place</h3>
+              <p>Once set up and tested for your shop, Jobber books directly on its calendar and Shopmonkey creates an appointment directly. ServiceTitan receives a request for your dispatcher to confirm. Housecall Pro MAX receives a lead in Job Inbox for your office to schedule.</p>
             </div>
             <div class="step">
               <div class="n" aria-hidden="true">4</div>
               <h3>You get a text right after the call</h3>
-              <p>The moment a job is booked — or a message taken — you and your on-call tech get a text with the details. The caller gets a confirmation text too.</p>
+              <p>With text updates enabled, your shop can receive the outcome and next step. A caller gets an appointment confirmation only after the appointment is confirmed.</p>
             </div>
           </div>
           <div class="tailor-note">
@@ -988,7 +999,7 @@
             <div class="feature">
               <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
               <h3>Real booking, your calendar</h3>
-              <p>Jobs land in Jobber, ServiceTitan, or Shopmonkey in the time windows you choose. Housecall Pro shops get the lead in their inbox plus an instant alert instead (see the FAQ). Emergency, routine service, or estimate — each handled the way you specify.</p>
+              <p>Once set up and tested for your shop, Jobber books directly on its calendar and Shopmonkey creates an appointment directly. ServiceTitan receives a request for your dispatcher to confirm. Housecall Pro MAX receives a lead in Job Inbox for your office to schedule.</p>
             </div>
             <div class="feature">
               <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
@@ -999,7 +1010,7 @@
             <div class="feature">
               <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
               <h3>Review requests</h3>
-              <p>After a completed job, your customer gets a friendly text asking for a review. We know the job is finished because your system tells us — Jobber, Shopmonkey, ServiceTitan, and Housecall Pro all report completed jobs to us on their own. If you don't run one of those systems, we send you a short list each day and you tap the jobs that are done — the text only goes out for work that's actually finished. Every customer gets asked the same way.</p>
+              <p>After a completed job, your customer gets a friendly text asking for a review. A review request waits for a completed-job update from a supported, verified connection or confirmation from your shop. A lead or booking request does not count as completed work. Every customer gets asked the same way.</p>
               <span class="plan-tag">Growth &amp; Volume plans</span>
             </div>
             <div class="feature">
@@ -1041,7 +1052,7 @@
               <ul>
                 <li><strong>What we ask:</strong> name, callback number, the address where the system is, and what's wrong — no heat, no cool, or a strange noise. That's what your tech needs to show up ready.</li>
                 <li><strong>No heat / no AC</strong> treated as urgent — your on-call tech hears about it right away</li>
-                <li><strong>Maintenance and tune-ups</strong> booked into your slower windows automatically</li>
+                <li><strong>Maintenance and tune-ups</strong> can use the service windows you approve</li>
                 <li><strong>System replacement quotes</strong> captured with equipment age and details for your comfort advisors</li>
               </ul>
             </article>
@@ -1054,7 +1065,7 @@
               <ul>
                 <li><strong>What we ask:</strong> name, callback number, the address the tech is going to, and what's leaking or not working. Your tech can't fix it without an address — so for this trade, we ask for it.</li>
                 <li><strong>Burst pipes and active leaks:</strong> the caller is told how to reach your on-call tech, and you get the details — right away</li>
-                <li><strong>Water heater failures</strong> booked with make, size, and fuel type noted</li>
+                <li><strong>Water heater failures</strong> captured with make, size, and fuel type noted</li>
                 <li><strong>Drain and sewer calls</strong> qualified and scheduled without the phone tag</li>
               </ul>
             </article>
@@ -1068,7 +1079,7 @@
                 <li><strong>What we ask:</strong> name, callback number, the address where the work is, and what's happening — outage, tripping breaker, or no power to part of the house.</li>
                 <li><strong>Outages and panel problems</strong> captured with the details your electricians ask for</li>
                 <li><strong>Sparking, burning smells, or shocks</strong> are treated as emergencies — see our safety rule below</li>
-                <li><strong>Generator, EV charger, and panel-upgrade estimates</strong> booked as consultations, not cold messages</li>
+                <li><strong>Generator, EV charger, and panel-upgrade estimates</strong> captured as consultation requests</li>
               </ul>
             </article>
             <article class="trade">
@@ -1080,7 +1091,7 @@
               <ul>
                 <li><strong>What we ask:</strong> name, callback number, the vehicle — year, make, and model — and what it's doing. We never ask for a home address. The car comes to your shop, so an address isn't needed.</li>
                 <li><strong>No-starts and breakdowns:</strong> tow-in details captured and the customer told exactly what happens next</li>
-                <li><strong>Appointments booked in Shopmonkey</strong> with vehicle, mileage, and concern noted</li>
+                <li><strong>Appointments booked in Shopmonkey once configured and tested</strong> with vehicle, mileage, and concern noted</li>
                 <li><strong>Status-call relief:</strong> routine "is my car ready?" calls answered with the info you give us, so your advisors can work</li>
               </ul>
             </article>
@@ -1180,7 +1191,7 @@
               <ul>
                 <li>24/7 answering in your shop's name</li>
                 <li>Your own dedicated number</li>
-                <li>Booking into your calendar system</li>
+                <li>Booking or requests, depending on your setup</li>
                 <li>Missed-call text-back</li>
                 <li>Owner &amp; on-call text alerts</li>
                 <li>Weekly Recovered Revenue report</li>
@@ -1259,7 +1270,7 @@
             </div>
             <ul>
               <li>Your answering flow, built around your services, your prices, and exactly what to ask your callers</li>
-              <li>We hook it into the system you already use (Jobber, Housecall Pro, ServiceTitan, Shopmonkey) — as deep as that system allows an outside service to go</li>
+              <li>We confirm your integration and test the workflow before it goes live for your shop</li>
               <li>If your shop runs Housecall Pro, the connection uses its MAX plan — we'll confirm your plan during setup, before anything is signed.</li>
               <li>We set up your on-call list — who gets alerted, in what order</li>
               <li>About 50 test calls, and your sign-off before we go live</li>
@@ -1382,7 +1393,7 @@
             </details>
             <details class="faq">
               <summary>Does it book into the software I already use?</summary>
-              <div class="a"><p>Yes — with one honest difference by platform. We book into Jobber and Shopmonkey, in the booking windows and with the rules you set during setup. With ServiceTitan, we create the booking in its bookings queue with the caller's details and the window they chose — your dispatcher sees it immediately and confirms it on the board. Housecall Pro works differently: the path it sets up for outside services is its leads inbox, so the caller's details land there the moment the call ends and you get a text — your office confirms the time. That connection needs Housecall Pro's MAX plan; if you're on a lower plan, we'll tell you before you sign, and the choice to upgrade is yours. If you run on a plain calendar, we can book there too.</p></div>
+              <div class="a"><p>Booking depends on your setup. Once the connection is configured and tested for your shop, Jobber can book directly on your calendar and Shopmonkey can create an appointment directly, within the windows you approve. ServiceTitan gets a request in its bookings queue; the appointment is pending until your dispatcher confirms it. Housecall Pro MAX gets a lead in Job Inbox; your office follows up and schedules it. A lead is not a booking. Before you sign, we’ll confirm which setup your shop can use, including whether a plain calendar is an option.</p></div>
             </details>
             <details class="faq">
               <summary>What does setup involve, and how long does it take?</summary>
@@ -1394,7 +1405,7 @@
             </details>
             <details class="faq">
               <summary>Will callers know it's not a person answering?</summary>
-              <div class="a"><p>Yes — and that's on purpose. The greeting says it's your shop's answering assistant and that the call may be recorded. Recording laws in many states say everyone on a recorded call has to know — and honestly, your customers deserve to know too. What callers care about is simple: somebody answered, and their job got booked.</p></div>
+              <div class="a"><p>Yes — and that's on purpose. The greeting says it's your shop's answering assistant and that the call may be recorded. Recording laws in many states say everyone on a recorded call has to know — and honestly, your customers deserve to know too. What matters is that someone answered and the caller knows whether they have an appointment or should expect a follow-up.</p></div>
             </details>
             <details class="faq">
               <summary>Is my customers' information shared or sold?</summary>
@@ -1922,11 +1933,11 @@
         var MINUTES = ["Core includes 1,200 answering minutes a month, Growth 2,400, and Volume 4,000. Healthcare includes 1,000 and legal intake 800.", "If you go over, extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans — averaged over a rolling 3 months, so one storm week doesn't spike your bill. In your first month there's only one month to average, so that month is measured on its own; in month two we average the two months together; from month three on it's the rolling three-month average. Your Monday report shows your usage before any overage is billed, so you'll never open a surprise invoice from us."];
         var SETUP_FEE = ["Setup is a one-time fee: $2,500 for trade shops, $3,500 for healthcare offices, and $2,950 for law firms.", "You choose how to handle it. Sign a 12-month agreement and the fee is waived — leave early and you owe only the part for the months left. Or go month-to-month and spread it over your first 3 bills: trades $833, $833, and $834; healthcare $1,167, $1,167, and $1,166; legal $983, $983, and $984 — each adds up to the exact fee, not a cent more.", "Our first three pilot shops pay $1,250 instead, in exchange for a testimonial and shared results."];
         var SETUP_PROCESS = ["Setup is mostly a conversation with you: your services, where you'll travel, the prices we're allowed to mention, what counts as an emergency, who should get alerted after hours, and exactly what to ask your callers — only what your business needs, set trade by trade.", "Then we build it, hook it into your calendar, and run about 50 test calls — emergencies, price-shoppers, noisy backgrounds, people who interrupt — for you to approve. Kickoff to live usually takes one to two weeks."];
-        var HOW = ["Here's the short version. Your number stays exactly as it is — we never port it. Calls that ring unanswered, hit a busy line, or come in after the hours you choose forward to us instead of voicemail.", "We answer in your shop's name, ask only what your business needs, book the job into your system, and text you the details the moment the call ends. When you or your office picks up, we never enter the picture.", "Before you go live, we build the flow around your services and rules and run about 50 test calls for your sign-off."];
+        var HOW = ["Here's the short version. Your number stays exactly as it is — we never port it. Calls that ring unanswered, hit a busy line, or come in after the hours you choose forward to us instead of voicemail.", "We answer in your shop’s name, collect the details, and book or send a request based on your setup. Text updates depend on the workflow you enable. When you or your office picks up, we never enter the picture.", "Before you go live, we build the flow around your services and rules and run about 50 test calls for your sign-off."];
         var SAFETY = ["Yes — emergencies are where our rules are strictest. If a caller reports a gas smell, a fire, sparking or smoke, carbon-monoxide symptoms, an injury, or medical distress, the service stops and tells them, plainly: “Hang up and call 911. If you smell gas, leave the building first, then call from outside.”", "It never troubleshoots a dangerous situation or walks a caller through a repair. Your on-call tech is alerted in parallel — but the 911 instruction always comes first, and the rule is tested before your shop goes live."];
         var TIMELINE = ["Kickoff to live usually takes one to two weeks. The build and the test calls set most of the pace, and your texting registration can take a few business days on its own — we'd rather give you the honest range than a fast promise."];
-        var BOOKING = ["Yes — with one honest difference by platform. We book directly into Jobber and Shopmonkey, in the booking windows and with the rules you set during setup.", "With ServiceTitan, we create the booking in its bookings queue with the caller's details and the window they chose — your dispatcher sees it immediately and confirms it on the board.", "Housecall Pro works differently: the path it sets up for outside services is its leads inbox, so the caller's details land there the moment the call ends and you get a text — your office confirms the time. That connection needs Housecall Pro's MAX plan; we'll confirm your plan during setup, before anything is signed. And if you run on a plain calendar, we can book there too."];
-        var REVIEWS = ["Review requests come with the Growth and Volume plans. After a completed job, your customer gets a friendly text asking for a review.", "We know the job is finished because your system tells us — Jobber, Shopmonkey, ServiceTitan, and Housecall Pro all report completed jobs to us on their own. If you don't run one of those systems, we send you a short list each day and you tap the jobs that are done — the text only goes out for work that's actually finished. Every customer gets asked the same way."];
+        var BOOKING = ["Booking depends on your setup. Once the connection is configured and tested for your shop, Jobber can book directly on your calendar and Shopmonkey can create an appointment directly, within the windows you approve.", "ServiceTitan gets a request in its bookings queue; the appointment is pending until your dispatcher confirms it.", "Housecall Pro MAX gets a lead in Job Inbox; your office follows up and schedules it. A lead is not a booking. We confirm your setup before you sign."];
+        var REVIEWS = ["Review requests come with the Growth and Volume plans. After a completed job, your customer gets a friendly text asking for a review.", "A review request waits for a completed-job update from a supported, verified connection or confirmation from your shop. A lead or booking request does not count as completed work. Every customer gets asked the same way."];
         var ESTIMATES = ["Estimate follow-up comes with the Growth and Volume plans. Quotes that went quiet get polite, scheduled follow-up texts until the customer answers one way or the other — the job you already drove out and priced shouldn't die in an inbox.", "Follow-ups run off the estimates in your system once it's connected during setup. If you don't use one of those systems, we work from the list of estimates you give us."];
         var REPORT = ["Every Monday you get a one-page Recovered Revenue report: calls answered, jobs booked, after-hours saves, and what they're worth in dollars — figured with the average job value you give us. Until you give us one, the report counts jobs, not dollars.", "It also shows your minute usage before any overage is billed."];
         var TEXTBACK = ["If a caller hangs up before we connect, they get an automatic text right away: “Sorry we missed you — how can we help?” Many reply by text — a hang-up becomes a conversation instead of a lost job. It comes with every plan."];
