@@ -22,7 +22,7 @@ Service area: All of the United States (the service is delivered by phone; the c
 
 - 24/7 answering in the shop's name: nights, weekends, holidays, lunch hours, and daytime overflow. If the shop answers first, the service never enters the picture.
 - Missed-call text-back: a caller whose call isn't answered gets a text right away.
-- Real booking: jobs are booked directly into Jobber, Housecall Pro, and ServiceTitan for home-service shops, and Shopmonkey for auto repair — or into a plain calendar. Booking follows the windows and rules the owner sets at setup.
+- Real booking: jobs are booked into Jobber and Shopmonkey in the windows and rules the owner sets at setup; with ServiceTitan the booking is created in its bookings queue for the dispatcher to confirm; with Housecall Pro the caller's details land in the leads inbox (that connection uses Housecall Pro's MAX plan) and the office confirms the time — or jobs are booked into a plain calendar.
 - Tailored intake: callers are only asked for what that business needs. A plumber's caller is asked for the service address; an auto shop's caller is asked about the vehicle, never a home address; a dental caller is asked only for a name, callback number, and a general reason from a short list the office approves.
 - Estimate follow-up sequences (Growth plan and up).
 - Review requests after completed jobs (Growth plan and up).
@@ -53,7 +53,7 @@ One-time setup fee:
 - The setup fee is waived on a 12-month agreement (if the customer leaves early, only the pro-rated part for the months left is owed), or it can be spread over the first 3 monthly bills at no extra cost.
 - Pilot offer: the first three shops pay a $1,250 setup fee in exchange for a testimonial and shared results.
 
-Getting started: setup begins with a free after-hours audit — the service tests what happens when a customer calls the shop after hours and reports back. Setup itself takes about a week and includes roughly 50 test calls that the owner approves before going live. Customers keep their existing phone number; cancelling is done by turning call forwarding off.
+Getting started: setup begins with a free after-hours audit — the service tests what happens when a customer calls the shop after hours and reports back. Setup itself takes about one to two weeks and includes about 50 test calls that the owner approves before going live. Customers keep their existing phone number; cancelling is done by turning call forwarding off.
 
 ## Links
 
