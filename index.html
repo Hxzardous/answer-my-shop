@@ -564,7 +564,7 @@
       .pip-btn img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
       .pip-panel {
         position: fixed; right: 20px; bottom: 96px; z-index: 40;
-        width: min(380px, calc(100vw - 24px)); height: min(600px, calc(100dvh - 116px));
+        width: min(440px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 110px));
         display: flex; flex-direction: column; overflow: hidden;
         background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
         box-shadow: var(--shadow-lift); animation: pip-up 0.22s ease;
@@ -1823,6 +1823,7 @@
         }
         function showChips(list) {
           pipChips.innerHTML = '';
+          pipChips.style.display = list.length ? '' : 'none';
           list.forEach(function (label) {
             var c = document.createElement('button');
             c.type = 'button';
@@ -1861,7 +1862,7 @@
           pipBtn.setAttribute('aria-expanded', 'true');
           if (!pipStarted) {
             pipStarted = true;
-            addBot(["Hi, I'm Pip — the automated helper for Answer My Shop. I can answer quick questions about pricing, plans, and how the service works, right here on this page. What would you like to know?"]);
+            addBot(["Hi, I'm Pip — the automated helper for Answer My Shop. I can answer quick questions about pricing, plans, and how the service works, right here within this chat. What would you like to know?"]);
             showChips(MAIN_CHIPS);
           }
           pipInput.focus();
@@ -1879,7 +1880,43 @@
           if ((e.key === 'Escape' || e.key === 'Esc') && !pipPanel.hidden) { closePip(); }
         });
 
-        function say(paras, cta) { return { paras: paras, cta: cta || null, chips: MAIN_CHIPS }; }
+        function say(paras, cta, topic) { return { paras: paras, cta: cta || null, chips: topic ? (FOLLOWUPS[topic] || MAIN_CHIPS) : MAIN_CHIPS }; }
+
+        // After each answer, the chip row swaps to the follow-ups a visitor is
+        // most likely to want next for that topic, instead of every starter
+        // question at once. 'handoff' intentionally maps to no chips: the
+        // audit button in the answer and the email address are the path.
+        // Every label below is worded so it routes to its own answer.
+        var FOLLOWUPS = {
+          pricing: ['Which plan fits my shop?', 'How does setup work?', 'Are there contracts?'],
+          minutes: ['Which plan fits my shop?', 'Pricing'],
+          setup_fee: ['How does setup work?', 'How fast can we start?', 'Are there contracts?'],
+          setup_process: ['What does setup cost?', 'How fast can we start?', 'How does it work?'],
+          how: ['Do you book into my calendar?', 'What happens if a call comes in during the day?', 'Pricing'],
+          safety: ['What happens on a normal call?', 'What if a call is unusual?', 'How does it work?'],
+          timeline: ['What does setup cost?', 'How does setup work?', 'Pricing'],
+          audit: ['Pricing', 'How does it work?', 'How fast can we start?'],
+          booking: ['What about review requests?', 'How does it work?', 'Pricing'],
+          reviews: ['What about estimate follow-up?', 'What is the Monday report?', 'Pricing'],
+          estimates: ['What about review requests?', 'What is the Monday report?', 'Pricing'],
+          report: ['Pricing', 'What about review requests?', 'How does it work?'],
+          textback: ['How does it work?', 'Do you book into my calendar?', 'Pricing'],
+          number: ['How does it work?', 'Can I cancel any time?', 'Pricing'],
+          daytime: ['How does it work?', 'What about missed calls?', 'Pricing'],
+          canthandle: ['Is it safe for emergencies?', 'How does it work?', 'How do I contact a person?'],
+          identity: ['How does it work?', 'How do I contact a person?', 'Pricing'],
+          voice: ['How does it work?', 'Is it safe for emergencies?', 'Pricing'],
+          reliability: ['How does it work?', 'Pricing', 'Can I cancel any time?'],
+          cancel: ['Pricing', 'How does setup work?', 'How fast can we start?'],
+          privacy: ['How does it work?', 'Pricing', 'How do I contact a person?'],
+          trades: ['Which plan fits my shop?', 'What is the lightweight tier?', 'Pricing'],
+          light: ['Which plan fits my shop?', 'How does the free audit work?', 'Pricing'],
+          health: ['Pricing', 'How does setup work?', 'How do I contact a person?'],
+          legal: ['Pricing', 'How does setup work?', 'How do I contact a person?'],
+          contact: ['Pricing', 'How does it work?'],
+          recommend: ['What does setup cost?', 'How fast can we start?'],
+          handoff: []
+        };
 
         var PRICING = ["Every price is published right on this page — no “call for a quote.” Core is $799/mo with 1,200 answering minutes included. Growth is $1,149/mo with 2,400 minutes. Volume is $1,599/mo with 4,000 minutes.", "Healthcare offices are $1,299/mo (1,000 minutes) and legal intake is $999/mo (800 minutes). Extra minutes are $0.35 each for trade shops and $0.40 each on healthcare and legal plans, averaged over a rolling 3 months — and your Monday report shows usage before any overage is billed.", "Want me to find the plan that fits your shop? Tap “Which plan fits my shop?” below."];
         var MINUTES = ["Core includes 1,200 answering minutes a month, Growth 2,400, and Volume 4,000. Healthcare includes 1,000 and legal intake 800.", "If you go over, extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans — averaged over a rolling 3 months, so one storm week doesn't spike your bill. Your Monday report shows your usage before any overage is billed, so you'll never open a surprise invoice from us."];
@@ -1896,7 +1933,7 @@
         var NUMBER = ["You keep your number — always. It stays with your current provider, on your trucks, your cards, and Google, exactly as it is today. We never port or take ownership of it.", "Calls simply forward to us when you can't answer, using a feature your phone line already has. And if you ever leave, turning forwarding off makes your calls entirely yours again in seconds — no hostage numbers."];
         var DAYTIME = ["Nothing changes during the day. If you or your office picks up, we never enter the picture — callers just talk to you.", "We only receive calls that ring unanswered, hit a busy line, or come in after the hours you choose. Many shops also forward during lunch or when the office is out on jobs. You control the rules, and you can change them any time."];
         var CANTHANDLE = ["Then it doesn't guess. The service takes a careful message — who's calling, what they need, the best callback number — and texts you or your on-call person immediately. Anything outside the flows you approved comes straight to a human: you."];
-        var IDENTITY = ["I'm Pip — an automated helper, not a person. I answer the quick questions right here on this page, using only what's published on it.", "Anything I can't answer goes to a real person: email hello@answermyshop.com and the team replies within one business day. And on actual customer calls, the service says up front that it's the shop's answering assistant and that the call may be recorded."];
+        var IDENTITY = ["I'm Pip — an automated helper, not a person. I answer the quick questions right here within this chat, using only what's published on it.", "Anything I can't answer goes to a real person: email hello@answermyshop.com and the team replies within one business day. And on actual customer calls, the service says up front that it's the shop's answering assistant and that the call may be recorded."];
         var VOICE = ["Callers hear your shop's name and a natural, professional voice. We use the best-sounding voice we can put in front of your customers — and whichever voice it is, it has to pass the same test battery before it answers for you.", "Callers can interrupt, correct themselves, or change their mind mid-sentence — the service listens and keeps up. Names, callback numbers, and the key detail for your trade are read back to confirm, because one wrong digit is a lost job."];
         var RELIABILITY = ["Honestly? Nobody can promise you'll never miss a call — anyone who does is selling you something no phone system can back up.", "Here's how it's actually built: two phone networks, not one — if the first has an outage, calls switch to the second on their own. The system is designed for 99.9% availability, and after 90 days we show you the real measured number from our own checks. We also test our own lines around the clock and test-call your shop's number every day, so if forwarding gets turned off by accident, we find out from our checks — not from lost jobs."];
         var CANCEL = ["Yes. Month-to-month plans can be cancelled any time — and if you were splitting your setup fee, the split stops when you cancel; only the installments already billed are owed.", "On a 12-month agreement with the setup fee waived, leaving early means you owe only the part of that fee for the months left — nothing more. After a 12-month agreement ends, your plan continues month-to-month. And since your number was never moved, leaving is as simple as turning forwarding off."];
@@ -1938,11 +1975,11 @@
           return null;
         }
         function recommend(bucket) {
-          if (bucket === 'under') return say(["With under 100 calls a month, Core is the usual fit — $799/mo with 1,200 answering minutes included, plus booking, missed-call text-back, and the Monday report.", "One more option: light-use businesses may qualify for our $449/mo lightweight tier — ask us and we'll tell you honestly whether it's enough for you.", "The surest way to know is the free audit — we measure what your phones are actually doing after hours, and you decide from your own numbers."], 'Get my free audit');
-          if (bucket === 'mid') return say(["At 100–300 calls a month, Core is the fit for most shops — $799/mo with 1,200 answering minutes included.", "If your calls tend to run long, look at Growth ($1,149/mo, 2,400 minutes) — it also adds estimate follow-up and review requests on top of everything in Core.", "Want proof before you decide? The free audit shows you what your phones are missing after hours."], 'Get my free audit');
-          if (bucket === 'high') return say(["At 300–600 calls a month, Growth is the fit — $1,149/mo with 2,400 answering minutes included, built for busy shops that miss calls all day, not just after hours.", "It includes everything in Core, plus estimate follow-up and review requests after completed jobs.", "The free audit is the honest first step — it measures your real call pattern before you pay a cent."], 'Get my free audit');
-          if (bucket === 'over') return say(["At over 600 calls a month, Volume is the fit — $1,599/mo with 4,000 answering minutes included, made for high-call-volume shops and multi-location operations.", "It includes everything in Growth: estimate follow-up, review requests, and the Monday Recovered Revenue report.", "Start with the free audit and we'll show you your own numbers first."], 'Get my free audit');
-          return say(["No problem — most shops start on Core: $799/mo with 1,200 minutes included. If you go over, extra minutes are $0.35 each, averaged over a rolling 3 months, and your Monday report shows usage before anything is billed — so there's no surprise either way.", "And the free audit is the way to measure your real call volume: we test-call your shop after hours and report back what actually happens."], 'Get my free audit');
+          if (bucket === 'under') return say(["With under 100 calls a month, Core is the usual fit — $799/mo with 1,200 answering minutes included, plus booking, missed-call text-back, and the Monday report.", "One more option: light-use businesses may qualify for our $449/mo lightweight tier — ask us and we'll tell you honestly whether it's enough for you.", "The surest way to know is the free audit — we measure what your phones are actually doing after hours, and you decide from your own numbers."], 'Get my free audit', 'recommend');
+          if (bucket === 'mid') return say(["At 100–300 calls a month, Core is the fit for most shops — $799/mo with 1,200 answering minutes included.", "If your calls tend to run long, look at Growth ($1,149/mo, 2,400 minutes) — it also adds estimate follow-up and review requests on top of everything in Core.", "Want proof before you decide? The free audit shows you what your phones are missing after hours."], 'Get my free audit', 'recommend');
+          if (bucket === 'high') return say(["At 300–600 calls a month, Growth is the fit — $1,149/mo with 2,400 answering minutes included, built for busy shops that miss calls all day, not just after hours.", "It includes everything in Core, plus estimate follow-up and review requests after completed jobs.", "The free audit is the honest first step — it measures your real call pattern before you pay a cent."], 'Get my free audit', 'recommend');
+          if (bucket === 'over') return say(["At over 600 calls a month, Volume is the fit — $1,599/mo with 4,000 answering minutes included, made for high-call-volume shops and multi-location operations.", "It includes everything in Growth: estimate follow-up, review requests, and the Monday Recovered Revenue report.", "Start with the free audit and we'll show you your own numbers first."], 'Get my free audit', 'recommend');
+          return say(["No problem — most shops start on Core: $799/mo with 1,200 minutes included. If you go over, extra minutes are $0.35 each, averaged over a rolling 3 months, and your Monday report shows usage before anything is billed — so there's no surprise either way.", "And the free audit is the way to measure your real call volume: we test-call your shop after hours and report back what actually happens."], 'Get my free audit', 'recommend');
         }
         function looksLikeOtherIntent(t) {
           var keys = ['price', 'pricing', 'cost', 'setup', 'set up', 'cancel', 'emergency', 'gas', 'audit', 'review', 'book', 'estimate', 'how does', 'how fast', 'email', 'contact', 'human', 'voice', 'report', 'minute'];
@@ -1967,39 +2004,39 @@
             var b = matchVolume(t);
             if (b) return recommend(b);
           }
-          if (has('emergency') || has('emergencies') || has('911') || has('gas') || has('fire') || has('carbon') || (has('safe') && !has('data') && !has('information') && !has('privacy'))) return say(SAFETY);
-          if (has('privacy') || has('sold') || has('sell my') || has('sell our') || has('share my') || has('shared with') || has('my data') || has('data safe')) return say(PRIVACY);
+          if (has('emergency') || has('emergencies') || has('911') || has('gas') || has('fire') || has('carbon') || (has('safe') && !has('data') && !has('information') && !has('privacy'))) return say(SAFETY, null, 'safety');
+          if (has('privacy') || has('sold') || has('sell my') || has('sell our') || has('share my') || has('shared with') || has('my data') || has('data safe')) return say(PRIVACY, null, 'privacy');
           if (has('setup') || has('set up') || has('installation') || has('pilot')) {
-            if (has('fee') || has('cost') || has('pay') || has('much') || has('waive') || has('pilot') || has('split')) return say(SETUP_FEE);
-            return say(SETUP_PROCESS);
+            if (has('fee') || has('cost') || has('pay') || has('much') || has('waive') || has('pilot') || has('split')) return say(SETUP_FEE, null, 'setup_fee');
+            return say(SETUP_PROCESS, null, 'setup_process');
           }
-          if (has('lightweight') || has('light use') || has('salon') || has('barber')) return say(LIGHT, 'Get my free audit');
-          if (has('vet') || has('garage') || has('locksmith') || has('appliance') || has('pest') || has('property management') || has('serve') || has('what trades') || has('which trades')) return say(TRADES);
-          if (has('dental') || has('dentist') || has('medical') || has('healthcare') || has('doctor') || has('hipaa') || has('clinic')) return say(HEALTH, 'Get my free audit');
-          if (has('law firm') || has('attorney') || has('lawyer') || has('legal')) return say(LEGAL, 'Get my free audit');
+          if (has('lightweight') || has('light use') || has('salon') || has('barber')) return say(LIGHT, 'Get my free audit', 'light');
+          if (has('vet') || has('garage') || has('locksmith') || has('appliance') || has('pest') || has('property management') || has('serve') || has('what trades') || has('which trades')) return say(TRADES, null, 'trades');
+          if (has('dental') || has('dentist') || has('medical') || has('healthcare') || has('doctor') || has('hipaa') || has('clinic')) return say(HEALTH, 'Get my free audit', 'health');
+          if (has('law firm') || has('attorney') || has('lawyer') || has('legal')) return say(LEGAL, 'Get my free audit', 'legal');
           if (has('which plan') || has('what plan') || has('plan fits') || has('plan for my') || has('recommend') || has('suggest') || has('quote') || has('pick a plan') || has('choose a plan') || has('right plan')) {
             pipFlow = 'trade';
             return { paras: ["Happy to help you pick. First — what's your trade?"], cta: null, chips: TRADE_CHIPS };
           }
-          if (has('price') || has('pricing') || has('cost') || has('how much') || has('monthly')) return say(PRICING);
-          if (has('minute') || has('overage') || has('go over')) return say(MINUTES);
-          if (has('how fast') || has('how long') || has('timeline') || has('when can we') || has('how soon') || has('long does it take')) return say(TIMELINE, 'Get my free audit');
-          if (has('audit') || has('sign up') || has('get started') || has('demo')) return say(AUDIT, 'Get my free audit');
-          if ((has('book') && !has('facebook')) || has('jobber') || has('servicetitan') || has('service titan') || has('housecall') || has('shopmonkey') || has('software') || has('calendar')) return say(BOOKING);
-          if (has('review')) return say(REVIEWS);
-          if (has('estimate') || has('follow-up') || has('follow up') || has('followup')) return say(ESTIMATES);
-          if (has('report') || has('monday')) return say(REPORT);
-          if (has('text back') || has('text-back') || has('textback') || has('hang up') || has('hangs up') || has('missed call')) return say(TEXTBACK);
-          if (has('my number') || has('port my number') || has('porting') || has('keep my') || has('change my number') || has('number stay')) return say(NUMBER);
-          if (has('during the day') || has('daytime') || has('business hours') || has('lunch') || has('when i can answer') || has('when we can answer') || has('office answers')) return say(DAYTIME);
-          if (has("can't handle") || has('cannot handle') || has('cant handle') || has('unusual') || has('frustrated')) return say(CANTHANDLE);
-          if (has('are you human') || has('real person') || has('a robot') || has('a bot') || has('you a human') || has('actual person')) return say(IDENTITY);
-          if (has('voice') || has('sound')) return say(VOICE);
-          if (has('reliab') || has('uptime') || has('99') || has('outage') || has('guarantee') || has('go down') || has('downtime')) return say(RELIABILITY);
-          if (has('cancel') || has('contract') || has('locked in') || has('agreement')) return say(CANCEL);
-          if (has('how does it work') || has('how it works') || has('how does this work') || has('how do you work') || has('forward')) return say(HOW);
-          if (has('email') || has('contact') || has('talk to') || has('speak to') || has('human') || has('call you')) return say(HANDOFF_EMAIL, 'Get my free audit');
-          return say(HANDOFF, 'Go to the free audit form');
+          if (has('price') || has('pricing') || has('cost') || has('how much') || has('monthly')) return say(PRICING, null, 'pricing');
+          if (has('minute') || has('overage') || has('go over')) return say(MINUTES, null, 'minutes');
+          if (has('how fast') || has('how long') || has('timeline') || has('when can we') || has('how soon') || has('long does it take')) return say(TIMELINE, 'Get my free audit', 'timeline');
+          if (has('audit') || has('sign up') || has('get started') || has('demo')) return say(AUDIT, 'Get my free audit', 'audit');
+          if ((has('book') && !has('facebook')) || has('jobber') || has('servicetitan') || has('service titan') || has('housecall') || has('shopmonkey') || has('software') || has('calendar')) return say(BOOKING, null, 'booking');
+          if (has('review')) return say(REVIEWS, null, 'reviews');
+          if (has('estimate') || has('follow-up') || has('follow up') || has('followup')) return say(ESTIMATES, null, 'estimates');
+          if (has('report') || has('monday')) return say(REPORT, null, 'report');
+          if (has('text back') || has('text-back') || has('textback') || has('hang up') || has('hangs up') || has('missed call')) return say(TEXTBACK, null, 'textback');
+          if (has('my number') || has('port my number') || has('porting') || has('keep my') || has('change my number') || has('number stay')) return say(NUMBER, null, 'number');
+          if (has('during the day') || has('daytime') || has('business hours') || has('lunch') || has('when i can answer') || has('when we can answer') || has('office answers')) return say(DAYTIME, null, 'daytime');
+          if (has("can't handle") || has('cannot handle') || has('cant handle') || has('unusual') || has('frustrated')) return say(CANTHANDLE, null, 'canthandle');
+          if (has('are you human') || has('real person') || has('a robot') || has('a bot') || has('you a human') || has('actual person')) return say(IDENTITY, null, 'identity');
+          if (has('voice') || has('sound')) return say(VOICE, null, 'voice');
+          if (has('reliab') || has('uptime') || has('99') || has('outage') || has('guarantee') || has('go down') || has('downtime')) return say(RELIABILITY, null, 'reliability');
+          if (has('cancel') || has('contract') || has('locked in') || has('agreement')) return say(CANCEL, null, 'cancel');
+          if (has('how does it work') || has('how it works') || has('how does this work') || has('how do you work') || has('forward') || has('normal call')) return say(HOW, null, 'how');
+          if (has('email') || has('contact') || has('talk to') || has('speak to') || has('human') || has('call you')) return say(HANDOFF_EMAIL, 'Get my free audit', 'contact');
+          return say(HANDOFF, 'Go to the free audit form', 'handoff');
         }
         function route(raw) {
           var t = raw.toLowerCase().replace(/[–—]/g, '-');
