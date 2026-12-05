@@ -1536,7 +1536,7 @@
               </label>
               <p class="field-error" id="err-su-ack">Please confirm this so we can start your signup.</p>
               <button class="btn btn-amber" type="submit">Send My Signup</button>
-              <p class="form-note">Submitting sends your details straight to us from this page — no email app needed. We reply within one business day. We never share your information.</p>
+              <p class="form-note">We use FormSubmit, a form-delivery provider, to send your request to our team. See our <a href="/privacy">Privacy Policy</a>.</p>
               <div class="form-status" id="suStatus" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -1621,7 +1621,7 @@
                 <span>Text me about my audit at the number above. Message frequency varies; message &amp; data rates may apply. Reply STOP to opt out. Consent is not a condition of service.</span>
               </label>
               <button class="btn btn-amber" type="submit">Request My Free Audit</button>
-              <p class="form-note">Submitting sends your request straight to us from this page — no email app needed. We reply within one business day. We never share your information.</p>
+              <p class="form-note">We use FormSubmit, a form-delivery provider, to send your request to our team. See our <a href="/privacy">Privacy Policy</a>.</p>
               <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -1921,9 +1921,7 @@
             firstBad.focus();
             return;
           }
-          // Send the request straight from this page — FormSubmit delivers it to our
-          // inbox. If that send fails for any reason, fall back to composing an email
-          // in the visitor's own email app: the exact behavior this form had before.
+          // Only show the receipt after an explicit provider acknowledgment.
           var submitBtn = form.querySelector('button[type="submit"]');
           var mailtoFallback = function () {
             var subject = 'Free After-Hours Audit Request — ' + shop;
@@ -1969,9 +1967,9 @@
             })
           }).then(function (res) {
             if (!res.ok) { throw new Error('Form send failed'); }
-            return res.json().catch(function () { return {}; });
+            return res.json();
           }).then(function (data) {
-            if (data && (data.success === false || data.success === 'false')) { throw new Error('Form send failed'); }
+            if (!data || (data.success !== true && data.success !== 'true')) { throw new Error('Form receipt unconfirmed'); }
             form.innerHTML = '';
             var done = document.createElement('div');
             done.className = 'form-status show ok';
@@ -1988,7 +1986,7 @@
             done.focus();
           }).catch(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Request My Free Audit'; }
-            mailtoFallback();
+            status.textContent = 'We couldn’t confirm receipt of your audit request. Your entries are still here. Email hello@answermyshop.com to check before resending.';
           });
         });
 
@@ -2052,7 +2050,7 @@
         var cardBtn = document.getElementById('suCardBtn');
         var cardNote = document.getElementById('suCardNote');
         var status = document.getElementById('suStatus');
-        var cardSaved = false;
+        var cardSetupReported = false;
 
         // Draft keeping: the card step leaves this page and comes back to
         // #signup, so Step 1 choices and anything already typed in Step 3 are
@@ -2136,7 +2134,7 @@
           var tail = ' Extra minutes are $' + p.over + ' each, averaged over a rolling 3 months — and your Monday report shows your usage before any overage is billed.';
           var ag = agreementVal();
           if (pilot) {
-            summaryText.textContent = head + 'Pilot setup: $1,250 instead of ' + money(p.setup) + ', charged once on your first bill. The pilot price does not combine with the 12-month waiver — $1,250 is already the reduced price. Your first bill is charged the day your service goes live.' + tail;
+            summaryText.textContent = head + 'We will confirm pilot eligibility and your first bill in writing.';
           } else if (ag.indexOf('12-month') === 0) {
             summaryText.textContent = head + 'Setup fee waived on your 12-month agreement (normally ' + money(p.setup) + '). Your first bill is ' + money(p.price) + ', charged the day your service goes live. Leave early and you owe only the part of the ' + money(p.setup) + ' setup fee for the months left.' + tail;
           } else if (ag.indexOf('Month-to-month') === 0) {
@@ -2233,7 +2231,7 @@
             carrier: val('su-carrier'),
             forwarding: val('su-forwarding'),
             texting_opt_in: textingR ? textingR.value : '',
-            card_saved: cardSaved ? 'yes' : 'no'
+            card_saved: cardSetupReported ? 'reported — not verified' : 'not verified'
           };
 
           var checks = [
@@ -2296,7 +2294,7 @@
               'Phone company: ' + fields.carrier,
               'How calls ring today: ' + fields.forwarding,
               'Texting: ' + fields.texting_opt_in,
-              'Card saved: ' + fields.card_saved
+              'Card setup status: ' + fields.card_saved
             ];
             var href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
             status.className = 'form-status show ok';
@@ -2313,6 +2311,7 @@
           status.style.border = '';
           status.textContent = 'Sending your signup…';
           if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+          saveDraft();
           var payload = {
             plan: plan ? plan.label : planKey,
             agreement: fields.agreement,
@@ -2341,9 +2340,9 @@
             body: JSON.stringify(payload)
           }).then(function (res) {
             if (!res.ok) { throw new Error('Form send failed'); }
-            return res.json().catch(function () { return {}; });
+            return res.json();
           }).then(function (data) {
-            if (data && (data.success === false || data.success === 'false')) { throw new Error('Form send failed'); }
+            if (!data || (data.success !== true && data.success !== 'true')) { throw new Error('Form receipt unconfirmed'); }
             try { sessionStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
             form.innerHTML = '';
             var done = document.createElement('div');
@@ -2351,123 +2350,21 @@
             done.style.marginTop = '0';
             var h = document.createElement('h3');
             h.style.marginBottom = '8px';
-            h.textContent = "You're signed up";
+            h.textContent = 'Signup request received';
             done.appendChild(h);
-            // Pip thank-you voice moment — tap-to-play (browsers block unmuted
-            // autoplay, so the button is the invitation). The message text is
-            // visible with or without audio; if the clip cannot load, the play
-            // row hides and the text stays.
-            var voice = document.createElement('div');
-            voice.className = 'su-voice';
-            var vImg = document.createElement('img');
-            vImg.className = 'su-voice-avatar';
-            vImg.src = 'images/mascot-pip.webp';
-            vImg.alt = '';
-            vImg.width = 240;
-            vImg.height = 240;
-            voice.appendChild(vImg);
-            var bubble = document.createElement('div');
-            bubble.className = 'su-voice-bubble';
-            var vText = document.createElement('p');
-            vText.className = 'su-voice-text';
-            vText.textContent = "\u201CThank you for choosing Answer My Shop! Your order is confirmed \u2014 we're on it, and we'll be in touch within one business day to schedule your setup call.\u201D";
-            bubble.appendChild(vText);
-            var vRow = document.createElement('div');
-            vRow.className = 'su-voice-row';
-            var vBtn = document.createElement('button');
-            vBtn.type = 'button';
-            vBtn.className = 'su-play';
-            vBtn.setAttribute('aria-label', 'Hear a thank-you from Pip');
-            vBtn.setAttribute('aria-pressed', 'false');
-            vBtn.innerHTML = '<svg class="ic-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
-            var vLabel = document.createElement('span');
-            vLabel.className = 'su-voice-label';
-            vLabel.textContent = 'Hear it from Pip \u2014 7 seconds';
-            var vVolBtn = document.createElement('button');
-            vVolBtn.type = 'button';
-            vVolBtn.className = 'su-vol-btn';
-            vVolBtn.setAttribute('aria-label', 'Volume');
-            vVolBtn.setAttribute('aria-expanded', 'false');
-            vVolBtn.setAttribute('aria-controls', 'su-vol-slider');
-            vVolBtn.innerHTML = '<svg class="ic-vol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16.5 8.6a4.5 4.5 0 010 6.8M18.6 6a8 8 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="ic-mute" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-            var vSlider = document.createElement('input');
-            vSlider.type = 'range';
-            vSlider.className = 'su-vol-slider';
-            vSlider.id = 'su-vol-slider';
-            vSlider.min = '0';
-            vSlider.max = '1';
-            vSlider.step = '0.05';
-            vSlider.value = '1';
-            vSlider.setAttribute('aria-label', 'Volume level');
-            vSlider.hidden = true;
-            var vAudio = document.createElement('audio');
-            vAudio.className = 'su-voice-audio';
-            vAudio.preload = 'none';
-            var srcW = document.createElement('source');
-            srcW.src = 'signup-assets/pip-thankyou.webm';
-            srcW.type = 'audio/webm';
-            var srcM = document.createElement('source');
-            srcM.src = 'signup-assets/pip-thankyou.mp3';
-            srcM.type = 'audio/mpeg';
-            vAudio.appendChild(srcW);
-            vAudio.appendChild(srcM);
-            vRow.appendChild(vBtn);
-            vRow.appendChild(vVolBtn);
-            vRow.appendChild(vSlider);
-            vRow.appendChild(vLabel);
-            bubble.appendChild(vRow);
-            bubble.appendChild(vAudio);
-            voice.appendChild(bubble);
-            done.appendChild(voice);
-            var setPlayIcon = function (playing) {
-              vBtn.querySelector('.ic-play').style.display = playing ? 'none' : '';
-              vBtn.querySelector('.ic-pause').style.display = playing ? '' : 'none';
-              vBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-              vBtn.setAttribute('aria-label', playing ? "Pause Pip's thank-you" : 'Hear a thank-you from Pip');
-            };
-            vBtn.addEventListener('click', function () {
-              if (vAudio.paused) {
-                var p = vAudio.play();
-                if (p && p.catch) { p.catch(function () { setPlayIcon(false); }); }
-              } else {
-                vAudio.pause();
-              }
-            });
-            vAudio.addEventListener('play', function () { setPlayIcon(true); });
-            vAudio.addEventListener('pause', function () { setPlayIcon(false); });
-            vAudio.addEventListener('ended', function () { setPlayIcon(false); });
-            var setVolIcon = function () {
-              var muted = vAudio.volume === 0;
-              vVolBtn.querySelector('.ic-vol').style.display = muted ? 'none' : '';
-              vVolBtn.querySelector('.ic-mute').style.display = muted ? '' : 'none';
-              vVolBtn.setAttribute('aria-label', muted ? 'Volume (muted)' : 'Volume');
-            };
-            vVolBtn.addEventListener('click', function () {
-              var show = vSlider.hidden;
-              vSlider.hidden = !show;
-              vVolBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-              if (show) { vSlider.focus(); }
-            });
-            vSlider.addEventListener('input', function () {
-              vAudio.volume = parseFloat(vSlider.value);
-              setVolIcon();
-            });
-            var hidePlayRow = function () { vRow.style.display = 'none'; };
-            vAudio.addEventListener('error', hidePlayRow);
-            srcM.addEventListener('error', hidePlayRow);
+            // Keep the written receipt; the current audio promises order
+            // confirmation and must not play for a signup request.
             var p1 = document.createElement('p');
-            p1.textContent = 'Got it — your signup is in, and nothing has been charged.';
+            p1.textContent = 'We received your request. This does not confirm service activation or create a charge.';
             done.appendChild(p1);
             var p2 = document.createElement('p');
             p2.style.marginTop = '8px';
             p2.textContent = "What happens next: we email you within one business day to schedule your study call. On that call we learn your shop and agree on exactly how your service should work — you approve it before we build anything. Then we build it, run about 50 test calls for your sign-off, and switch it on. Your first bill is that day.";
             done.appendChild(p2);
-            if (!cardSaved) {
-              var p3 = document.createElement('p');
-              p3.style.marginTop = '8px';
-              p3.textContent = "One thing left: saving your card. We'll include the secure link in our email — your signup holds your place either way.";
-              done.appendChild(p3);
-            }
+            var p3 = document.createElement('p');
+            p3.style.marginTop = '8px';
+            p3.textContent = 'Card setup not yet verified. If you haven’t completed it, we can send a secure link when we follow up.';
+            done.appendChild(p3);
             var p4 = document.createElement('p');
             p4.style.marginTop = '8px';
             p4.textContent = 'Questions any time: hello@answermyshop.com — we answer within one business day.';
@@ -2477,35 +2374,31 @@
             done.focus();
           }).catch(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Signup'; }
-            mailtoFallback();
+            status.textContent = 'We couldn’t confirm receipt of your signup request. Your entries are still here. Email hello@answermyshop.com to check before resending.';
           });
         });
 
-        // Return state: the hosted card page sends the visitor back to #signup
-        // whether they saved a card or backed out, and the return address looks
-        // the same either way — so on return we restore the draft, say plainly
-        // what may still be left, and let the visitor confirm the card step with
-        // one tap. Until they confirm, the signup still sends with the card step
-        // marked not done, and the confirmation panel offers the email link.
+        // The same return location is used for completion and cancellation.
+        // The website records only a shopper report, never verified card setup.
         function showCardReturn() {
-          cardNote.textContent = 'Welcome back. If you finished saving your card on the secure page, tap the first button below — then finish Step 3 and send your signup. If you didn\u2019t finish, no problem: tap the second button and either save your card now or send the form anyway — we\u2019ll include the secure card link in our reply email.';
+          cardNote.textContent = 'Welcome back. Card setup not yet verified. If you finished saving your card on the secure page, tap the first button below — then finish Step 3 and send your signup. If you didn\u2019t finish, no problem: tap the second button and either save your card now or send the form anyway — we\u2019ll include the secure card link in our reply email.';
           var actions = document.createElement('div');
           actions.className = 'su-return-actions';
           var yesBtn = document.createElement('button');
           yesBtn.type = 'button';
           yesBtn.className = 'btn btn-navy';
-          yesBtn.textContent = 'I saved my card';
+          yesBtn.textContent = 'I finished the card step';
           var noBtn = document.createElement('button');
           noBtn.type = 'button';
           noBtn.className = 'btn btn-navy';
           noBtn.textContent = 'I didn\u2019t finish';
           yesBtn.addEventListener('click', function () {
-            cardSaved = true;
-            cardBtn.textContent = 'Card Saved — Continue Below';
-            cardNote.textContent = 'Done — your card is saved and nothing was charged. Finish Step 3 below and send your signup. Changed your plan above? No problem — the plan in your signed study is the plan we bill.';
+            cardSetupReported = true;
+            cardBtn.textContent = 'Card setup not yet verified';
+            cardNote.textContent = 'Card setup not yet verified. You can finish Step 3 and send your signup request now.';
           });
           noBtn.addEventListener('click', function () {
-            cardSaved = false;
+            cardSetupReported = false;
             cardBtn.textContent = cardBtnLabel;
             cardNote.textContent = 'No problem — tap \u201cSave Your Card\u201d above whenever you\u2019re ready, or just send the form below and we\u2019ll email you the secure card link. Your signup holds your place either way.';
           });
