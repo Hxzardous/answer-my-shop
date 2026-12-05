@@ -14,7 +14,7 @@
     <meta property="og:title" content="Answering Service for Shops, 24/7 — Answer My Shop" />
     <meta property="og:description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. We answer your phone, book the job, and text you after every call. Free audit." />
     <meta property="og:image" content="https://answermyshop.com/images/hero-shop-night.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Answering Service for Shops, 24/7 — Answer My Shop" />
     <meta name="twitter:description" content="24/7 answering service for HVAC, plumbing, electrical and auto repair shops. We answer your phone, book the job, and text you after every call. Free audit." />
     <meta name="twitter:image" content="https://answermyshop.com/images/hero-shop-night.jpg" />
@@ -566,7 +566,6 @@
         position: fixed; right: 20px; bottom: 96px; z-index: 40;
         width: min(440px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 110px));
         display: flex; flex-direction: column; overflow: hidden;
-        overscroll-behavior: contain;
         background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
         box-shadow: var(--shadow-lift); animation: pip-up 0.22s ease;
       }
@@ -589,12 +588,10 @@
       }
       .pip-close:hover { border-color: #fff; }
       .pip-msgs {
-        flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px; background: var(--paper);
+        flex: 1; overflow-y: auto; padding: 14px; background: var(--paper);
         display: flex; flex-direction: column; gap: 10px;
-        overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
       }
       .pip-msg {
-        flex: none;
         max-width: 86%; padding: 10px 13px; border-radius: 14px;
         font-size: 0.95rem; line-height: 1.45; overflow-wrap: break-word;
       }
@@ -650,13 +647,52 @@
         flex: none; margin: 0; padding: 0 12px 10px; background: var(--surface);
         font-size: 0.78rem; color: var(--ink-soft); text-align: center;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 560px) {
         .pip-panel {
-          position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto;
+          left: 0; right: 0; bottom: 0; width: auto;
           height: min(80dvh, 680px); max-height: 80dvh;
           border-radius: 18px 18px 0 0; border-bottom: none;
         }
       }
+
+      /* ===== Sign up (see SIGNUP_FLOW.md) ===== */
+      .su-wrap { max-width: 880px; margin: 36px auto 0; }
+      .su-h { font-size: 1.12rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; margin: 26px 0 12px; }
+      .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 620px) { .choice-grid { grid-template-columns: 1fr; } }
+      .choice { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; }
+      .choice input { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: var(--amber-deep); }
+      .choice strong { display: block; font-size: 1rem; }
+      .choice span { display: block; color: var(--ink-soft); font-size: 0.93rem; margin-top: 3px; }
+      .choice.disabled { opacity: 0.55; }
+      .su-summary { border: 1.5px solid var(--amber); border-radius: 12px; padding: 16px 18px; margin-top: 16px; font-size: 0.99rem; }
+      .su-summary strong { display: block; margin-bottom: 4px; }
+      .su-cardstep { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0 20px; margin-top: 10px; }
+      .su-cardstep .btn { width: auto; }
+      #suCardBtn[aria-disabled="true"] { opacity: 0.65; pointer-events: none; }
+      .su-return-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+      .su-return-actions .btn { width: auto; padding: 9px 18px; font-size: 0.95rem; }
+      .form-row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; align-items: start; }
+      @media (max-width: 620px) { .form-row-3 { grid-template-columns: 1fr; } }
+      .pl-link { font-weight: 700; white-space: nowrap; align-self: center; }
+
+      /* ===== Confirmation voice moment (Pip thank-you clip) ===== */
+      .su-voice { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 6px; text-align: left; }
+      .su-voice-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--navy); border: 2px solid var(--amber); flex: none; }
+      .su-voice-bubble { position: relative; flex: 1; min-width: 0; background: var(--amber-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--ink); }
+      .su-voice-bubble::before { content: ""; position: absolute; left: -7px; top: 18px; width: 12px; height: 12px; background: inherit; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+      .su-voice-text { font-size: 0.98rem; line-height: 1.45; }
+      .su-voice-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+      .su-play { width: 44px; height: 44px; flex: none; border: none; border-radius: 50%; background: var(--amber); color: #201503; display: grid; place-items: center; cursor: pointer; padding: 0; }
+      .su-play:hover { background: var(--amber-deep); color: #fff; }
+      .su-play:focus-visible, .su-vol-btn:focus-visible { outline: 3px solid var(--amber-deep); outline-offset: 2px; border-radius: 50%; }
+      .su-vol-btn { width: 44px; height: 44px; flex: none; border: none; border-radius: 50%; background: var(--amber); color: #201503; display: grid; place-items: center; cursor: pointer; padding: 0; }
+      .su-vol-btn:hover { background: var(--amber-deep); color: #fff; }
+      .su-vol-slider { width: 96px; flex: none; accent-color: var(--amber-deep); cursor: pointer; padding: 0; margin: 0; }
+      .su-vol-slider[hidden] { display: none; }
+      .su-vol-slider:focus-visible { outline: 3px solid var(--amber-deep); outline-offset: 2px; }
+      .su-voice-label { font-size: 0.9rem; color: var(--ink-soft); }
+      @media (max-width: 560px) { .su-voice-avatar { width: 44px; height: 44px; } .su-vol-slider { width: 72px; } }
     </style>
     <script>document.documentElement.className += ' js';</script>
     <script type="application/ld+json">
@@ -1037,7 +1073,7 @@
         <div class="wrap">
           <div class="head">
             <h2 id="trades-h">Built for shops where a missed call is a missed job</h2>
-            <p class="sub">Every trade has its own 2&nbsp;a.m. call. We build your answering flow around yours — your services, your emergency rules, your on-call roster, and exactly what your callers need to be asked. Nothing more. And if your customers call in Spanish, your flow answers in Spanish — our Spanish answering service is built and in voice testing now.</p>
+            <p class="sub">Every trade has its own 2&nbsp;a.m. call. We build your answering flow around yours — your services, your emergency rules, your on-call roster, and exactly what your callers need to be asked. Nothing more.</p>
           </div>
           <div class="trades">
             <article class="trade">
@@ -1084,7 +1120,7 @@
               <div class="t-head">
                 <h3>Auto Repair</h3>
               </div>
-              <p>Your advisors can't answer the phone with their hands under a hood — and a customer with a dead car on the shoulder isn't leaving a voicemail, they're calling the next shop. We keep your bays full and your lot organized — a 24/7 answering service for auto repair shops, answering when your advisors' hands are full.</p>
+              <p>Your advisors can't answer the phone with their hands under a hood — and a customer with a dead car on the shoulder isn't leaving a voicemail, they're calling the next shop. We keep your bays full and your lot organized — a 24/7 answering service built for auto repair shops, answering when your advisors' hands are full.</p>
               <ul>
                 <li><strong>What we ask:</strong> name, callback number, the vehicle — year, make, and model — and what it's doing. We never ask for a home address. The car comes to your shop, so an address isn't needed.</li>
                 <li><strong>No-starts and breakdowns:</strong> tow-in details captured and the customer told exactly what happens next</li>
@@ -1191,9 +1227,9 @@
                 <li>Booking into your calendar system</li>
                 <li>Missed-call text-back</li>
                 <li>Owner &amp; on-call text alerts</li>
-                <li>Monday Recovered Revenue report</li>
+                <li>Weekly Recovered Revenue report</li>
               </ul>
-              <a class="btn btn-navy" href="#audit">Start With a Free Audit</a>
+              <a class="btn btn-navy" href="#signup" data-plan="Core">Sign Up</a>
             </div>
             <div class="plan featured">
               <span class="tag">Best for Busy Shops</span>
@@ -1206,9 +1242,9 @@
                 <li>Estimate follow-up sequences</li>
                 <li>Review requests after completed jobs</li>
                 <li>Priority call-flow tuning — your greeting, questions, and booking rules get adjusted first when you ask</li>
-                <li>Monday Recovered Revenue report</li>
+                <li>Weekly Recovered Revenue report</li>
               </ul>
-              <a class="btn btn-amber" href="#audit">Start With a Free Audit</a>
+              <a class="btn btn-amber" href="#signup" data-plan="Growth">Sign Up</a>
             </div>
             <div class="plan">
               <h3>Volume</h3>
@@ -1219,15 +1255,16 @@
                 <li>Everything in Growth</li>
                 <li>Multiple locations / numbers supported</li>
                 <li>Expanded on-call rosters</li>
-                <li>Monday Recovered Revenue report</li>
+                <li>Weekly Recovered Revenue report</li>
               </ul>
-              <a class="btn btn-navy" href="#audit">Start With a Free Audit</a>
+              <a class="btn btn-navy" href="#signup" data-plan="Volume">Sign Up</a>
             </div>
           </div>
 
           <div class="plan-lite">
             <span class="pl-name">Lightweight — <span class="amt">$449</span>/mo</span>
             <p>For light-use businesses such as salons and barbers that may qualify for a lighter plan. Ask us what's included for your business — we'll tell you honestly whether it fits, or whether a full plan serves you better.</p>
+            <a class="pl-link" href="#signup" data-plan="Lightweight">Sign up for Lightweight</a>
           </div>
 
           <div class="other-tiers">
@@ -1240,7 +1277,7 @@
                 <p>This tier's first group is now forming, starting with dental offices. If you'd like to be one of the first, ask for the free audit and we'll talk through timing honestly before anything is signed.</p>
                 <p>One-time setup is $3,500. Stay with us for 12 months and the setup fee is waived — leave early and you only owe the part of the fee for the months left. Prefer no agreement? You can spread it over your first 3 monthly bills — three monthly payments of $1,167, $1,167, and $1,166: $3,500 total, not a cent more.</p>
               </div>
-              <a class="btn btn-navy" href="#audit">Start With a Free Audit</a>
+              <a class="btn btn-navy" href="#signup" data-plan="Healthcare">Sign Up</a>
             </div>
             <div class="plan">
               <h3>Legal intake</h3>
@@ -1250,7 +1287,7 @@
                 <p>After-hours intake for law firms: we ask for a name, a callback number, the general type of matter, and whether it's urgent — then we pass it to your team right away. Nothing detailed or confidential is taken on an intake call. A missed call in personal injury or family law is a case that signs with someone else. Start dates run in sign-up order through our install queue — you'll get your date before you sign.</p>
                 <p>One-time setup is $2,950. Stay with us for 12 months and the setup fee is waived — leave early and you only owe the part of the fee for the months left. Prefer no agreement? You can spread it over your first 3 monthly bills — three monthly payments of $983, $983, and $984: $2,950 total, not a cent more.</p>
               </div>
-              <a class="btn btn-navy" href="#audit">Start With a Free Audit</a>
+              <a class="btn btn-navy" href="#signup" data-plan="Legal">Sign Up</a>
             </div>
           </div>
 
@@ -1276,7 +1313,233 @@
             </ul>
           </div>
 
-          <p class="fineprint"><strong>Overage, handled honestly:</strong> extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans, averaged over a rolling 3 months so one storm week doesn't spike your bill — and your Monday report shows your usage <em>before</em> any overage is billed. No surprise invoices, ever.</p>
+          <p class="fineprint"><strong>Overage, handled honestly:</strong> extra minutes are $0.35 each for trade shops and $0.40 each for healthcare and legal plans, averaged over a rolling 3 months so one storm week doesn't spike your bill — and your Monday report shows your usage <em>before</em> any overage is billed. No surprise invoices, ever. Start two ways: a 12-month agreement with the setup fee waived (leave early and you owe only the part for the months left), or month-to-month with the fee spread over your first 3 bills. After a 12-month agreement ends, your plan continues month-to-month.</p>
+        </div>
+      </section>
+
+
+      <!-- ============ SIGN UP (see SIGNUP_FLOW.md) ============ -->
+      <section class="block" id="signup" aria-labelledby="signup-h">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="signup-h">Sign up here. Nothing is charged today.</h2>
+            <p class="sub">Pick your plan, save your card, and tell us about your shop. We build everything with you first. Your plan starts billing the day your service goes live — and only once that first payment goes through.</p>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <div class="n" aria-hidden="true">1</div>
+              <h3>Pick a plan, save your card</h3>
+              <p>Choose your plan below and save a card on our payment provider's secure page. The card is saved — nothing is charged.</p>
+            </div>
+            <div class="step">
+              <div class="n" aria-hidden="true">2</div>
+              <h3>Tell us about your shop</h3>
+              <p>One short form: your shop's details, your phone setup, and the software you already use.</p>
+            </div>
+            <div class="step">
+              <div class="n" aria-hidden="true">3</div>
+              <h3>We study your shop with you</h3>
+              <p>A call about your services, your prices, and your rules. You see the plan for your shop and approve it before we build anything.</p>
+            </div>
+            <div class="step">
+              <div class="n" aria-hidden="true">4</div>
+              <h3>We build, test, and go live</h3>
+              <p>About 50 test calls and your sign-off, then we switch it on. Your first bill is that day. Kickoff to live usually takes one to two weeks.</p>
+            </div>
+          </div>
+
+          <div class="su-wrap">
+            <form class="contact" id="signupForm" novalidate>
+              <h3>Start Your Signup</h3>
+              <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. Nothing is charged today. Questions first? Email <a href="mailto:hello@answermyshop.com">hello@answermyshop.com</a> — we answer within one business day.</p>
+
+              <h4 class="su-h">Step 1 — Your plan</h4>
+              <div class="field">
+                <label for="su-plan">Plan <span class="req" aria-hidden="true">*</span></label>
+                <select id="su-plan" name="plan" required aria-describedby="err-su-plan">
+                  <option value="">Choose your plan…</option>
+                  <option value="core">Core — $799/mo · 1,200 minutes included</option>
+                  <option value="growth">Growth — $1,149/mo · 2,400 minutes included</option>
+                  <option value="volume">Volume — $1,599/mo · 4,000 minutes included</option>
+                  <option value="healthcare">Healthcare — $1,299/mo · 1,000 minutes included</option>
+                  <option value="legal">Legal intake — $999/mo · 800 minutes included</option>
+                  <option value="lightweight">Lightweight — $449/mo · light-use businesses</option>
+                </select>
+                <p class="field-error" id="err-su-plan">Please choose your plan.</p>
+              </div>
+              <div class="field">
+                <span id="su-agreement-label" style="display:block; font-weight:600; margin-bottom:6px; font-size:0.98rem;">Setup — pick one <span class="req" aria-hidden="true">*</span></span>
+                <div class="choice-grid" role="radiogroup" aria-labelledby="su-agreement-label">
+                  <label class="choice" for="su-agree-12" id="su-choice-12">
+                    <input id="su-agree-12" name="agreement" type="radio" value="12-month — setup waived" />
+                    <span><strong>12-month agreement — setup fee waived</strong><span>Stay 12 months and setup is $0. Leave early and you owe only the part of the setup fee for the months left.</span></span>
+                  </label>
+                  <label class="choice" for="su-agree-mtm" id="su-choice-mtm">
+                    <input id="su-agree-mtm" name="agreement" type="radio" value="Month-to-month — setup split over 3 bills" />
+                    <span><strong>Month-to-month — no agreement</strong><span>The setup fee is split over your first 3 monthly bills. The exact amounts are in the summary below. Cancel any time; the split stops.</span></span>
+                  </label>
+                </div>
+                <p class="field-error" id="err-su-agreement">Please pick one setup option.</p>
+              </div>
+              <div class="field">
+                <label for="su-pilot">Pilot code <span class="opt">(optional)</span></label>
+                <input id="su-pilot" name="pilot_code" type="text" autocomplete="off" />
+                <p class="form-note">Our first three shops pay a $1,250 setup fee instead of the full fee, in exchange for a testimonial and shared results. If we gave you a pilot code, enter it here. The pilot price doesn't combine with the 12-month waiver — $1,250 is already the reduced price.</p>
+              </div>
+              <div class="su-summary" id="suSummary" aria-live="polite">
+                <strong>Your plan, in plain numbers</strong>
+                <span id="suSummaryText">Pick a plan and a setup option above, and your exact bills show up here — first bill, setup, and what happens after.</span>
+              </div>
+
+              <div class="su-cardstep">
+                <h4 class="su-h">Step 2 — Save your card</h4>
+                <p style="color:var(--ink-soft); font-size:0.98rem; margin-bottom:14px;">Save a card on our payment provider's secure page. There is no charge today, and we never see or store your card number. You'll come right back here to finish your shop details. Use the same email there that you use in this form, so we can match them.</p>
+                <a class="btn btn-navy" id="suCardBtn" href="#">Save Your Card — No Charge Today</a>
+                <p class="form-note" id="suCardNote">Changed your plan after saving your card? No problem — the plan in your signed study is the plan we bill. The saved card is never tied to a price.</p>
+              </div>
+
+              <h4 class="su-h">Step 3 — Your shop</h4>
+              <div class="form-row">
+                <div class="field">
+                  <label for="su-legal">Business legal name <span class="req" aria-hidden="true">*</span> <span class="opt">(as it appears on your business paperwork)</span></label>
+                  <input id="su-legal" name="business_legal_name" type="text" autocomplete="organization" required aria-describedby="err-su-legal" />
+                  <p class="field-error" id="err-su-legal">Please enter your business's legal name.</p>
+                </div>
+                <div class="field">
+                  <label for="su-shop">Shop name <span class="req" aria-hidden="true">*</span> <span class="opt">(the name your customers know)</span></label>
+                  <input id="su-shop" name="shop_name" type="text" required aria-describedby="err-su-shop" />
+                  <p class="field-error" id="err-su-shop">Please enter your shop name.</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="su-owner">Your name <span class="req" aria-hidden="true">*</span></label>
+                  <input id="su-owner" name="owner_name" type="text" autocomplete="name" required aria-describedby="err-su-owner" />
+                  <p class="field-error" id="err-su-owner">Please enter your name.</p>
+                </div>
+                <div class="field">
+                  <label for="su-email">Email <span class="req" aria-hidden="true">*</span> <span class="opt">(your bills and weekly reports go here)</span></label>
+                  <input id="su-email" name="email" type="email" autocomplete="email" required aria-describedby="err-su-email" />
+                  <p class="field-error" id="err-su-email">Please enter a valid email address.</p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="su-phone">Your mobile phone <span class="req" aria-hidden="true">*</span> <span class="opt">(setup updates, and where your shop's call alerts will go)</span></label>
+                <input id="su-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-su-phone" />
+                <p class="field-error" id="err-su-phone">Please enter your mobile phone number.</p>
+              </div>
+              <div class="field">
+                <label for="su-street">Service address — street <span class="req" aria-hidden="true">*</span></label>
+                <input id="su-street" name="street" type="text" autocomplete="street-address" required aria-describedby="err-su-street" />
+                <p class="field-error" id="err-su-street">Please enter your shop's street address.</p>
+              </div>
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="su-city">City <span class="req" aria-hidden="true">*</span></label>
+                  <input id="su-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="err-su-city" />
+                  <p class="field-error" id="err-su-city">Please enter your city.</p>
+                </div>
+                <div class="field">
+                  <label for="su-state">State <span class="req" aria-hidden="true">*</span></label>
+                  <input id="su-state" name="state" type="text" autocomplete="address-level1" required aria-describedby="err-su-state" />
+                  <p class="field-error" id="err-su-state">Please enter your state.</p>
+                </div>
+                <div class="field">
+                  <label for="su-zip">ZIP <span class="req" aria-hidden="true">*</span></label>
+                  <input id="su-zip" name="zip" type="text" autocomplete="postal-code" required aria-describedby="err-su-zip" />
+                  <p class="field-error" id="err-su-zip">Please enter your ZIP code.</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="su-trade">Trade <span class="req" aria-hidden="true">*</span></label>
+                  <select id="su-trade" name="trade" required aria-describedby="err-su-trade">
+                    <option value="">Choose your trade…</option>
+                    <option>HVAC</option>
+                    <option>Plumbing</option>
+                    <option>Electrical</option>
+                    <option>Auto Repair</option>
+                    <option>Garage Door</option>
+                    <option>Locksmith</option>
+                    <option>Appliance Repair</option>
+                    <option>Pest Control</option>
+                    <option>Veterinary</option>
+                    <option>Law Firm</option>
+                    <option>Property Management</option>
+                    <option>Dental / Medical Office</option>
+                    <option>Salon / Barbershop</option>
+                    <option>Other</option>
+                  </select>
+                  <p class="field-error" id="err-su-trade">Please choose your trade.</p>
+                </div>
+                <div class="field">
+                  <label for="su-software">Software you book with <span class="req" aria-hidden="true">*</span></label>
+                  <select id="su-software" name="software" required aria-describedby="err-su-software">
+                    <option value="">Choose one…</option>
+                    <option>Jobber</option>
+                    <option>Housecall Pro</option>
+                    <option>ServiceTitan</option>
+                    <option>Shopmonkey</option>
+                    <option>A plain calendar (Google, Outlook, Apple)</option>
+                    <option>Something else</option>
+                    <option>None yet</option>
+                  </select>
+                  <p class="field-error" id="err-su-software">Please choose the software you book with.</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="su-carrier">Your phone company <span class="req" aria-hidden="true">*</span> <span class="opt">(for your shop's main line)</span></label>
+                  <select id="su-carrier" name="carrier" required aria-describedby="err-su-carrier">
+                    <option value="">Choose one…</option>
+                    <option>Verizon</option>
+                    <option>AT&amp;T</option>
+                    <option>T-Mobile</option>
+                    <option>Spectrum Business</option>
+                    <option>Comcast Business</option>
+                    <option>RingCentral</option>
+                    <option>Ooma</option>
+                    <option>Another provider</option>
+                    <option>Not sure</option>
+                  </select>
+                  <p class="field-error" id="err-su-carrier">Please choose your phone company.</p>
+                </div>
+                <div class="field">
+                  <label for="su-forwarding">How do your calls ring today? <span class="req" aria-hidden="true">*</span></label>
+                  <select id="su-forwarding" name="forwarding" required aria-describedby="err-su-forwarding">
+                    <option value="">Choose one…</option>
+                    <option>One number rings until someone answers</option>
+                    <option>We have a phone menu or phone system</option>
+                    <option>More than one location</option>
+                    <option>Not sure — help me figure it out</option>
+                  </select>
+                  <p class="field-error" id="err-su-forwarding">Please pick the closest one.</p>
+                </div>
+              </div>
+              <div class="field">
+                <span id="su-texting-label" style="display:block; font-weight:600; margin-bottom:6px; font-size:0.98rem;">Add texting for your shop? <span class="req" aria-hidden="true">*</span></span>
+                <div class="choice-grid" role="radiogroup" aria-labelledby="su-texting-label">
+                  <label class="choice" for="su-text-yes">
+                    <input id="su-text-yes" name="texting" type="radio" value="yes" />
+                    <span><strong>Yes — set up texting</strong><span>Missed-call text-back and text alerts for your shop. Texting needs a registration with the phone carriers. It can take a few business days, and we handle the paperwork with you.</span></span>
+                  </label>
+                  <label class="choice" for="su-text-no">
+                    <input id="su-text-no" name="texting" type="radio" value="no" />
+                    <span><strong>Not now — voice only</strong><span>We set up answering and booking only, and skip the carrier registration. You can add texting later.</span></span>
+                  </label>
+                </div>
+                <p class="field-error" id="err-su-texting">Please choose one — you can change your mind on the study call.</p>
+              </div>
+              <label class="check" for="su-ack">
+                <input id="su-ack" name="ack" type="checkbox" />
+                <span>I understand: nothing is charged today. My plan starts billing the day my service goes live, and my first payment has to go through before my service is switched on. <span class="req" aria-hidden="true">*</span></span>
+              </label>
+              <p class="field-error" id="err-su-ack">Please confirm this so we can start your signup.</p>
+              <button class="btn btn-amber" type="submit">Send My Signup</button>
+              <p class="form-note">Submitting sends your details straight to us from this page — no email app needed. We reply within one business day. We never share your information.</p>
+              <div class="form-status" id="suStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -1286,7 +1549,7 @@
           <div class="audit-grid">
             <div>
               <h2 id="audit-h">The Free After-Hours Audit</h2>
-              <p class="sub" style="margin-top:12px;">Thinking about an after-hours answering service? Don't take our word for what missed calls cost you. We'll show you your own numbers — the audit is free for any shop in the U.S., wherever you're located.</p>
+              <p class="sub" style="margin-top:12px;">Don't take our word for what missed calls cost you. We'll show you your own numbers — the audit is free for any shop in the U.S., wherever you're located.</p>
               <ul class="audit-points">
                 <li>
                   <span class="dot" aria-hidden="true">1</span>
@@ -1758,6 +2021,513 @@
       })();
     </script>
 
+
+    <!-- ============ SIGN UP (see SIGNUP_FLOW.md) ============ -->
+    <script>
+      (function () {
+        var form = document.getElementById('signupForm');
+        if (!form) return;
+
+        // CARD STEP — the “Save Your Card” button asks our signup endpoint for a
+        // one-time secure card page for the chosen plan, then sends the visitor
+        // there (spec: SIGNUP_FLOW.md). The card is only SAVED for later use —
+        // no charge today and no plan starts at signup. The hosted page returns
+        // the visitor to #signup whether they finish or not; the return-state
+        // code further down picks the flow back up from there.
+        var MINT_ENDPOINT = 'https://checkout.answermyshop.com/api/mint';
+
+        var PLANS = {
+          core:       { label: 'Core',         price: 799,  mins: '1,200', setup: 2500, split: [833, 833, 834],   over: '0.35' },
+          growth:     { label: 'Growth',       price: 1149, mins: '2,400', setup: 2500, split: [833, 833, 834],   over: '0.35' },
+          volume:     { label: 'Volume',       price: 1599, mins: '4,000', setup: 2500, split: [833, 833, 834],   over: '0.35' },
+          healthcare: { label: 'Healthcare',   price: 1299, mins: '1,000', setup: 3500, split: [1167, 1167, 1166], over: '0.40' },
+          legal:      { label: 'Legal intake', price: 999,  mins: '800',   setup: 2950, split: [983, 983, 984],   over: '0.40' },
+          lightweight:{ label: 'Lightweight',  price: 449,  mins: null,    setup: null, split: null,               over: null }
+        };
+        var PLAN_BY_LABEL = { 'Core': 'core', 'Growth': 'growth', 'Volume': 'volume', 'Healthcare': 'healthcare', 'Legal': 'legal', 'Lightweight': 'lightweight' };
+
+        var planSel = document.getElementById('su-plan');
+        var pilotIn = document.getElementById('su-pilot');
+        var summaryText = document.getElementById('suSummaryText');
+        var cardBtn = document.getElementById('suCardBtn');
+        var cardNote = document.getElementById('suCardNote');
+        var status = document.getElementById('suStatus');
+        var cardSaved = false;
+
+        // Draft keeping: the card step leaves this page and comes back to
+        // #signup, so Step 1 choices and anything already typed in Step 3 are
+        // held in sessionStorage (this tab only, cleared when the signup is
+        // sent) and restored on return — nobody re-types anything.
+        var DRAFT_KEY = 'amsSignupDraft';
+        var RETURN_KEY = 'amsCardReturn';
+        var DRAFT_FIELDS = ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip', 'su-trade', 'su-software', 'su-carrier', 'su-forwarding'];
+        function saveDraft() {
+          try {
+            var d = { plan: planSel.value, agreement: agreementVal(), pilot: pilotIn.value, texting: '', fields: {} };
+            var t = form.querySelector('input[name="texting"]:checked');
+            if (t) d.texting = t.value;
+            DRAFT_FIELDS.forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el) d.fields[id] = el.value;
+            });
+            sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+          } catch (err) {}
+        }
+        function loadDraft() {
+          try {
+            var raw = sessionStorage.getItem(DRAFT_KEY);
+            return raw ? JSON.parse(raw) : null;
+          } catch (err) { return null; }
+        }
+        function applyDraft(d) {
+          if (!d) return;
+          if (d.plan && PLANS[d.plan]) planSel.value = d.plan;
+          if (typeof d.pilot === 'string') pilotIn.value = d.pilot;
+          if (d.agreement) {
+            var rs = form.querySelectorAll('input[name="agreement"]');
+            for (var i = 0; i < rs.length; i++) { rs[i].checked = rs[i].value === d.agreement; }
+          }
+          if (d.fields) {
+            DRAFT_FIELDS.forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el && typeof d.fields[id] === 'string') el.value = d.fields[id];
+            });
+          }
+          if (d.texting) {
+            var ts = form.querySelectorAll('input[name="texting"]');
+            for (var j = 0; j < ts.length; j++) { ts[j].checked = ts[j].value === d.texting; }
+          }
+        }
+
+        function money(n) { return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+        function agreementVal() {
+          var r = form.querySelector('input[name="agreement"]:checked');
+          return r ? r.value : '';
+        }
+        function setChoiceDisabled(inputId, labelId, off) {
+          var inp = document.getElementById(inputId);
+          var lab = document.getElementById(labelId);
+          if (inp) { inp.disabled = off; if (off) inp.checked = false; }
+          if (lab) { if (off) lab.classList.add('disabled'); else lab.classList.remove('disabled'); }
+        }
+
+        function updateSummary() {
+          var key = planSel.value;
+          var p = PLANS[key];
+          var pilot = pilotIn.value.replace(/\s+/g, '') !== '';
+          if (!p) {
+            summaryText.textContent = 'Pick a plan and a setup option above, and your exact bills show up here — first bill, setup, and what happens after.';
+            setChoiceDisabled('su-agree-12', 'su-choice-12', false);
+            setChoiceDisabled('su-agree-mtm', 'su-choice-mtm', false);
+            pilotIn.disabled = false;
+            return;
+          }
+          if (key === 'lightweight') {
+            setChoiceDisabled('su-agree-12', 'su-choice-12', true);
+            setChoiceDisabled('su-agree-mtm', 'su-choice-mtm', true);
+            pilotIn.disabled = true;
+            summaryText.textContent = 'Lightweight — $449/month. This is a light-use plan, so we confirm whether it fits your business — and what setup looks like — on your study call, before anything is signed. Nothing is charged today either way.';
+            return;
+          }
+          setChoiceDisabled('su-agree-12', 'su-choice-12', false);
+          setChoiceDisabled('su-agree-mtm', 'su-choice-mtm', false);
+          pilotIn.disabled = false;
+          var head = p.label + ' — ' + money(p.price) + '/month, ' + p.mins + ' answering minutes included. ';
+          var tail = ' Extra minutes are $' + p.over + ' each, averaged over a rolling 3 months — and your Monday report shows your usage before any overage is billed.';
+          var ag = agreementVal();
+          if (pilot) {
+            summaryText.textContent = head + 'Pilot setup: $1,250 instead of ' + money(p.setup) + ', charged once on your first bill. The pilot price does not combine with the 12-month waiver — $1,250 is already the reduced price. Your first bill is charged the day your service goes live.' + tail;
+          } else if (ag.indexOf('12-month') === 0) {
+            summaryText.textContent = head + 'Setup fee waived on your 12-month agreement (normally ' + money(p.setup) + '). Your first bill is ' + money(p.price) + ', charged the day your service goes live. Leave early and you owe only the part of the ' + money(p.setup) + ' setup fee for the months left.' + tail;
+          } else if (ag.indexOf('Month-to-month') === 0) {
+            var b1 = p.price + p.split[0], b2 = p.price + p.split[1], b3 = p.price + p.split[2];
+            summaryText.textContent = head + 'Setup ' + money(p.setup) + ' split over your first 3 bills: ' + money(b1) + ', then ' + money(b2) + ', then ' + money(b3) + ' — then ' + money(p.price) + '/month. Billing starts the day your service goes live. Cancel any time; the split stops and only the installments already billed are owed.' + tail;
+          } else {
+            summaryText.textContent = head + 'Now pick a setup option above — 12-month agreement with the setup fee waived, or month-to-month with setup split over your first 3 bills — and your exact first bills show up here.';
+          }
+        }
+
+        planSel.addEventListener('change', updateSummary);
+        pilotIn.addEventListener('input', updateSummary);
+        var agRadios = form.querySelectorAll('input[name="agreement"]');
+        for (var i = 0; i < agRadios.length; i++) { agRadios[i].addEventListener('change', updateSummary); }
+
+        // Plan cards elsewhere on the page preselect the plan here.
+        var planLinks = document.querySelectorAll('[data-plan]');
+        for (var j = 0; j < planLinks.length; j++) {
+          planLinks[j].addEventListener('click', function () {
+            var key = PLAN_BY_LABEL[this.getAttribute('data-plan')];
+            if (key) { planSel.value = key; updateSummary(); }
+          });
+        }
+
+        var minting = false;
+        var cardBtnLabel = cardBtn.textContent;
+        function setCardBtnBusy(busy) {
+          if (busy) {
+            cardBtn.setAttribute('aria-disabled', 'true');
+            cardBtn.textContent = 'Opening the secure card page…';
+          } else {
+            cardBtn.removeAttribute('aria-disabled');
+            cardBtn.textContent = cardBtnLabel;
+          }
+        }
+        function cardStepFailed() {
+          minting = false;
+          setCardBtnBusy(false);
+          cardNote.textContent = "That didn't go through — try again, or email hello@answermyshop.com and we'll set you up directly.";
+        }
+        cardBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (minting) return;
+          var key = planSel.value;
+          if (!key) {
+            cardNote.textContent = 'Pick your plan in Step 1 first — your card is saved under the plan you choose.';
+            planSel.focus();
+            return;
+          }
+          if (!window.fetch) { cardStepFailed(); return; }
+          minting = true;
+          setCardBtnBusy(true);
+          saveDraft();
+          try { sessionStorage.setItem(RETURN_KEY, key); } catch (err) {}
+          fetch(MINT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ plan: key })
+          }).then(function (res) {
+            if (!res.ok) { throw new Error('Card page request failed'); }
+            return res.json().catch(function () { return {}; });
+          }).then(function (data) {
+            if (!data || !data.url) { throw new Error('Card page request failed'); }
+            window.location.href = data.url;
+          }).catch(function () {
+            try { sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
+            cardStepFailed();
+          });
+        });
+
+        function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var planKey = planSel.value;
+          var plan = PLANS[planKey];
+          var textingR = form.querySelector('input[name="texting"]:checked');
+          var ack = document.getElementById('su-ack');
+          var fields = {
+            plan: planKey,
+            agreement: planKey === 'lightweight' ? 'Lightweight — confirmed on study call' : agreementVal(),
+            pilot_code: pilotIn.value.trim(),
+            business_legal_name: val('su-legal'),
+            shop_name: val('su-shop'),
+            owner_name: val('su-owner'),
+            email: val('su-email'),
+            phone: val('su-phone'),
+            street: val('su-street'),
+            city: val('su-city'),
+            state: val('su-state'),
+            zip: val('su-zip'),
+            trade: val('su-trade'),
+            software: val('su-software'),
+            carrier: val('su-carrier'),
+            forwarding: val('su-forwarding'),
+            texting_opt_in: textingR ? textingR.value : '',
+            card_saved: cardSaved ? 'yes' : 'no'
+          };
+
+          var checks = [
+            { id: 'su-plan', err: 'err-su-plan', ok: !!planKey },
+            { id: 'su-legal', err: 'err-su-legal', ok: !!fields.business_legal_name },
+            { id: 'su-shop', err: 'err-su-shop', ok: !!fields.shop_name },
+            { id: 'su-owner', err: 'err-su-owner', ok: !!fields.owner_name },
+            { id: 'su-email', err: 'err-su-email', ok: !!fields.email && document.getElementById('su-email').checkValidity() },
+            { id: 'su-phone', err: 'err-su-phone', ok: !!fields.phone },
+            { id: 'su-street', err: 'err-su-street', ok: !!fields.street },
+            { id: 'su-city', err: 'err-su-city', ok: !!fields.city },
+            { id: 'su-state', err: 'err-su-state', ok: !!fields.state },
+            { id: 'su-zip', err: 'err-su-zip', ok: !!fields.zip },
+            { id: 'su-trade', err: 'err-su-trade', ok: !!fields.trade },
+            { id: 'su-software', err: 'err-su-software', ok: !!fields.software },
+            { id: 'su-carrier', err: 'err-su-carrier', ok: !!fields.carrier },
+            { id: 'su-forwarding', err: 'err-su-forwarding', ok: !!fields.forwarding }
+          ];
+          var firstBad = null;
+          checks.forEach(function (c) {
+            var el = document.getElementById(c.id);
+            var er = document.getElementById(c.err);
+            if (c.ok) { el.removeAttribute('aria-invalid'); if (er) er.classList.remove('show'); }
+            else { el.setAttribute('aria-invalid', 'true'); if (er) er.classList.add('show'); if (!firstBad) firstBad = el; }
+          });
+          function groupCheck(errId, ok, focusEl) {
+            var er = document.getElementById(errId);
+            if (ok) { if (er) er.classList.remove('show'); }
+            else { if (er) er.classList.add('show'); if (!firstBad) firstBad = focusEl; }
+            return ok;
+          }
+          groupCheck('err-su-agreement', planKey === 'lightweight' || !!fields.agreement, document.getElementById('su-agree-12'));
+          groupCheck('err-su-texting', !!fields.texting_opt_in, document.getElementById('su-text-yes'));
+          groupCheck('err-su-ack', !!ack.checked, ack);
+          if (firstBad) {
+            status.className = 'form-status show';
+            status.style.background = '#fbe9e5';
+            status.style.color = '#8c2b1f';
+            status.style.border = '1px solid #e5b3aa';
+            status.textContent = 'A few fields still need attention — they are marked above. Fill those in so we can start your setup.';
+            firstBad.focus();
+            return;
+          }
+
+          var submitBtn = form.querySelector('button[type="submit"]');
+          var mailtoFallback = function () {
+            var subject = 'New Signup — ' + fields.shop_name;
+            var lines = [
+              'Plan: ' + (plan ? plan.label : planKey),
+              'Setup option: ' + fields.agreement,
+              'Pilot code: ' + (fields.pilot_code || '(none)'),
+              'Business legal name: ' + fields.business_legal_name,
+              'Shop name: ' + fields.shop_name,
+              'Owner: ' + fields.owner_name,
+              'Email: ' + fields.email,
+              'Mobile phone: ' + fields.phone,
+              'Address: ' + fields.street + ', ' + fields.city + ', ' + fields.state + ' ' + fields.zip,
+              'Trade: ' + fields.trade,
+              'Booking software: ' + fields.software,
+              'Phone company: ' + fields.carrier,
+              'How calls ring today: ' + fields.forwarding,
+              'Texting: ' + fields.texting_opt_in,
+              'Card saved: ' + fields.card_saved
+            ];
+            var href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+            status.className = 'form-status show ok';
+            status.style.background = '';
+            status.style.color = '';
+            status.style.border = '';
+            status.textContent = "Your email app should open with your signup ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn't open, email us directly at hello@answermyshop.com and we'll take it from there.";
+            window.location.href = href;
+          };
+          if (!window.fetch) { mailtoFallback(); return; }
+          status.className = 'form-status show';
+          status.style.background = '';
+          status.style.color = '';
+          status.style.border = '';
+          status.textContent = 'Sending your signup…';
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+          var payload = {
+            plan: plan ? plan.label : planKey,
+            agreement: fields.agreement,
+            pilot_code: fields.pilot_code || '(none)',
+            business_legal_name: fields.business_legal_name,
+            shop_name: fields.shop_name,
+            owner_name: fields.owner_name,
+            email: fields.email,
+            phone: fields.phone,
+            street: fields.street,
+            city: fields.city,
+            state: fields.state,
+            zip: fields.zip,
+            trade: fields.trade,
+            software: fields.software,
+            carrier: fields.carrier,
+            forwarding_situation: fields.forwarding,
+            texting_opt_in: fields.texting_opt_in,
+            card_saved: fields.card_saved,
+            _subject: 'New Signup — ' + fields.shop_name,
+            _template: 'table'
+          };
+          fetch('https://formsubmit.co/ajax/hello@answermyshop.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            if (!res.ok) { throw new Error('Form send failed'); }
+            return res.json().catch(function () { return {}; });
+          }).then(function (data) {
+            if (data && (data.success === false || data.success === 'false')) { throw new Error('Form send failed'); }
+            try { sessionStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
+            form.innerHTML = '';
+            var done = document.createElement('div');
+            done.className = 'form-status show ok';
+            done.style.marginTop = '0';
+            var h = document.createElement('h3');
+            h.style.marginBottom = '8px';
+            h.textContent = "You're signed up";
+            done.appendChild(h);
+            // Pip thank-you voice moment — tap-to-play (browsers block unmuted
+            // autoplay, so the button is the invitation). The message text is
+            // visible with or without audio; if the clip cannot load, the play
+            // row hides and the text stays.
+            var voice = document.createElement('div');
+            voice.className = 'su-voice';
+            var vImg = document.createElement('img');
+            vImg.className = 'su-voice-avatar';
+            vImg.src = 'images/mascot-pip.webp';
+            vImg.alt = '';
+            vImg.width = 240;
+            vImg.height = 240;
+            voice.appendChild(vImg);
+            var bubble = document.createElement('div');
+            bubble.className = 'su-voice-bubble';
+            var vText = document.createElement('p');
+            vText.className = 'su-voice-text';
+            vText.textContent = "\u201CThank you for choosing Answer My Shop! Your order is confirmed \u2014 we're on it, and we'll be in touch within one business day to schedule your setup call.\u201D";
+            bubble.appendChild(vText);
+            var vRow = document.createElement('div');
+            vRow.className = 'su-voice-row';
+            var vBtn = document.createElement('button');
+            vBtn.type = 'button';
+            vBtn.className = 'su-play';
+            vBtn.setAttribute('aria-label', 'Hear a thank-you from Pip');
+            vBtn.setAttribute('aria-pressed', 'false');
+            vBtn.innerHTML = '<svg class="ic-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
+            var vLabel = document.createElement('span');
+            vLabel.className = 'su-voice-label';
+            vLabel.textContent = 'Hear it from Pip \u2014 7 seconds';
+            var vVolBtn = document.createElement('button');
+            vVolBtn.type = 'button';
+            vVolBtn.className = 'su-vol-btn';
+            vVolBtn.setAttribute('aria-label', 'Volume');
+            vVolBtn.setAttribute('aria-expanded', 'false');
+            vVolBtn.setAttribute('aria-controls', 'su-vol-slider');
+            vVolBtn.innerHTML = '<svg class="ic-vol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16.5 8.6a4.5 4.5 0 010 6.8M18.6 6a8 8 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="ic-mute" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+            var vSlider = document.createElement('input');
+            vSlider.type = 'range';
+            vSlider.className = 'su-vol-slider';
+            vSlider.id = 'su-vol-slider';
+            vSlider.min = '0';
+            vSlider.max = '1';
+            vSlider.step = '0.05';
+            vSlider.value = '1';
+            vSlider.setAttribute('aria-label', 'Volume level');
+            vSlider.hidden = true;
+            var vAudio = document.createElement('audio');
+            vAudio.className = 'su-voice-audio';
+            vAudio.preload = 'none';
+            var srcW = document.createElement('source');
+            srcW.src = 'signup-assets/pip-thankyou.webm';
+            srcW.type = 'audio/webm';
+            var srcM = document.createElement('source');
+            srcM.src = 'signup-assets/pip-thankyou.mp3';
+            srcM.type = 'audio/mpeg';
+            vAudio.appendChild(srcW);
+            vAudio.appendChild(srcM);
+            vRow.appendChild(vBtn);
+            vRow.appendChild(vVolBtn);
+            vRow.appendChild(vSlider);
+            vRow.appendChild(vLabel);
+            bubble.appendChild(vRow);
+            bubble.appendChild(vAudio);
+            voice.appendChild(bubble);
+            done.appendChild(voice);
+            var setPlayIcon = function (playing) {
+              vBtn.querySelector('.ic-play').style.display = playing ? 'none' : '';
+              vBtn.querySelector('.ic-pause').style.display = playing ? '' : 'none';
+              vBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+              vBtn.setAttribute('aria-label', playing ? "Pause Pip's thank-you" : 'Hear a thank-you from Pip');
+            };
+            vBtn.addEventListener('click', function () {
+              if (vAudio.paused) {
+                var p = vAudio.play();
+                if (p && p.catch) { p.catch(function () { setPlayIcon(false); }); }
+              } else {
+                vAudio.pause();
+              }
+            });
+            vAudio.addEventListener('play', function () { setPlayIcon(true); });
+            vAudio.addEventListener('pause', function () { setPlayIcon(false); });
+            vAudio.addEventListener('ended', function () { setPlayIcon(false); });
+            var setVolIcon = function () {
+              var muted = vAudio.volume === 0;
+              vVolBtn.querySelector('.ic-vol').style.display = muted ? 'none' : '';
+              vVolBtn.querySelector('.ic-mute').style.display = muted ? '' : 'none';
+              vVolBtn.setAttribute('aria-label', muted ? 'Volume (muted)' : 'Volume');
+            };
+            vVolBtn.addEventListener('click', function () {
+              var show = vSlider.hidden;
+              vSlider.hidden = !show;
+              vVolBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+              if (show) { vSlider.focus(); }
+            });
+            vSlider.addEventListener('input', function () {
+              vAudio.volume = parseFloat(vSlider.value);
+              setVolIcon();
+            });
+            var hidePlayRow = function () { vRow.style.display = 'none'; };
+            vAudio.addEventListener('error', hidePlayRow);
+            srcM.addEventListener('error', hidePlayRow);
+            var p1 = document.createElement('p');
+            p1.textContent = 'Got it — your signup is in, and nothing has been charged.';
+            done.appendChild(p1);
+            var p2 = document.createElement('p');
+            p2.style.marginTop = '8px';
+            p2.textContent = "What happens next: we email you within one business day to schedule your study call. On that call we learn your shop and agree on exactly how your service should work — you approve it before we build anything. Then we build it, run about 50 test calls for your sign-off, and switch it on. Your first bill is that day.";
+            done.appendChild(p2);
+            if (!cardSaved) {
+              var p3 = document.createElement('p');
+              p3.style.marginTop = '8px';
+              p3.textContent = "One thing left: saving your card. We'll include the secure link in our email — your signup holds your place either way.";
+              done.appendChild(p3);
+            }
+            var p4 = document.createElement('p');
+            p4.style.marginTop = '8px';
+            p4.textContent = 'Questions any time: hello@answermyshop.com — we answer within one business day.';
+            done.appendChild(p4);
+            form.appendChild(done);
+            done.setAttribute('tabindex', '-1');
+            done.focus();
+          }).catch(function () {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Signup'; }
+            mailtoFallback();
+          });
+        });
+
+        // Return state: the hosted card page sends the visitor back to #signup
+        // whether they saved a card or backed out, and the return address looks
+        // the same either way — so on return we restore the draft, say plainly
+        // what may still be left, and let the visitor confirm the card step with
+        // one tap. Until they confirm, the signup still sends with the card step
+        // marked not done, and the confirmation panel offers the email link.
+        function showCardReturn() {
+          cardNote.textContent = 'Welcome back. If you finished saving your card on the secure page, tap the first button below — then finish Step 3 and send your signup. If you didn\u2019t finish, no problem: tap the second button and either save your card now or send the form anyway — we\u2019ll include the secure card link in our reply email.';
+          var actions = document.createElement('div');
+          actions.className = 'su-return-actions';
+          var yesBtn = document.createElement('button');
+          yesBtn.type = 'button';
+          yesBtn.className = 'btn btn-navy';
+          yesBtn.textContent = 'I saved my card';
+          var noBtn = document.createElement('button');
+          noBtn.type = 'button';
+          noBtn.className = 'btn btn-navy';
+          noBtn.textContent = 'I didn\u2019t finish';
+          yesBtn.addEventListener('click', function () {
+            cardSaved = true;
+            cardBtn.textContent = 'Card Saved — Continue Below';
+            cardNote.textContent = 'Done — your card is saved and nothing was charged. Finish Step 3 below and send your signup. Changed your plan above? No problem — the plan in your signed study is the plan we bill.';
+          });
+          noBtn.addEventListener('click', function () {
+            cardSaved = false;
+            cardBtn.textContent = cardBtnLabel;
+            cardNote.textContent = 'No problem — tap \u201cSave Your Card\u201d above whenever you\u2019re ready, or just send the form below and we\u2019ll email you the secure card link. Your signup holds your place either way.';
+          });
+          actions.appendChild(yesBtn);
+          actions.appendChild(noBtn);
+          cardNote.parentNode.insertBefore(actions, cardNote.nextSibling);
+        }
+        (function initSignupState() {
+          var returned = null;
+          try { returned = sessionStorage.getItem(RETURN_KEY); } catch (err) {}
+          var draft = loadDraft();
+          if (draft) { applyDraft(draft); }
+          if (returned) {
+            try { sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
+            showCardReturn();
+          }
+        })();
+
+        updateSummary();
+      })();
+    </script>
+
     <!-- ============ PIP CHAT (on-page only — nothing typed here is sent or stored) ============ -->
     <button class="pip-btn" id="pipBtn" type="button" aria-label="Chat with Pip, our automated helper" aria-expanded="false" aria-controls="pipPanel">
       <img src="images/mascot-pip.webp" alt="" width="240" height="240" />
@@ -1865,46 +2635,8 @@
             }
           }, 60);
         }
-        var pipPrevDocOverflow = '';
-        var pipPrevBodyOverflow = '';
-        var pipPrevBodyPosition = '';
-        var pipPrevBodyTop = '';
-        var pipPrevBodyLeft = '';
-        var pipPrevBodyRight = '';
-        var pipPrevBodyWidth = '';
-        var pipLockY = 0;
-        function lockPageScroll() {
-          pipLockY = window.scrollY || document.documentElement.scrollTop || 0;
-          pipPrevDocOverflow = document.documentElement.style.overflow;
-          var b = document.body;
-          pipPrevBodyOverflow = b.style.overflow;
-          pipPrevBodyPosition = b.style.position;
-          pipPrevBodyTop = b.style.top;
-          pipPrevBodyLeft = b.style.left;
-          pipPrevBodyRight = b.style.right;
-          pipPrevBodyWidth = b.style.width;
-          document.documentElement.style.overflow = 'hidden';
-          b.style.overflow = 'hidden';
-          b.style.position = 'fixed';
-          b.style.top = (-pipLockY) + 'px';
-          b.style.left = '0';
-          b.style.right = '0';
-          b.style.width = '100%';
-        }
-        function unlockPageScroll() {
-          var b = document.body;
-          document.documentElement.style.overflow = pipPrevDocOverflow;
-          b.style.overflow = pipPrevBodyOverflow;
-          b.style.position = pipPrevBodyPosition;
-          b.style.top = pipPrevBodyTop;
-          b.style.left = pipPrevBodyLeft;
-          b.style.right = pipPrevBodyRight;
-          b.style.width = pipPrevBodyWidth;
-          window.scrollTo(0, pipLockY);
-        }
         function openPip() {
           pipPanel.hidden = false;
-          lockPageScroll();
           pipBtn.setAttribute('aria-expanded', 'true');
           if (!pipStarted) {
             pipStarted = true;
@@ -1915,7 +2647,6 @@
         }
         function closePip() {
           pipPanel.hidden = true;
-          unlockPageScroll();
           pipBtn.setAttribute('aria-expanded', 'false');
           pipBtn.focus();
         }
