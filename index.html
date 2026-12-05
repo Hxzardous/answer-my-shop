@@ -1007,6 +1007,11 @@
               <h3>Weekly proof, in dollars</h3>
               <p>Every Monday: a one-page report — calls answered, jobs booked, after-hours saves, and what they're worth in dollars, figured with the average job value you give us — until you give us one, the report counts jobs, not dollars.</p>
             </div>
+            <div class="feature">
+              <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h9M8 5v3c0 3-2 5.5-4 7M6 11c1 2.5 3.5 5 6 6M13 21l4.5-10L22 21M14.8 17h5.4"/></svg></div>
+              <h3>Not just English</h3>
+              <p>Plenty of your customers are more comfortable in another language. Spanish and Portuguese answering is built and in voice testing now — the greeting, the questions, and the booking in your customer's language. Mandarin, Cantonese, Russian, Vietnamese, Korean, and Arabic are coming on our premium voice plans. Serve a multilingual neighborhood? Tell us which languages your customers speak and we'll build your line around them.</p>
+            </div>
           </div>
 
           <div class="report" role="img" aria-label="Blank template of the Monday Recovered Revenue report, showing the format: calls answered, jobs booked, and estimated revenue recovered. Your report arrives every Monday with your shop's real numbers filled in.">
@@ -1790,7 +1795,7 @@
         var pipFlow = null; // 'trade' | 'volume' while the plan finder is running
         var pipTrade = null;
 
-        var MAIN_CHIPS = ['Pricing', 'Which plan fits my shop?', 'How does it work?', 'Is it safe for emergencies?', 'How fast can we start?'];
+        var MAIN_CHIPS = ['Pricing', 'Which plan fits my shop?', 'How does it work?', 'Is it safe for emergencies?', 'How fast can we start?', '¿Hablas español?'];
         var TRADE_CHIPS = ['HVAC', 'Plumbing', 'Electrical', 'Auto repair', 'Other'];
         var VOLUME_CHIPS = ['Under 100', '100–300', '300–600', 'Over 600', 'Not sure'];
 
@@ -1906,6 +1911,8 @@
           canthandle: ['Is it safe for emergencies?', 'How does it work?', 'How do I contact a person?'],
           identity: ['How does it work?', 'How do I contact a person?', 'Pricing'],
           voice: ['How does it work?', 'Is it safe for emergencies?', 'Pricing'],
+          languages: ['Pricing', 'How does it work?', 'Which trades do you serve?'],
+          espanol: ['Precios', '¿Cómo funciona?', '¿Hay cuota de instalación?'],
           reliability: ['How does it work?', 'Pricing', 'Can I cancel any time?'],
           cancel: ['Pricing', 'How does setup work?', 'How fast can we start?'],
           privacy: ['How does it work?', 'Pricing', 'How do I contact a person?'],
@@ -1935,6 +1942,11 @@
         var CANTHANDLE = ["Then it doesn't guess. The service takes a careful message — who's calling, what they need, the best callback number — and texts you or your on-call person immediately. Anything outside the flows you approved comes straight to a human: you."];
         var IDENTITY = ["I'm Pip — an automated helper, not a person. I answer the quick questions right here within this chat, using only what's published on it.", "Anything I can't answer goes to a real person: email hello@answermyshop.com and the team replies within one business day. And on actual customer calls, the service says up front that it's the shop's answering assistant and that the call may be recorded."];
         var VOICE = ["Callers hear your shop's name and a natural, professional voice. We use the best-sounding voice we can put in front of your customers — and whichever voice it is, it has to pass the same test battery before it answers for you.", "Callers can interrupt, correct themselves, or change their mind mid-sentence — the service listens and keeps up. Names, callback numbers, and the key detail for your trade are read back to confirm, because one wrong digit is a lost job."];
+        var LANG = ["Not every customer calls in English — so your agent doesn't only answer in English. Spanish and Portuguese answering is built and in voice testing now: the greeting, the questions, and the booking all happen in your customer's language.", "Mandarin, Cantonese, Russian, Vietnamese, Korean, and Arabic are coming on our premium voice plans. If your neighborhood speaks a language we haven't listed, tell us on the audit form — language requests from real shops decide what we build next."];
+        var ES_MAIN = ["¡Hola! Soy Pip, el asistente automatizado de Answer My Shop, y puedo responderte en español. Pregúntame sobre precios, planes o cómo funciona el servicio.", "Y algo importante: nuestro servicio también atiende a tus clientes en español. La bienvenida, las preguntas y la reserva de la cita se hacen en el idioma de tu cliente."];
+        var ES_PRICING = ["Los planes se basan en los minutos de contestación al mes: Core cuesta $799 al mes con 1,200 minutos incluidos; Growth, $1,149 con 2,400 minutos; y Volume, $1,599 con 4,000 minutos. Para negocios de uso ligero, el plan Lightweight cuesta $449 al mes.", "Si te pasas de tus minutos, el excedente cuesta $0.35 por minuto, calculado con un promedio móvil de tres meses, y siempre lo reportamos antes de cobrarlo. La instalación para oficios cuesta $2,500, pero se elimina con un acuerdo de 12 meses; mes a mes se divide entre tus primeras tres facturas ($833, $833 y $834)."];
+        var ES_HOW = ["Funciona así: las llamadas que no puedes contestar se desvían a un número dedicado de tu negocio. El asistente contesta con el nombre de tu negocio, a cualquier hora, hace las preguntas que tu negocio necesita y reserva la cita en tu calendario o en tu sistema. Tú recibes una alerta inmediata con el resumen de cada llamada."];
+        var ES_SETUP = ["La instalación para oficios cuesta $2,500. Con un acuerdo de 12 meses se elimina por completo; si cancelas antes, pagas solo la parte proporcional. Mes a mes, se divide entre tus primeras tres facturas: $833, $833 y $834, junto con tu plan mensual."];
         var RELIABILITY = ["Honestly? Nobody can promise you'll never miss a call — anyone who does is selling you something no phone system can back up.", "Here's how it's actually built: two phone networks, not one — if the first has an outage, calls switch to the second on their own. The system is designed for 99.9% availability, and after 90 days we show you the real measured number from our own checks. We also test our own lines around the clock and, once you're live, test-call your shop's number every day, so if forwarding gets turned off by accident, we find out from our checks — not from lost jobs."];
         var CANCEL = ["Yes. Month-to-month plans can be cancelled any time — and if you were splitting your setup fee, the split stops when you cancel; only the installments already billed are owed.", "On a 12-month agreement with the setup fee waived, leaving early means you owe only the part of that fee for the months left — nothing more. After a 12-month agreement ends, your plan continues month-to-month. And since your number was never moved, leaving is as simple as turning forwarding off."];
         var PRIVACY = ["Never. Caller information is used only to answer, book, and follow up for your shop. It is never sold, never shared with other businesses, and never mixed with another shop's data.", "Each shop's line, flows, and data stay separate. The full Privacy Policy is on this page if you'd like the details."];
@@ -1990,6 +2002,14 @@
           var has = function (s) { return t.indexOf(s) !== -1; };
           if (has('thank')) return say(["You're welcome! Ask me anything else — pricing, plans, how it works — or tap below when you're ready for the free audit."], 'Get my free audit');
           if (/^(hi|hello|hey|howdy)\b/.test(t) && t.length < 30) return say(["Hi there! I'm Pip, Answer My Shop's automated helper. Ask me about pricing, which plan fits your shop, or how the service works — or tap a quick question below."]);
+          // Spanish: Pip answers in Spanish from the same verified figures.
+          if (has('gracias')) return say(["¡De nada! Pregúntame lo que necesites: precios, planes o cómo funciona el servicio."], null, 'espanol');
+          if (has('español') || has('espanol') || has('habla') || has('precio') || has('cuánto') || has('cuanto') || has('cuesta') || has('cómo') || has('como funciona') || has('hola') || has('instalación') || has('instalacion')) {
+            if (has('instalación') || has('instalacion') || has('cuota')) return say(ES_SETUP, null, 'espanol');
+            if (has('precio') || has('cuesta') || has('cuánto') || has('cuanto') || has('costo') || has('plan')) return say(ES_PRICING, null, 'espanol');
+            if (has('cómo') || has('como funciona') || has('funciona')) return say(ES_HOW, null, 'espanol');
+            return say(ES_MAIN, null, 'espanol');
+          }
           // Revenue offered instead of call volume: plans run on minutes, so ask about calls.
           var revM = raw.match(/\$\s?([\d,]+(?:\.\d+)?)\s*(k|m|thousand|million)?/i);
           if (has('revenue') || has('turnover') || (revM && has('month'))) {
@@ -2032,6 +2052,7 @@
           if (has("can't handle") || has('cannot handle') || has('cant handle') || has('unusual') || has('frustrated')) return say(CANTHANDLE, null, 'canthandle');
           if (has('are you human') || has('real person') || has('a robot') || has('a bot') || has('you a human') || has('actual person')) return say(IDENTITY, null, 'identity');
           if (has('voice') || has('sound')) return say(VOICE, null, 'voice');
+          if (has('spanish') || has('espanol') || has('español') || has('language') || has('translate') || has('translation') || has('bilingual') || has('mandarin') || has('cantonese') || has('russian') || has('portuguese') || has('chinese') || has('korean') || has('vietnamese') || has('arabic')) return say(LANG, null, 'languages');
           if (has('reliab') || has('uptime') || has('99') || has('outage') || has('guarantee') || has('go down') || has('downtime')) return say(RELIABILITY, null, 'reliability');
           if (has('cancel') || has('contract') || has('locked in') || has('agreement')) return say(CANCEL, null, 'cancel');
           if (has('how does it work') || has('how it works') || has('how does this work') || has('how do you work') || has('forward') || has('normal call')) return say(HOW, null, 'how');
