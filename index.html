@@ -566,6 +566,7 @@
         position: fixed; right: 20px; bottom: 96px; z-index: 40;
         width: min(440px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 110px));
         display: flex; flex-direction: column; overflow: hidden;
+        overscroll-behavior: contain;
         background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
         box-shadow: var(--shadow-lift); animation: pip-up 0.22s ease;
       }
@@ -588,10 +589,12 @@
       }
       .pip-close:hover { border-color: #fff; }
       .pip-msgs {
-        flex: 1; overflow-y: auto; padding: 14px; background: var(--paper);
+        flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px; background: var(--paper);
         display: flex; flex-direction: column; gap: 10px;
+        overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
       }
       .pip-msg {
+        flex: none;
         max-width: 86%; padding: 10px 13px; border-radius: 14px;
         font-size: 0.95rem; line-height: 1.45; overflow-wrap: break-word;
       }
@@ -647,9 +650,9 @@
         flex: none; margin: 0; padding: 0 12px 10px; background: var(--surface);
         font-size: 0.78rem; color: var(--ink-soft); text-align: center;
       }
-      @media (max-width: 560px) {
+      @media (max-width: 760px) {
         .pip-panel {
-          left: 0; right: 0; bottom: 0; width: auto;
+          position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto;
           height: min(80dvh, 680px); max-height: 80dvh;
           border-radius: 18px 18px 0 0; border-bottom: none;
         }
@@ -1862,8 +1865,46 @@
             }
           }, 60);
         }
+        var pipPrevDocOverflow = '';
+        var pipPrevBodyOverflow = '';
+        var pipPrevBodyPosition = '';
+        var pipPrevBodyTop = '';
+        var pipPrevBodyLeft = '';
+        var pipPrevBodyRight = '';
+        var pipPrevBodyWidth = '';
+        var pipLockY = 0;
+        function lockPageScroll() {
+          pipLockY = window.scrollY || document.documentElement.scrollTop || 0;
+          pipPrevDocOverflow = document.documentElement.style.overflow;
+          var b = document.body;
+          pipPrevBodyOverflow = b.style.overflow;
+          pipPrevBodyPosition = b.style.position;
+          pipPrevBodyTop = b.style.top;
+          pipPrevBodyLeft = b.style.left;
+          pipPrevBodyRight = b.style.right;
+          pipPrevBodyWidth = b.style.width;
+          document.documentElement.style.overflow = 'hidden';
+          b.style.overflow = 'hidden';
+          b.style.position = 'fixed';
+          b.style.top = (-pipLockY) + 'px';
+          b.style.left = '0';
+          b.style.right = '0';
+          b.style.width = '100%';
+        }
+        function unlockPageScroll() {
+          var b = document.body;
+          document.documentElement.style.overflow = pipPrevDocOverflow;
+          b.style.overflow = pipPrevBodyOverflow;
+          b.style.position = pipPrevBodyPosition;
+          b.style.top = pipPrevBodyTop;
+          b.style.left = pipPrevBodyLeft;
+          b.style.right = pipPrevBodyRight;
+          b.style.width = pipPrevBodyWidth;
+          window.scrollTo(0, pipLockY);
+        }
         function openPip() {
           pipPanel.hidden = false;
+          lockPageScroll();
           pipBtn.setAttribute('aria-expanded', 'true');
           if (!pipStarted) {
             pipStarted = true;
@@ -1874,6 +1915,7 @@
         }
         function closePip() {
           pipPanel.hidden = true;
+          unlockPageScroll();
           pipBtn.setAttribute('aria-expanded', 'false');
           pipBtn.focus();
         }
