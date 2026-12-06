@@ -52,6 +52,30 @@ async function checkBooking(page) {
   assert.match(copy, /Housecall Pro MAX.*lead/i);
 }
 
+async function checkPublicFooters(browser, base) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.route('**/*', route => route.request().url().startsWith(base)
+      && route.request().method() === 'GET' ? route.continue() : route.abort());
+    const claims = [];
+    for (const pathname of ['', 'privacy']) {
+      await page.goto(base + pathname, { waitUntil: 'domcontentloaded' });
+      const footer = page.locator('footer.site');
+      assert.equal(await footer.count(), 1, pathname + ': shared footer missing');
+      const fullText = (await footer.innerText()).replace(/\s+/g, ' ');
+      assert.doesNotMatch(fullText, /\b99(?:\.\d+)?\s*%|built on two phone networks|checked around the clock/i);
+      const fine = footer.locator('.foot-fine');
+      assert.equal(await fine.count(), 1, pathname + ': shared claim block missing');
+      claims.push((await fine.innerText()).replace(/\s+/g, ' ').trim());
+      assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+    }
+    assert.equal(claims[0], claims[1], 'Homepage and privacy footer claims must match');
+    assert.match(claims[0], /test call routing and backup before your line goes live/i);
+  } finally {
+    await page.close();
+  }
+}
+
 async function run() {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -61,6 +85,8 @@ async function run() {
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
   });
   try {
+    await checkPublicFooters(browser, base);
+    console.log("Homepage and privacy footer claims and social cards match.");
     let passed = 0;
     for (const width of [390, 1440]) {
       for (const type of ['audit', 'signup']) {
