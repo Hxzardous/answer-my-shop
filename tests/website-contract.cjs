@@ -257,6 +257,12 @@ async function checkSampleCall(browser, base) {
   console.log('3 scripted sample playback, responsive layout and keyboard transcript cases passed.');
 }
 
+// Fail before launching Chromium on the known native-mail side-effect path.
+const auditHandler = html.toString().split("var form = document.getElementById('contactForm');")[1]?.split('// Privacy policy:')[0];
+assert(auditHandler, 'Expected the audit form handler');
+assert.doesNotMatch(auditHandler, /(?:\b(?:window|document)\s*\.\s*)?location\s*(?:=|\.\s*(?:href\s*=|assign\s*\(|replace\s*\())|\bwindow\s*\.\s*open\s*\(|\.click\s*\(/,
+  'Audit submission must not dispatch native mail or navigate programmatically');
+
 async function run() {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -274,7 +280,7 @@ async function run() {
     for (const width of [390, 1440]) {
       passed += await checkWaitlistTrades(browser, base, width);
       for (const type of ['audit', 'signup', 'waitlist']) {
-        const cases = type === 'audit' ? responses : { ...responses, noFetch: null };
+        const cases = { ...responses, noFetch: null };
         for (const [key, response] of Object.entries(cases)) {
           const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
           try {
@@ -292,6 +298,16 @@ async function run() {
                 return route.fulfill({ status: response[0], contentType: 'application/json', body: response[1] });
               }
               return route.abort();
+            });
+            // HTTP interception alone cannot block an external mail handler.
+            await page.addInitScript(() => {
+              window.contractMailClicks = [];
+              document.addEventListener('click', event => {
+                const link = event.target.closest?.('a[href^="mailto:"]');
+                if (!link) return;
+                event.preventDefault();
+                window.contractMailClicks.push({ url: link.href, trusted: event.isTrusted });
+              }, true);
             });
             if (type === 'signup') await page.addInitScript(() => sessionStorage.setItem('amsCardReturn', 'core'));
             if (key === 'noFetch') await page.addInitScript(() => { window.fetch = undefined; });
@@ -334,28 +350,27 @@ async function run() {
               assert.equal(await form.locator(fixture).inputValue(), 'Fixture');
               assert.equal(await form.locator('button[type=submit]').isEnabled(), true);
               assert.equal(await form.getByText(receipt, { exact: false }).isVisible(), false);
-              if (type === 'audit') {
-                const statusText = await page.locator('#formStatus').innerText();
-                assert.match(statusText, /couldn’t confirm receipt/i);
-                assert.match(statusText, /email app should open/i);
-                assert.match(statusText, /hello@answermyshop\.com/);
-              } else {
-                const link = form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true });
-                const url = new URL(await link.getAttribute('href'));
-                assert.equal(url.protocol, 'mailto:');
-                assert.equal(url.pathname, 'hello@answermyshop.com');
-                assert.equal(url.searchParams.get('subject'), (key === 'noFetch' ? 'Help with my ' : 'Check my ') + type + ' request');
-                const body = url.searchParams.get('body');
-                assert.match(body, /fixture@example\.test/);
-                assert.doesNotMatch(body, /EXCLUDE-NOTES|2025550143|Pilot code|Card setup|Address:|Texting:/i);
-                if (type === 'waitlist') {
-                  assert.match(body, /Fixture & Shop/);
-                  assert.match(body, /Plan of interest: Healthcare/);
-                  assert.equal(await form.locator('#wl-notes').inputValue(), 'EXCLUDE-NOTES');
-                }
-                assert.equal(await link.evaluate(el => el === document.activeElement), true);
-                assert.equal(page.url(), base + anchor);
+              const link = form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true });
+              const url = new URL(await link.getAttribute('href'));
+              assert.equal(url.protocol, 'mailto:');
+              assert.equal(url.pathname, 'hello@answermyshop.com');
+              assert.equal(url.searchParams.get('subject'), (key === 'noFetch' ? 'Help with my ' : 'Check my ') + type + ' request');
+              const body = url.searchParams.get('body');
+              assert.match(body, /fixture@example\.test/);
+              assert.doesNotMatch(body, /EXCLUDE-NOTES|Pilot code|Card setup|Address:|Texting:|Text me about/i);
+              if (type === 'audit') assert.match(body, /Phone: .*202.*555.*0143/);
+              else assert.doesNotMatch(body, /2025550143/);
+              if (type === 'waitlist') {
+                assert.match(body, /Fixture & Shop/);
+                assert.match(body, /Plan of interest: Healthcare/);
+                assert.equal(await form.locator('#wl-notes').inputValue(), 'EXCLUDE-NOTES');
               }
+              assert.equal(await link.evaluate(el => el === document.activeElement), true);
+              assert.equal(page.url(), base + anchor);
+              assert.deepEqual(await page.evaluate(() => window.contractMailClicks), []);
+              await page.keyboard.press('Enter');
+              assert.deepEqual(await page.evaluate(() => window.contractMailClicks), [{ url: url.href, trusted: true }]);
+              assert.equal(page.url(), base + anchor);
             }
             if (type === 'signup' && key !== 'noFetch') assert.equal(payload.card_saved, 'reported — not verified');
             if (type === 'waitlist' && key !== 'noFetch') assert.equal(payload.plan_interest, 'Healthcare');
