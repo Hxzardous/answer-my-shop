@@ -1,6 +1,8 @@
 # Answer My Shop
 
-> Answer My Shop helps HVAC, plumbing, electrical and auto repair shops handle calls they cannot answer. The caller's next step depends on the shop's signed setup: a confirmed booking, a request for the shop to confirm, or a message. Texting is optional and is tested separately before use.
+Your phone, answered. Your next job, captured. 24/7.
+
+> Answer My Shop helps HVAC, plumbing, electrical and auto repair shops handle calls they cannot answer. The caller's next step depends on the shop's signed setup: a confirmed booking, a request for the shop to confirm, or a message. Texting is not available at launch and will be tested separately before use.
 
 Website: https://answermyshop.com/
 Contact: hello@answermyshop.com
@@ -29,7 +31,7 @@ Healthcare, Legal intake and Lightweight are **waitlist only**. Joining the wait
 - The opening identifies the automated assistant and gives the recording notice.
 - When someone is in danger, the safety instruction comes first. The caller is directed to emergency services without waiting for the shop to answer. The service does not troubleshoot dangerous situations.
 - The design uses primary and backup phone routes. Both routes and failure handling are tested before a shop forwards live customer calls. There is no uptime guarantee or published measured availability yet.
-- For languages or workflows still in testing, ask the team what's available for your shop. Website chat and phone-service language support are separate.
+- Phone answering is available in English. Spanish phone service is not available yet. Website chat and phone-service language support are separate.
 
 ## Learn more
 

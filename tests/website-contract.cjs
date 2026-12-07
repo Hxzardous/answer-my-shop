@@ -8,8 +8,23 @@ const { once } = require('node:events');
 const site = process.env.SITE_ROOT || path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(site, 'index.html'));
 const privacy = fs.readFileSync(path.join(site, 'privacy.html'));
+const llms = fs.readFileSync(path.join(site, 'llms.txt'), 'utf8');
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (req.method === 'GET' && url.pathname === '/sample-assets/sample-call.mp3') {
+    const bytes = fs.readFileSync(path.join(site, 'sample-assets', 'sample-call.mp3'));
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (range) {
+      const first = Number(range[1]), last = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
+      if (first > last) { res.writeHead(416, { 'Content-Range': 'bytes */' + bytes.length }).end(); return; }
+      res.writeHead(206, { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + first + '-' + last + '/' + bytes.length, 'Content-Length': last - first + 1 });
+      res.end(bytes.subarray(first, last + 1));
+    } else {
+      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': bytes.length, 'Accept-Ranges': 'bytes' });
+      res.end(bytes);
+    }
+    return;
+  }
   if (req.method !== 'GET' || !['/', '/privacy', '/privacy.html'].includes(url.pathname)) {
     res.writeHead(404).end();
     return;
@@ -146,6 +161,102 @@ async function checkWaitlistTrades(browser, base, width) {
   }
 }
 
+async function checkPublicClaims(browser, base) {
+  const page = await browser.newPage();
+  try {
+    await page.route('**/*', r => r.request().method() === 'GET' && r.request().url().startsWith(base) ? r.continue() : r.abort());
+    await page.goto(base);
+    const headline = 'Your phone, answered. Your next job, captured. 24/7.';
+    const normalize = text => text.replace(/\s+/g, ' ').trim();
+    const tags = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const blocks = tags.map(JSON.parse);
+    const service = blocks.find(b => b['@type'] === 'ProfessionalService');
+    const faq = blocks.find(b => b['@type'] === 'FAQPage');
+    assert.equal(normalize(await page.locator('h1').textContent()), headline);
+    assert.equal(service.slogan, headline);
+    assert.ok(llms.includes(headline));
+    const meta = await page.locator('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').evaluateAll(xs => xs.map(x => x.content));
+    assert.equal(meta.length, 3);
+    assert.deepEqual(meta, [service.description, service.description, service.description]);
+    assert.match(meta[0], /based on your setup/i);
+    const faqBooking = faq.mainEntity.find(q => q.name.includes('software I already use')).acceptedAnswer.text;
+    const faqHandoff = faq.mainEntity.find(q => q.name.includes("can't handle")).acceptedAnswer.text;
+    const answers = (await page.locator('#faq .a p').allTextContents()).map(normalize);
+    assert.ok(answers.includes(faqBooking));
+    assert.ok(answers.includes(faqHandoff));
+    assert.match(faqBooking, /ServiceTitan.*pending until your dispatcher confirms/i);
+    assert.match(faqBooking, /Housecall Pro MAX receives a lead/i);
+    assert.match(faqHandoff, /not a live transfer/i);
+    const publicHtml = (await page.content()).replace(/<div id="privacyPage"[\s\S]*?<!-- =+ FOOTER =+ -->/i, '');
+    assert.doesNotMatch(publicHtml, /text you after every call|texts the owner after every call|premium voice plans|Portuguese answering|our service also answers|nuestro servicio también atiende|published call-tracking studies|\$5,000–\$15,000/i);
+    assert.match(publicHtml, /Spanish phone service is not available yet/i);
+    assert.match(llms, /Spanish phone service is not available yet/i);
+    assert.equal(await page.locator('.stat-band').count(), 0);
+    await page.locator('#pipBtn').click();
+    const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
+    for (const [question, expected] of [
+      ['Do you offer Portuguese?', /Spanish phone service is not available yet/i],
+      ['How does ServiceTitan booking work?', /stays pending until your dispatcher confirms/i],
+      ['Do you text back a missed call?', /not available at launch/i],
+      ['Is estimate follow-up included?', /not available at launch/i]
+    ]) {
+      const count = await replies.count();
+      await page.locator('#pipInput').fill(question);
+      await page.locator('#pipInput').press('Enter');
+      await replies.nth(count).waitFor({ timeout: 4000 });
+      assert.match(await replies.nth(count).textContent(), expected, question);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkSampleCall(browser, base) {
+  for (const width of [320, 390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    try {
+      let mediaRequests = 0;
+      await page.route('**/*', route => {
+        const req = route.request();
+        if (req.method() !== 'GET' || !req.url().startsWith(base)) return route.abort();
+        if (req.url() === base + 'sample-assets/sample-call.mp3') mediaRequests++;
+        return route.continue();
+      });
+      await page.goto(base, { waitUntil: 'networkidle' });
+      const section = page.getByRole('region', { name: 'Hear an after-hours call' });
+      const player = section.locator('audio');
+      assert.equal(await player.getAttribute('preload'), 'none');
+      assert.equal(await player.getAttribute('autoplay'), null);
+      assert.equal(await player.evaluate(a => a.controls && a.paused), true);
+      assert.equal(mediaRequests, 0, 'The sample should not download before user interaction');
+      assert.match(await section.innerText(), /SCRIPTED SAMPLE · 1 MIN 8 SEC/);
+      assert.match(await section.innerText(), /fictional shop.*visit isn’t booked/s);
+      assert.equal(await section.getByRole('link', {name: /demo line/}).getAttribute('href'), 'tel:+16109047013');
+      const disclosure = section.locator('summary');
+      await disclosure.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await section.locator('details').evaluate(d => d.open), true);
+      assert.equal(await section.locator('details p strong').count(), 9);
+      assert.match(await section.locator('details').innerText(), /automated answering assistant.*call may be recorded/s);
+      assert.match(await section.locator('details').innerText(), /610-555-0148.*let me read that back.*610-555-0148/is);
+      const overflow = await section.evaluate(el => el.scrollWidth > el.clientWidth ||
+        Array.from(el.querySelectorAll('audio, details, details p')).some(child => child.getBoundingClientRect().right > innerWidth));
+      assert.equal(overflow, false, 'Sample card and open transcript must fit the viewport');
+      await page.keyboard.press('Enter');
+      assert.equal(await section.locator('details').evaluate(d => d.open), false);
+      await player.evaluate(a => {
+        a.muted = true;
+        return Promise.race([a.play(), new Promise((_, reject) => setTimeout(() => reject(new Error('sample playback timeout')), 5000))]);
+      });
+      await page.waitForFunction(() => document.querySelector('#sample-call audio').currentTime > 0.05);
+      const duration = await player.evaluate(a => { a.pause(); return a.duration; });
+      assert(duration >= 67 && duration < 69, 'The local clip must decode and last about 68 seconds');
+      assert(mediaRequests > 0);
+    } finally { await page.close(); }
+  }
+  console.log('3 scripted sample playback, responsive layout and keyboard transcript cases passed.');
+}
+
 async function run() {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -156,6 +267,8 @@ async function run() {
   });
   try {
     await checkPublicFooters(browser, base);
+    await checkPublicClaims(browser, base);
+    await checkSampleCall(browser, base);
     console.log("Homepage and privacy footer claims and social cards match.");
     let passed = 0;
     for (const width of [390, 1440]) {
