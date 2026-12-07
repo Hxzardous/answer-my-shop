@@ -48,8 +48,11 @@ const intakeUrl = 'https://checkout.answermyshop.com/api/intake';
 const intakeResponses = {
   ...responses,
   positive: [200, '{"ok":true,"id":"in_fixture_123","type":"order"}'],
-  positiveString: [200, '{"ok":true,"id":"in_fixture_123","type":"order","duplicate":true}'],
+  positiveString: [200, '{"ok":true,"id":"in_fixture_123","type":"order","duplicate":true,"exact_replay":true}'],
   positiveWaitlist: [200, '{"ok":true,"id":"in_fixture_123","type":"waitlist"}'],
+  existingOrder: [200, '{"ok":true,"id":"in_old_core","type":"order","duplicate":true}'],
+  existingWaitlist: [200, '{"ok":true,"id":"in_old_salon","type":"waitlist","duplicate":true}'],
+  changedRequest: [409, '{"error":"duplicate_changed"}'],
   legacyReceipt: [200, '{"success":true}'],
   noRecord: [200, '{"ok":true,"type":"order"}'],
   unexpectedType: [200, '{"ok":true,"id":"in_fixture_123","type":"other"}'],
@@ -295,6 +298,8 @@ async function run() {
             let calls = 0;
             let payload;
             const calendars = {
+              existingOrder: ['google', 'Google Calendar'], existingWaitlist: ['google', 'Google Calendar'],
+              changedRequest: ['google', 'Google Calendar'],
               positiveString: ['google', 'Google Calendar'], negative: ['apple', 'Apple Calendar'],
               invalid: ['outlook', 'Outlook'], providerDown: ['other', 'Another calendar'],
               noFetch: ['not_yet', 'Not yet / not sure'], network: ['not_yet', 'Not yet / not sure']
@@ -343,6 +348,7 @@ async function run() {
                 ['outlook', 'Outlook'], ['other', 'Another calendar'], ['not_yet', 'Not yet / not sure']
               ]);
               if (calendars[key]) await calendar.selectOption(calendars[key][0]);
+              if (key === 'existingOrder' || key === 'changedRequest') await page.locator('#su-plan').selectOption('growth');
               if (key === 'positiveString' || key === 'network' || key === 'noFetch') {
                 await page.locator('#su-booking-email').fill('calendar@example.test');
                 await page.locator('#su-hours').fill('Mon–Fri 8–5 ET');
@@ -374,7 +380,12 @@ async function run() {
             }
             const ok = key.startsWith('positive');
             const receipt = { audit: 'Request received', signup: key === 'positiveWaitlist' ? 'Waitlist request received' : 'Signup request received', waitlist: 'Waitlist request received for Healthcare.' }[type];
-            const notice = ok ? receipt : key === 'noFetch' ? 'This browser couldn’t send' : 'We couldn’t confirm receipt';
+            const duplicateNotices = {
+              existingOrder: 'We couldn’t confirm that these details were saved.',
+              existingWaitlist: 'We couldn’t confirm that these details were saved.',
+              changedRequest: 'These changes were not applied.'
+            };
+            const notice = ok ? receipt : duplicateNotices[key] || (key === 'noFetch' ? 'This browser couldn’t send' : 'We couldn’t confirm receipt');
             await form.getByText(notice, { exact: ok && type !== 'waitlist' }).waitFor({ timeout: 5000 });
             assert.equal(calls, key === 'noFetch' ? 0 : 1);
             if (ok) {
@@ -430,12 +441,19 @@ async function run() {
                 assert.doesNotMatch(body, /Booking email:|Business hours:|Service area:|Unanswered calls today:/);
               }
 
+              if (duplicateNotices[key]) {
+                const draft = await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')));
+                assert.equal(draft.plan, key === 'existingWaitlist' ? 'core' : 'growth');
+                assert.equal(draft.fields['su-calendar'], 'google');
+                assert.equal(await form.getByText('Waitlist request received', { exact: true }).count(), 0);
+                assert.equal(await form.getByText('Signup request received', { exact: true }).count(), 0);
+              }
               assert.equal(await page.locator('#su-calendar').inputValue(), calendars[key]?.[0] || '');
               assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')).fields['su-calendar']), calendars[key]?.[0] || '');
             }
             if (type === 'signup' && key !== 'noFetch') {
               assert.equal(payload.card_saved, key !== 'positiveWaitlist');
-              assert.equal(payload.plan, 'core');
+              assert.equal(payload.plan, key === 'existingOrder' || key === 'changedRequest' ? 'growth' : 'core');
               assert.equal(payload.setup, key === 'positiveWaitlist' ? 'month-to-month' : '12-month');
               assert.equal(payload.legal_name, 'Fixture');
               assert.equal(payload.pilot_code, 'FIXTURE');

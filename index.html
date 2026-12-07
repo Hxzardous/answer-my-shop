@@ -2444,9 +2444,19 @@
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(payload)
           }).then(function (res) {
-            if (!res.ok) { throw new Error('Form send failed'); }
-            return res.json();
+            return res.json().then(function (data) {
+              if (res.status === 409 && data && data.error === 'duplicate_changed') {
+                throw new Error('signup_duplicate_changed');
+              }
+              if (!res.ok) { throw new Error('Form send failed'); }
+              return data;
+            });
           }).then(function (data) {
+            // Older intake versions deduplicate by shop/email only. An old ID does
+            // not confirm that the fields in this submission were preserved.
+            if (data && data.ok === true && data.duplicate === true && data.exact_replay !== true) {
+              throw new Error('signup_duplicate_unverified');
+            }
             if (!data || data.ok !== true || !/^in_[a-z0-9_]+$/i.test(typeof data.id === 'string' ? data.id : '') ||
                 (data.type !== 'order' && data.type !== 'waitlist')) { throw new Error('Signup receipt unconfirmed'); }
             try { sessionStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
@@ -2487,10 +2497,16 @@
             form.appendChild(done);
             done.setAttribute('tabindex', '-1');
             done.focus();
-          }).catch(function () {
+          }).catch(function (err) {
             submittingSignup = false;
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Signup'; }
-            signupEmailFallback('We couldn’t confirm receipt of your signup request. Please check with us before resending.', 'Check my signup request');
+            var lead = 'We couldn’t confirm receipt of your signup request. Please check with us before resending.';
+            if (err.message === 'signup_duplicate_changed') {
+              lead = 'We already have a request for this shop. These changes were not applied. Email us to update your earlier request.';
+            } else if (err.message === 'signup_duplicate_unverified') {
+              lead = 'We already have a request for this shop. We couldn’t confirm that these details were saved. Email us before resending.';
+            }
+            signupEmailFallback(lead, 'Check my signup request');
           });
         });
 
