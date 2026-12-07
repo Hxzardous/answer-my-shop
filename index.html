@@ -2603,7 +2603,7 @@
         var pipFlow = null; // 'trade' | 'volume' while the plan finder is running
         var pipTrade = null;
 
-        var MAIN_CHIPS = ['Pricing', 'Which plan fits my shop?', 'How does it work?', 'Is it safe for emergencies?', 'How fast can we start?', '¿Hablas español?'];
+        var MAIN_CHIPS = ['Pricing', 'Which plan fits my shop?', 'How do I sign up?', 'How does it work?', 'Is it safe for emergencies?', 'How fast can we start?', '¿Hablas español?'];
         var TRADE_CHIPS = ['HVAC', 'Plumbing', 'Electrical', 'Auto repair', 'Other'];
         var VOLUME_CHIPS = ['Under 100', '100–300', '300–600', 'Over 600', 'Not sure'];
 
@@ -2615,7 +2615,7 @@
           pipMsgs.appendChild(d);
           scrollMsgs();
         }
-        function addBot(paras, ctaLabel) {
+        function addBot(paras, ctaLabel, ctaTarget) {
           var d = document.createElement('div');
           d.className = 'pip-msg pip-bot';
           paras.forEach(function (p) {
@@ -2624,11 +2624,34 @@
             d.appendChild(el);
           });
           if (ctaLabel) {
-            var b = document.createElement('button');
-            b.type = 'button';
+            var b = document.createElement(ctaTarget ? 'a' : 'button');
             b.className = 'pip-cta';
             b.textContent = ctaLabel;
-            b.addEventListener('click', goToAudit);
+            if (ctaTarget) {
+              b.href = '#' + ctaTarget;
+              b.addEventListener('click', function (event) {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                var section = document.getElementById(ctaTarget);
+                if (!section) return;
+                event.preventDefault();
+                var pp = document.getElementById('privacyPage');
+                if (pp && !pp.hidden) {
+                  var back = pp.querySelector('[data-home-link]');
+                  if (back) back.click();
+                }
+                closePip();
+                if (location.hash !== b.hash) history.pushState(null, '', b.hash);
+                section.scrollIntoView({ block: 'start' });
+                var heading = document.getElementById(section.getAttribute('aria-labelledby'));
+                if (heading) {
+                  heading.tabIndex = -1;
+                  heading.focus({ preventScroll: true });
+                }
+              });
+            } else {
+              b.type = 'button';
+              b.addEventListener('click', goToAudit);
+            }
             d.appendChild(b);
           }
           pipMsgs.appendChild(d);
@@ -2693,7 +2716,7 @@
           if ((e.key === 'Escape' || e.key === 'Esc') && !pipPanel.hidden) { closePip(); }
         });
 
-        function say(paras, cta, topic) { return { paras: paras, cta: cta || null, chips: topic ? (FOLLOWUPS[topic] || MAIN_CHIPS) : MAIN_CHIPS }; }
+        function say(paras, cta, topic, target) { return { paras: paras, cta: cta || null, target: target || null, chips: topic ? (FOLLOWUPS[topic] || MAIN_CHIPS) : MAIN_CHIPS }; }
 
         // After each answer, the chip row swaps to the follow-ups a visitor is
         // most likely to want next for that topic, instead of every starter
@@ -2708,6 +2731,7 @@
           how: ['Do you book into my calendar?', 'What happens if a call comes in during the day?', 'Pricing'],
           safety: ['What happens on a normal call?', 'What if a call is unusual?', 'How does it work?'],
           timeline: ['What does setup cost?', 'How does setup work?', 'Pricing'],
+          signup: ['Pricing', 'How does setup work?', 'Which plan fits my shop?'],
           audit: ['Pricing', 'How does it work?', 'How fast can we start?'],
           booking: ['What about review requests?', 'How does it work?', 'Pricing'],
           reviews: ['What about estimate follow-up?', 'What is the Monday report?', 'Pricing'],
@@ -2762,6 +2786,17 @@
         var LIGHT = ["Lightweight is planned for businesses with lighter call volume. It is waitlist only, with no charge and no card to join. Look for Lightweight in Pricing."];
         var HEALTH = ["Healthcare is waitlist only. Look for Healthcare in Pricing to register interest. No card or charge to join. Please do not share patient details."];
         var LEGAL = ["Legal intake is waitlist only. Look for Legal intake in Pricing to register interest. No card or charge to join. Please do not share case or client details."];
+        var SIGNUP = ["Open the trades signup form and select your trade and plan. Sending the form requests setup; it doesn’t activate your line or charge you today.", "Healthcare, Legal intake, and Lightweight are waitlist only. Joining the waitlist doesn’t require a card."];
+        var WAITLIST_SIGNUP = ["That business type or plan is waitlist only. Use the waitlist form to register interest. There’s no card or charge to join. Please don’t include sensitive customer, patient, or case details."];
+        function asksToSignUp(t) {
+          return /\b(?:sign[\s-]*up|enroll|enrol|register for (?:the |a )?(?:service|plan)|get started|join the waitlist|wait[\s-]*list)\b/.test(t);
+        }
+        function signupAnswer(t) {
+          if (/\b(?:health\s*care|dental|dentist|medical|clinics?|vet|veterinar(?:y|ian)|legal|law firms?|attorneys?|lawyers?|property management|salons?|barbers?|lightweight|wait[\s-]*list)\b/.test(t)) {
+            return say(WAITLIST_SIGNUP, 'Go to the waitlist', 'signup', 'waitlist');
+          }
+          return say(SIGNUP, 'Open trades signup', 'signup', 'signup');
+        }
         var AUDIT = ["The audit is free, for any shop in the U.S. With your go-ahead, we test-call your shop at 7:30 on a weeknight and on a Sunday — the way a customer with a real problem would — and document exactly what happens.", "You get the report: answered or voicemail, whether there was a callback and how fast, and a dollar estimate of what that pattern costs over a month, using the average job value you give us — if you don't have one handy, we use a typical figure for your trade and label it as an estimate.", "Then you decide — no pressure. If the numbers scare you, we'll show you the service live on a demo call and you can judge it with your own ears."];
         var HANDOFF = ["That's one for a person, not a bot — I don't want to guess and give you a wrong answer.", "Two fast ways: the free audit form (the button below), or email hello@answermyshop.com — we reply within one business day."];
         var HANDOFF_EMAIL = ["You can reach a person on our team any time at hello@answermyshop.com — we read every message and reply within one business day.", "And if your real question is whether this pays off at your shop, the free audit answers it with your own numbers."];
@@ -2833,6 +2868,8 @@
             if (b) return recommend(b);
           }
           if (has('emergency') || has('emergencies') || has('911') || has('gas') || has('fire') || has('carbon') || (has('safe') && !has('data') && !has('information') && !has('privacy'))) return say(SAFETY, null, 'safety');
+          if (asksToSignUp(t) && !has('audit') && !has('demo') && !has('cancel') &&
+              !has('how fast') && !has('how soon') && !has('how long')) return signupAnswer(t);
           if (has('privacy') || has('sold') || has('sell my') || has('sell our') || has('share my') || has('shared with') || has('my data') || has('data safe')) return say(PRIVACY, null, 'privacy');
           if (has('setup') || has('set up') || has('installation') || has('pilot')) {
             if (has('fee') || has('cost') || has('pay') || has('much') || has('waive') || has('pilot') || has('split')) return say(SETUP_FEE, null, 'setup_fee');
@@ -2849,7 +2886,7 @@
           if (has('price') || has('pricing') || has('cost') || has('how much') || has('monthly')) return say(PRICING, null, 'pricing');
           if (has('minute') || has('overage') || has('go over')) return say(MINUTES, null, 'minutes');
           if (has('how fast') || has('how long') || has('timeline') || has('when can we') || has('how soon') || has('long does it take')) return say(TIMELINE, 'Get my free audit', 'timeline');
-          if (has('audit') || has('sign up') || has('get started') || has('demo')) return say(AUDIT, 'Get my free audit', 'audit');
+          if (has('audit') || has('demo')) return say(AUDIT, 'Get my free audit', 'audit');
           if ((has('book') && !has('facebook')) || has('jobber') || has('servicetitan') || has('service titan') || has('housecall') || has('shopmonkey') || has('software') || has('calendar')) return say(BOOKING, null, 'booking');
           if (has('review')) return say(REVIEWS, null, 'reviews');
           if (has('estimate') || has('follow-up') || has('follow up') || has('followup')) return say(ESTIMATES, null, 'estimates');
@@ -2869,6 +2906,10 @@
         }
         function route(raw) {
           var t = raw.toLowerCase().replace(/[–—]/g, '-');
+          if (pipFlow && asksToSignUp(t)) {
+            pipFlow = null;
+            return routeIntent(t, raw);
+          }
           if (pipFlow === 'trade') {
             var trade = matchTrade(t);
             if (!trade && looksLikeOtherIntent(t)) { pipFlow = null; return routeIntent(t, raw); }
@@ -2897,7 +2938,7 @@
           setTimeout(function () {
             if (typing.parentNode) { typing.parentNode.removeChild(typing); }
             var r = route(raw);
-            addBot(r.paras, r.cta || null);
+            addBot(r.paras, r.cta || null, r.target);
             showChips(r.chips || MAIN_CHIPS);
           }, 600);
         }
