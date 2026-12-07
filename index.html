@@ -1317,6 +1317,7 @@
 
           <div class="su-wrap">
             <form class="contact" id="signupForm" novalidate>
+              <div hidden><label for="su-website">Leave this blank</label><input id="su-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
               <h3>Start Your Signup</h3>
               <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. Nothing is charged today. Questions first? Email <a href="mailto:hello@answermyshop.com">hello@answermyshop.com</a> — we answer within one business day.</p>
 
@@ -1412,7 +1413,7 @@
               <div class="field">
                 <label for="su-phone">Your mobile phone <span class="req" aria-hidden="true">*</span> <span class="opt">(setup updates, and where your shop's call alerts will go)</span></label>
                 <input id="su-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-su-phone" />
-                <p class="field-error" id="err-su-phone">Please enter your mobile phone number.</p>
+                <p class="field-error" id="err-su-phone">Please enter a phone number with at least 10 digits.</p>
               </div>
               <div class="field">
                 <label for="su-street">Service address — street <span class="req" aria-hidden="true">*</span></label>
@@ -1539,7 +1540,7 @@
               </label>
               <p class="field-error" id="err-su-ack">Please confirm this so we can start your signup.</p>
               <button class="btn btn-amber" type="submit">Send My Signup</button>
-              <p class="form-note">We use FormSubmit, a form-delivery provider, to send your request to our team. See our <a href="/privacy">Privacy Policy</a>.</p>
+              <p class="form-note">Your signup request goes directly to our team. See our <a href="/privacy">Privacy Policy</a>.</p>
               <div class="form-status" id="suStatus" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -2081,6 +2082,7 @@
         // the visitor to #signup whether they finish or not; the return-state
         // code further down picks the flow back up from there.
         var MINT_ENDPOINT = 'https://checkout.answermyshop.com/api/mint';
+        var INTAKE_ENDPOINT = 'https://checkout.answermyshop.com/api/intake';
 
         var PLANS = {
           core:       { label: 'Core',         price: 799,  mins: '1,200', setup: 2500, split: [833, 833, 834],   over: '0.35' },
@@ -2284,9 +2286,10 @@
 
         function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
 
+        var submittingSignup = false;
         form.addEventListener('submit', function (e) {
           e.preventDefault();
-          if (routeWaitlistTrade()) return;
+          if (submittingSignup || routeWaitlistTrade()) return;
           var planKey = planSel.value;
           if (!isTradePlan(planKey)) {
             status.className = 'form-status show';
@@ -2320,7 +2323,7 @@
             carrier: val('su-carrier'),
             forwarding: val('su-forwarding'),
             texting_opt_in: textingR ? textingR.value : '',
-            card_saved: cardSetupReported ? 'reported — not verified' : 'not verified'
+            card_saved: cardSetupReported
           };
 
           var checks = [
@@ -2329,7 +2332,7 @@
             { id: 'su-shop', err: 'err-su-shop', ok: !!fields.shop_name },
             { id: 'su-owner', err: 'err-su-owner', ok: !!fields.owner_name },
             { id: 'su-email', err: 'err-su-email', ok: !!fields.email && document.getElementById('su-email').checkValidity() },
-            { id: 'su-phone', err: 'err-su-phone', ok: !!fields.phone },
+            { id: 'su-phone', err: 'err-su-phone', ok: fields.phone.replace(/\D/g, '').length >= 10 },
             { id: 'su-street', err: 'err-su-street', ok: !!fields.street },
             { id: 'su-city', err: 'err-su-city', ok: !!fields.city },
             { id: 'su-state', err: 'err-su-state', ok: !!fields.state },
@@ -2407,12 +2410,12 @@
           status.style.color = '';
           status.style.border = '';
           status.textContent = 'Sending your signup…';
+          submittingSignup = true;
           if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
           var payload = {
-            plan: plan ? plan.label : planKey,
-            agreement: fields.agreement,
-            pilot_code: fields.pilot_code || '(none)',
-            business_legal_name: fields.business_legal_name,
+            plan: planKey,
+            setup: fields.agreement === document.getElementById('su-agree-12').value ? '12-month' : 'month-to-month',
+            legal_name: fields.business_legal_name,
             shop_name: fields.shop_name,
             owner_name: fields.owner_name,
             email: fields.email,
@@ -2424,18 +2427,19 @@
             trade: fields.trade,
             software: fields.software,
             carrier: fields.carrier,
-            forwarding_situation: fields.forwarding,
-            texting_opt_in: fields.texting_opt_in,
+            forwarding: fields.forwarding,
+            texting: fields.texting_opt_in === 'yes',
+            consent: ack.checked,
             card_saved: fields.card_saved,
-            _subject: 'New Signup — ' + fields.shop_name,
-            _template: 'table'
+            website: val('su-website')
           };
+          if (fields.pilot_code) payload.pilot_code = fields.pilot_code;
           if (fields.calendar) payload.calendar = fields.calendar;
           if (fields.booking_email && fields.booking_email.toLowerCase() !== fields.email.toLowerCase()) payload.booking_email = fields.booking_email;
           if (fields.business_hours) payload.business_hours = fields.business_hours;
           if (fields.service_area) payload.service_area = fields.service_area;
-          if (fields.current_call_handling) payload.current_call_handling = fields.current_call_handling;
-          fetch('https://formsubmit.co/ajax/hello@answermyshop.com', {
+          if (fields.current_call_handling) payload.call_handling = fields.current_call_handling;
+          fetch(INTAKE_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(payload)
@@ -2443,7 +2447,8 @@
             if (!res.ok) { throw new Error('Form send failed'); }
             return res.json();
           }).then(function (data) {
-            if (!data || (data.success !== true && data.success !== 'true')) { throw new Error('Form receipt unconfirmed'); }
+            if (!data || data.ok !== true || !/^in_[a-z0-9_]+$/i.test(typeof data.id === 'string' ? data.id : '') ||
+                (data.type !== 'order' && data.type !== 'waitlist')) { throw new Error('Signup receipt unconfirmed'); }
             try { sessionStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
             form.innerHTML = '';
             var done = document.createElement('div');
@@ -2451,8 +2456,17 @@
             done.style.marginTop = '0';
             var h = document.createElement('h3');
             h.style.marginBottom = '8px';
-            h.textContent = 'Signup request received';
+            h.textContent = data.type === 'waitlist' ? 'Waitlist request received' : 'Signup request received';
             done.appendChild(h);
+            if (data.type === 'waitlist') {
+              var interest = document.createElement('p');
+              interest.textContent = 'We received your interest. No card or payment is needed, and your service has not started.';
+              done.appendChild(interest);
+              form.appendChild(done);
+              done.setAttribute('tabindex', '-1');
+              done.focus();
+              return;
+            }
             // Keep the written receipt; the current audio promises order
             // confirmation and must not play for a signup request.
             var p1 = document.createElement('p');
@@ -2474,6 +2488,7 @@
             done.setAttribute('tabindex', '-1');
             done.focus();
           }).catch(function () {
+            submittingSignup = false;
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Signup'; }
             signupEmailFallback('We couldn’t confirm receipt of your signup request. Please check with us before resending.', 'Check my signup request');
           });
