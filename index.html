@@ -1926,28 +1926,25 @@
           }
           // Only show the receipt after an explicit provider acknowledgment.
           var submitBtn = form.querySelector('button[type="submit"]');
-          var mailtoFallback = function (lead) {
-            var subject = 'Free After-Hours Audit Request — ' + shop;
-            var lines = [
-              'Name: ' + name,
-              'Shop: ' + shop,
-              'Trade: ' + trade,
-              'Phone: ' + phone,
-              'Email: ' + email,
-              'Text me about my audit: ' + (sms ? 'Yes' : 'No'),
-              '',
-              msg ? msg : '(no additional notes)'
-            ];
-            var href = 'mailto:hello@answermyshop.com?subject=' +
-              encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-            status.className = 'form-status show ok';
+          var mailtoFallback = function (lead, subject) {
+            var lines = ['Name: ' + name, 'Shop: ' + shop, 'Trade: ' + trade, 'Phone: ' + phone, 'Email: ' + email];
+            var link = document.createElement('a');
+            link.href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent(subject) +
+              '&body=' + encodeURIComponent(lines.join('\n'));
+            link.textContent = 'Email hello@answermyshop.com';
+            status.className = 'form-status show';
             status.style.background = '';
             status.style.color = '';
             status.style.border = '';
-            status.textContent = (lead ? lead + ' ' : '') + 'Your email app should open with your audit request ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn\'t open, no problem — email us directly at hello@answermyshop.com and we\'ll take it from there.';
-            window.location.href = href;
+            status.textContent = lead + ' Your entries are still here. ';
+            status.appendChild(link);
+            status.appendChild(document.createTextNode(' to open a draft. Add any notes you want to share, then send it yourself.'));
+            link.focus();
           };
-          if (!window.fetch) { mailtoFallback(); return; }
+          if (typeof window.fetch !== 'function') {
+            mailtoFallback('This browser couldn’t send your audit request.', 'Help with my audit request');
+            return;
+          }
           status.className = 'form-status show';
           status.style.background = '';
           status.style.color = '';
@@ -1989,12 +1986,8 @@
             done.focus();
           }).catch(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Request My Free Audit'; }
-            // The provider did not confirm receipt — network failure, a
-            // provider outage (e.g. FormSubmit returning Cloudflare 521 on
-            // 2026-12-06), or an unconfirmed response. Never dead-end the
-            // visitor on a provider failure: hand the same request to their
-            // email app, addressed to us, with the failure stated plainly.
-            mailtoFallback('We couldn’t confirm receipt of your audit request — our form provider didn’t answer. Your entries are still here.');
+            // No receipt was confirmed. Do not open the visitor's email app automatically.
+            mailtoFallback('We couldn’t confirm receipt of your audit request. Please check with us before resending.', 'Check my audit request');
           });
         });
 
