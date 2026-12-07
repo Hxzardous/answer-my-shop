@@ -1290,7 +1290,28 @@
               <h3>Start Your Signup</h3>
               <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. Nothing is charged today. Questions first? Email <a href="mailto:hello@answermyshop.com">hello@answermyshop.com</a> — we answer within one business day.</p>
 
-              <h4 class="su-h">Step 1 — Your plan</h4>
+              <h4 class="su-h">Step 1 — Your trade and plan</h4>
+              <div class="field">
+                <label for="su-trade">Trade <span class="req" aria-hidden="true">*</span></label>
+                <select id="su-trade" name="trade" required aria-describedby="err-su-trade">
+                  <option value="">Choose your trade…</option>
+                  <option>HVAC</option>
+                  <option>Plumbing</option>
+                  <option>Electrical</option>
+                  <option>Auto Repair</option>
+                  <option>Garage Door</option>
+                  <option>Locksmith</option>
+                  <option>Appliance Repair</option>
+                  <option>Pest Control</option>
+                  <option>Veterinary</option>
+                  <option>Law Firm</option>
+                  <option>Property Management</option>
+                  <option>Dental / Medical Office</option>
+                  <option>Salon / Barbershop</option>
+                  <option>Other</option>
+                </select>
+                <p class="field-error" id="err-su-trade">Please choose your trade.</p>
+              </div>
               <div class="field">
                 <label for="su-plan">Plan <span class="req" aria-hidden="true">*</span></label>
                 <select id="su-plan" name="plan" required aria-describedby="err-su-plan">
@@ -1387,27 +1408,6 @@
               </div>
               <div class="form-row">
                 <div class="field">
-                  <label for="su-trade">Trade <span class="req" aria-hidden="true">*</span></label>
-                  <select id="su-trade" name="trade" required aria-describedby="err-su-trade">
-                    <option value="">Choose your trade…</option>
-                    <option>HVAC</option>
-                    <option>Plumbing</option>
-                    <option>Electrical</option>
-                    <option>Auto Repair</option>
-                    <option>Garage Door</option>
-                    <option>Locksmith</option>
-                    <option>Appliance Repair</option>
-                    <option>Pest Control</option>
-                    <option>Veterinary</option>
-                    <option>Law Firm</option>
-                    <option>Property Management</option>
-                    <option>Dental / Medical Office</option>
-                    <option>Salon / Barbershop</option>
-                    <option>Other</option>
-                  </select>
-                  <p class="field-error" id="err-su-trade">Please choose your trade.</p>
-                </div>
-                <div class="field">
                   <label for="su-software">Software you book with <span class="req" aria-hidden="true">*</span></label>
                   <select id="su-software" name="software" required aria-describedby="err-su-software">
                     <option value="">Choose one…</option>
@@ -1483,6 +1483,7 @@
           <div class="su-wrap">
             <form class="contact" id="waitlistForm" aria-labelledby="wl-heading">
               <h3 id="wl-heading" tabindex="-1">Join the waitlist</h3>
+              <p id="wl-trade-notice" class="form-note" hidden></p>
               <p class="fsub">We’re forming the first group for Healthcare, Legal, and Lightweight. Joining holds your place on the interest list. We’ll contact you before signup opens for your plan. There’s no charge and no card to join.</p>
               <noscript><p>To join, email <a href="mailto:hello@answermyshop.com?subject=Waitlist%20interest">hello@answermyshop.com</a> with your business and the plan you’re interested in.</p></noscript>
               <fieldset id="wl-fields" hidden disabled style="border:0;margin:0;padding:0;min-width:0;">
@@ -2129,6 +2130,36 @@
           });
         }
 
+        // Ask for the trade before the card step. Keep the same guard on
+        // checkout and submission in case a restored draft or autofill skips change.
+        var tradeSel = document.getElementById('su-trade');
+        var waitlistTrades = {
+          'Dental / Medical Office': 'healthcare',
+          'Law Firm': 'legal',
+          'Salon / Barbershop': 'lightweight',
+          'Veterinary': '',
+          'Property Management': ''
+        };
+        function isWaitlistTrade(trade) {
+          return Object.prototype.hasOwnProperty.call(waitlistTrades, trade);
+        }
+        function routeWaitlistTrade() {
+          var trade = tradeSel.value;
+          if (!isWaitlistTrade(trade)) return false;
+          var fields = document.getElementById('wl-fields');
+          if (!fields.hidden && !fields.disabled) {
+            document.getElementById('wl-type').value = trade;
+            document.getElementById('wl-plan').value = waitlistTrades[trade];
+          }
+          var notice = document.getElementById('wl-trade-notice');
+          notice.textContent = trade + ' is not available for trades signup. No card is needed to express interest.';
+          notice.hidden = false;
+          window.location.hash = 'waitlist';
+          document.getElementById('wl-heading').focus();
+          return true;
+        }
+        tradeSel.addEventListener('change', routeWaitlistTrade);
+
         var minting = false;
         var cardBtnLabel = cardBtn.textContent;
         function setCardBtnBusy(busy) {
@@ -2147,7 +2178,13 @@
         }
         cardBtn.addEventListener('click', function (e) {
           e.preventDefault();
-          if (minting) return;
+          if (routeWaitlistTrade() || minting) return;
+          if (!tradeSel.value) {
+            cardNote.textContent = 'Choose your trade in Step 1 before saving a card.';
+            tradeSel.focus();
+            return;
+          }
+          var tradeAtMint = tradeSel.value;
           var key = planSel.value;
           if (!isTradePlan(key)) {
             cardNote.textContent = 'Pick your plan in Step 1 first — your card is saved under the plan you choose.';
@@ -2167,7 +2204,9 @@
             if (!res.ok) { throw new Error('Card page request failed'); }
             return res.json().catch(function () { return {}; });
           }).then(function (data) {
-            if (!data || !data.url) { throw new Error('Card page request failed'); }
+            if (tradeSel.value !== tradeAtMint || planSel.value !== key || !data || !data.url) {
+              throw new Error('Card page request failed');
+            }
             window.location.href = data.url;
           }).catch(function () {
             try { sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
@@ -2179,6 +2218,7 @@
 
         form.addEventListener('submit', function (e) {
           e.preventDefault();
+          if (routeWaitlistTrade()) return;
           var planKey = planSel.value;
           if (!isTradePlan(planKey)) {
             status.className = 'form-status show';
@@ -2395,6 +2435,11 @@
             return;
           }
           if (draft) { applyDraft(draft); }
+          if (isWaitlistTrade(tradeSel.value)) {
+            // The standalone waitlist script must first enable its form.
+            document.addEventListener('DOMContentLoaded', routeWaitlistTrade, { once: true });
+            return;
+          }
           if (isTradePlan(returned) && (!draft || draft.plan === returned)) { showCardReturn(); }
         })();
 

@@ -87,6 +87,65 @@ async function checkPublicFooters(browser, base) {
   }
 }
 
+async function checkWaitlistTrades(browser, base, width) {
+  const mappings = [
+    ['Dental / Medical Office', 'healthcare'], ['Law Firm', 'legal'],
+    ['Salon / Barbershop', 'lightweight'], ['Veterinary', ''], ['Property Management', '']
+  ];
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    let mint = 0, submitted = 0;
+    await page.route('**/*', route => {
+      const request = route.request();
+      if (request.method() === 'GET' && request.url().startsWith(base)) return route.continue();
+      if (request.url().includes('/api/mint')) {
+        mint++;
+        return route.fulfill({ json: { url: base + '#test-card' } });
+      }
+      if (request.method() === 'POST') submitted++;
+      return route.abort();
+    });
+    for (const [trade, plan] of mappings) {
+      await page.goto(base + '#signup', { waitUntil: 'domcontentloaded' });
+      await page.locator('#su-plan').selectOption('core');
+      await page.locator('#su-trade').selectOption(trade);
+      await page.waitForURL('**/#waitlist', { timeout: 2000 });
+      assert.equal(await page.locator('#wl-type').inputValue(), trade);
+      assert.equal(await page.locator('#wl-plan').inputValue(), plan);
+      assert.equal(await page.locator('#wl-heading').evaluate(el => el === document.activeElement), true);
+      await page.locator('#suCardBtn').evaluate(el => el.click());
+      await page.locator('#signupForm').evaluate(el => el.requestSubmit());
+      assert.equal(mint, 0, trade + ' opened checkout');
+      assert.equal(submitted, 0, trade + ' sent an unintended signup');
+    }
+
+    await page.goto(base + '#signup');
+    await page.locator('#su-trade').selectOption('');
+    await page.locator('#su-plan').selectOption('core');
+    await page.locator('#suCardBtn').click();
+    assert.match(await page.locator('#suCardNote').innerText(), /choose your trade/i);
+    assert.equal(mint, 0);
+    await page.locator('#su-trade').selectOption('HVAC');
+    await page.locator('#suCardBtn').click();
+    await page.waitForURL('**/#test-card', { timeout: 2000 });
+    assert.equal(mint, 1);
+
+    await page.evaluate(() => {
+      sessionStorage.setItem('amsSignupDraft', JSON.stringify({ plan: 'core', fields: { 'su-trade': 'Veterinary' } }));
+      sessionStorage.setItem('amsCardReturn', 'core');
+    });
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForURL('**/#waitlist', { timeout: 2000 });
+    assert.equal(await page.locator('#wl-type').inputValue(), 'Veterinary');
+    assert.equal(await page.locator('#wl-plan').inputValue(), '');
+    assert.equal(mint, 1);
+    assert.equal(submitted, 0);
+    return mappings.length + 3;
+  } finally {
+    await page.close();
+  }
+}
+
 async function run() {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -100,6 +159,7 @@ async function run() {
     console.log("Homepage and privacy footer claims and social cards match.");
     let passed = 0;
     for (const width of [390, 1440]) {
+      passed += await checkWaitlistTrades(browser, base, width);
       for (const type of ['audit', 'signup', 'waitlist']) {
         const cases = type === 'audit' ? responses : { ...responses, noFetch: null };
         for (const [key, response] of Object.entries(cases)) {
