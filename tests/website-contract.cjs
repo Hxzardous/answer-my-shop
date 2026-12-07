@@ -8,6 +8,7 @@ const { once } = require('node:events');
 const site = process.env.SITE_ROOT || path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(site, 'index.html'));
 const privacy = fs.readFileSync(path.join(site, 'privacy.html'));
+const llms = fs.readFileSync(path.join(site, 'llms.txt'), 'utf8');
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method !== 'GET' || !['/', '/privacy', '/privacy.html'].includes(url.pathname)) {
@@ -146,6 +147,56 @@ async function checkWaitlistTrades(browser, base, width) {
   }
 }
 
+async function checkPublicClaims(browser, base) {
+  const page = await browser.newPage();
+  try {
+    await page.route('**/*', r => r.request().method() === 'GET' && r.request().url().startsWith(base) ? r.continue() : r.abort());
+    await page.goto(base);
+    const headline = 'Your phone, answered. Your next job, captured. 24/7.';
+    const normalize = text => text.replace(/\s+/g, ' ').trim();
+    const tags = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const blocks = tags.map(JSON.parse);
+    const service = blocks.find(b => b['@type'] === 'ProfessionalService');
+    const faq = blocks.find(b => b['@type'] === 'FAQPage');
+    assert.equal(normalize(await page.locator('h1').textContent()), headline);
+    assert.equal(service.slogan, headline);
+    assert.ok(llms.includes(headline));
+    const meta = await page.locator('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').evaluateAll(xs => xs.map(x => x.content));
+    assert.equal(meta.length, 3);
+    assert.deepEqual(meta, [service.description, service.description, service.description]);
+    assert.match(meta[0], /based on your setup/i);
+    const faqBooking = faq.mainEntity.find(q => q.name.includes('software I already use')).acceptedAnswer.text;
+    const faqHandoff = faq.mainEntity.find(q => q.name.includes("can't handle")).acceptedAnswer.text;
+    const answers = (await page.locator('#faq .a p').allTextContents()).map(normalize);
+    assert.ok(answers.includes(faqBooking));
+    assert.ok(answers.includes(faqHandoff));
+    assert.match(faqBooking, /ServiceTitan.*pending until your dispatcher confirms/i);
+    assert.match(faqBooking, /Housecall Pro MAX receives a lead/i);
+    assert.match(faqHandoff, /not a live transfer/i);
+    const publicHtml = (await page.content()).replace(/<div id="privacyPage"[\s\S]*?<!-- =+ FOOTER =+ -->/i, '');
+    assert.doesNotMatch(publicHtml, /text you after every call|texts the owner after every call|premium voice plans|Portuguese answering|our service also answers|nuestro servicio también atiende|published call-tracking studies|\$5,000–\$15,000/i);
+    assert.match(publicHtml, /Spanish phone service is not available yet/i);
+    assert.match(llms, /Spanish phone service is not available yet/i);
+    assert.equal(await page.locator('.stat-band').count(), 0);
+    await page.locator('#pipBtn').click();
+    const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
+    for (const [question, expected] of [
+      ['Do you offer Portuguese?', /Spanish phone service is not available yet/i],
+      ['How does ServiceTitan booking work?', /stays pending until your dispatcher confirms/i],
+      ['Do you text back a missed call?', /not available at launch/i],
+      ['Is estimate follow-up included?', /not available at launch/i]
+    ]) {
+      const count = await replies.count();
+      await page.locator('#pipInput').fill(question);
+      await page.locator('#pipInput').press('Enter');
+      await replies.nth(count).waitFor({ timeout: 4000 });
+      assert.match(await replies.nth(count).textContent(), expected, question);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function run() {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -156,6 +207,7 @@ async function run() {
   });
   try {
     await checkPublicFooters(browser, base);
+    await checkPublicClaims(browser, base);
     console.log("Homepage and privacy footer claims and social cards match.");
     let passed = 0;
     for (const width of [390, 1440]) {
