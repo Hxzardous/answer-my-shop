@@ -25,10 +25,21 @@ const responses = {
   missing: [200, '{}'],
   invalid: [200, 'not JSON'],
   http: [503, '{"success":true}'],
+  providerDown: [521, 'provider offline'],
   network: null
 };
 
 async function fill(page, type) {
+  if (type === 'waitlist') {
+    await page.locator('#wl-business').fill('Fixture & Shop');
+    await page.locator('#wl-name').fill('Fixture');
+    await page.locator('#wl-email').fill('fixture@example.test');
+    await page.locator('#wl-plan').selectOption('healthcare');
+    await page.locator('#wl-type').fill('Fixture practice');
+    await page.locator('#wl-notes').fill('EXCLUDE-NOTES');
+    return;
+  }
+
   const fields = type === 'audit'
     ? ['f-name', 'f-shop', 'f-phone', 'f-email']
     : ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip'];
@@ -89,8 +100,9 @@ async function run() {
     console.log("Homepage and privacy footer claims and social cards match.");
     let passed = 0;
     for (const width of [390, 1440]) {
-      for (const type of ['audit', 'signup']) {
-        for (const [key, response] of Object.entries(responses)) {
+      for (const type of ['audit', 'signup', 'waitlist']) {
+        const cases = type === 'audit' ? responses : { ...responses, noFetch: null };
+        for (const [key, response] of Object.entries(cases)) {
           const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
           try {
             let calls = 0;
@@ -109,7 +121,9 @@ async function run() {
               return route.abort();
             });
             if (type === 'signup') await page.addInitScript(() => sessionStorage.setItem('amsCardReturn', 'core'));
-            await page.goto(base + (type === 'signup' ? '#signup' : '#audit'), { waitUntil: 'domcontentloaded' });
+            if (key === 'noFetch') await page.addInitScript(() => { window.fetch = undefined; });
+            const anchor = { audit: '#audit', signup: '#signup', waitlist: '#waitlist' }[type];
+            await page.goto(base + anchor, { waitUntil: 'domcontentloaded' });
             if (type === 'audit' && key === 'positive') {
               await checkBooking(page);
               assert(!fs.existsSync(path.join(site, 'privacy', 'index.html')), 'Do not restore the obsolete privacy stub');
@@ -117,7 +131,7 @@ async function run() {
               assert.equal(response.status(), 200);
               assert.match(await response.text(), /<title>Privacy Policy/i);
             }
-            const form = page.locator(type === 'audit' ? '#contactForm' : '#signupForm');
+            const form = page.locator({ audit: '#contactForm', signup: '#signupForm', waitlist: '#waitlistForm' }[type]);
             const note = form.locator('.form-note').filter({ hasText: 'FormSubmit, a form-delivery provider' });
             await note.waitFor({ timeout: 2000 });
             assert.equal(await note.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href'), '/privacy');
@@ -132,28 +146,46 @@ async function run() {
             }
             await form.locator('button[type=submit]').evaluate(button => button.click());
             const ok = key.startsWith('positive');
-            await form.getByText(ok
-              ? (type === 'audit' ? 'Request received' : 'Signup request received')
-              : 'We couldn’t confirm receipt', { exact: ok }).waitFor({ timeout: 5000 });
-            assert.equal(calls, 1);
+            const receipt = { audit: 'Request received', signup: 'Signup request received', waitlist: 'Waitlist request received for Healthcare.' }[type];
+            const notice = ok ? receipt : key === 'noFetch' ? 'This browser couldn’t send' : 'We couldn’t confirm receipt';
+            await form.getByText(notice, { exact: ok && type !== 'waitlist' }).waitFor({ timeout: 5000 });
+            assert.equal(calls, key === 'noFetch' ? 0 : 1);
             if (ok) {
-              assert.equal(await form.locator('input').count(), 0);
+              if (type === 'waitlist') assert.equal(await form.locator('fieldset').isVisible(), false);
+              else assert.equal(await form.locator('input').count(), 0);
               assert.doesNotMatch(await form.innerText(), /you.re signed up|order confirmed|your card is saved/i);
               assert.equal(await form.locator('audio[autoplay], video[autoplay]').count(), 0);
+              assert.equal(await form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true }).count(), 0);
             } else {
-              assert.equal(await form.locator(type === 'audit' ? '#f-name' : '#su-legal').inputValue(), 'Fixture');
+              const fixture = { audit: '#f-name', signup: '#su-legal', waitlist: '#wl-name' }[type];
+              assert.equal(await form.locator(fixture).inputValue(), 'Fixture');
               assert.equal(await form.locator('button[type=submit]').isEnabled(), true);
+              assert.equal(await form.getByText(receipt, { exact: false }).isVisible(), false);
               if (type === 'audit') {
-                // An unconfirmed receipt must not dead-end the visitor: the
-                // audit form falls back to the visitor's email app, addressed
-                // to hello@answermyshop.com, with the failure stated plainly.
                 const statusText = await page.locator('#formStatus').innerText();
                 assert.match(statusText, /couldn’t confirm receipt/i);
                 assert.match(statusText, /email app should open/i);
                 assert.match(statusText, /hello@answermyshop\.com/);
+              } else {
+                const link = form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true });
+                const url = new URL(await link.getAttribute('href'));
+                assert.equal(url.protocol, 'mailto:');
+                assert.equal(url.pathname, 'hello@answermyshop.com');
+                assert.equal(url.searchParams.get('subject'), (key === 'noFetch' ? 'Help with my ' : 'Check my ') + type + ' request');
+                const body = url.searchParams.get('body');
+                assert.match(body, /fixture@example\.test/);
+                assert.doesNotMatch(body, /EXCLUDE-NOTES|2025550143|Pilot code|Card setup|Address:|Texting:/i);
+                if (type === 'waitlist') {
+                  assert.match(body, /Fixture & Shop/);
+                  assert.match(body, /Plan of interest: Healthcare/);
+                  assert.equal(await form.locator('#wl-notes').inputValue(), 'EXCLUDE-NOTES');
+                }
+                assert.equal(await link.evaluate(el => el === document.activeElement), true);
+                assert.equal(page.url(), base + anchor);
               }
             }
-            if (type === 'signup') assert.equal(payload.card_saved, 'reported — not verified');
+            if (type === 'signup' && key !== 'noFetch') assert.equal(payload.card_saved, 'reported — not verified');
+            if (type === 'waitlist' && key !== 'noFetch') assert.equal(payload.plan_interest, 'Healthcare');
             assert.deepEqual(errors, []);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
             passed++;
