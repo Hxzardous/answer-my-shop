@@ -1898,7 +1898,7 @@
           }
           // Only show the receipt after an explicit provider acknowledgment.
           var submitBtn = form.querySelector('button[type="submit"]');
-          var mailtoFallback = function () {
+          var mailtoFallback = function (lead) {
             var subject = 'Free After-Hours Audit Request — ' + shop;
             var lines = [
               'Name: ' + name,
@@ -1916,7 +1916,7 @@
             status.style.background = '';
             status.style.color = '';
             status.style.border = '';
-            status.textContent = 'Your email app should open with your audit request ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn\'t open, no problem — email us directly at hello@answermyshop.com and we\'ll take it from there.';
+            status.textContent = (lead ? lead + ' ' : '') + 'Your email app should open with your audit request ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn\'t open, no problem — email us directly at hello@answermyshop.com and we\'ll take it from there.';
             window.location.href = href;
           };
           if (!window.fetch) { mailtoFallback(); return; }
@@ -1961,7 +1961,12 @@
             done.focus();
           }).catch(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Request My Free Audit'; }
-            status.textContent = 'We couldn’t confirm receipt of your audit request. Your entries are still here. Email hello@answermyshop.com to check before resending.';
+            // The provider did not confirm receipt — network failure, a
+            // provider outage (e.g. FormSubmit returning Cloudflare 521 on
+            // 2026-12-06), or an unconfirmed response. Never dead-end the
+            // visitor on a provider failure: hand the same request to their
+            // email app, addressed to us, with the failure stated plainly.
+            mailtoFallback('We couldn’t confirm receipt of your audit request — our form provider didn’t answer. Your entries are still here.');
           });
         });
 
