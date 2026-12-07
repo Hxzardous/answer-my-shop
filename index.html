@@ -443,7 +443,10 @@
       form.contact .fsub { color: var(--ink-soft); font-size: 0.97rem; margin-bottom: 20px; }
       .field { margin-bottom: 16px; min-width: 0; }
       .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.98rem; line-height: 1.4; }
-      .form-row .field label { min-height: 2.75em; }
+      #su-setup-details { margin:12px 0 18px; padding:12px 14px; border:1px solid var(--line, currentColor); border-radius:8px; min-width:0; }
+  #su-setup-details summary { cursor:pointer; font-weight:600; }
+  #su-setup-details .fsub { margin-top:8px; }
+  .form-row .field label { min-height: 2.75em; }
       @media (max-width: 520px) { .form-row .field label { min-height: 0; } }
       .field label .opt { font-weight: 400; color: var(--ink-soft); }
       .field input, .field select, .field textarea {
@@ -1448,17 +1451,6 @@
                   </select>
                   <p class="field-error" id="err-su-software">Please choose the software you book with.</p>
                 </div>
-                <div class="field">
-                  <label for="su-calendar">Calendar <span class="opt">(optional)</span></label>
-                  <select id="su-calendar" name="calendar">
-                    <option value="">Choose a calendar…</option>
-                    <option value="google">Google Calendar</option>
-                    <option value="apple">Apple Calendar</option>
-                    <option value="outlook">Outlook</option>
-                    <option value="other">Another calendar</option>
-                    <option value="not_yet">Not yet / not sure</option>
-                  </select>
-                </div>
               </div>
               <div class="form-row">
                 <div class="field">
@@ -1489,6 +1481,44 @@
                   <p class="field-error" id="err-su-forwarding">Please pick the closest one.</p>
                 </div>
               </div>
+              <details id="su-setup-details">
+                <summary>Speed up your setup <span class="opt">(optional)</span></summary>
+                <p class="fsub">Answer now, or we’ll ask on your study call. Please don’t include passwords or customer details.</p>
+                <div class="form-row">
+                <div class="field">
+                  <label for="su-calendar">Calendar <span class="opt">(optional)</span></label>
+                  <select id="su-calendar" name="calendar">
+                    <option value="">Choose a calendar…</option>
+                    <option value="google">Google Calendar</option>
+                    <option value="apple">Apple Calendar</option>
+                    <option value="outlook">Outlook</option>
+                    <option value="other">Another calendar</option>
+                    <option value="not_yet">Not yet / not sure</option>
+                  </select>
+                </div>
+                  <div class="field">
+                    <label for="su-booking-email">Email for booking requests <span class="opt">(if different)</span></label>
+                    <input id="su-booking-email" name="booking_email" type="email" maxlength="254" aria-describedby="err-su-booking-email" />
+                    <p class="field-error" id="err-su-booking-email">Enter a valid email address or leave this field blank.</p>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="su-hours">Business hours</label>
+                    <input id="su-hours" name="business_hours" type="text" maxlength="80" placeholder="e.g. Mon–Fri, 8 a.m.–5 p.m. ET" />
+                  </div>
+                  <div class="field">
+                    <label for="su-service-area">Towns or ZIP codes you serve</label>
+                    <input id="su-service-area" name="service_area" type="text" maxlength="120" placeholder="e.g. Easton, Bethlehem, 18045" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="su-call-handling">What happens to calls you can’t answer today?</label>
+                    <input id="su-call-handling" name="current_call_handling" type="text" maxlength="120" placeholder="e.g. Calls go to voicemail after 5" />
+                  </div>
+                </div>
+              </details>
               <div class="field">
                 <span id="su-texting-label" style="display:block; font-weight:600; margin-bottom:6px; font-size:0.98rem;">Add texting for your shop? <span class="req" aria-hidden="true">*</span></span>
                 <div class="choice-grid" role="radiogroup" aria-labelledby="su-texting-label">
@@ -2074,7 +2104,7 @@
         // sent) and restored on return — nobody re-types anything.
         var DRAFT_KEY = 'amsSignupDraft';
         var RETURN_KEY = 'amsCardReturn';
-        var DRAFT_FIELDS = ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip', 'su-trade', 'su-software', 'su-calendar', 'su-carrier', 'su-forwarding'];
+        var DRAFT_FIELDS = ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip', 'su-trade', 'su-software', 'su-calendar', 'su-booking-email', 'su-hours', 'su-service-area', 'su-call-handling', 'su-carrier', 'su-forwarding'];
         function saveDraft() {
           try {
             var d = { plan: planSel.value, agreement: agreementVal(), pilot: pilotIn.value, texting: '', fields: {} };
@@ -2283,6 +2313,10 @@
             trade: val('su-trade'),
             software: val('su-software'),
             calendar: val('su-calendar'),
+            booking_email: val('su-booking-email'),
+            business_hours: val('su-hours'),
+            service_area: val('su-service-area'),
+            current_call_handling: val('su-call-handling'),
             carrier: val('su-carrier'),
             forwarding: val('su-forwarding'),
             texting_opt_in: textingR ? textingR.value : '',
@@ -2302,6 +2336,7 @@
             { id: 'su-zip', err: 'err-su-zip', ok: !!fields.zip },
             { id: 'su-trade', err: 'err-su-trade', ok: !!fields.trade },
             { id: 'su-software', err: 'err-su-software', ok: !!fields.software },
+            { id: 'su-booking-email', err: 'err-su-booking-email', ok: !fields.booking_email || document.getElementById('su-booking-email').checkValidity() },
             { id: 'su-carrier', err: 'err-su-carrier', ok: !!fields.carrier },
             { id: 'su-forwarding', err: 'err-su-forwarding', ok: !!fields.forwarding }
           ];
@@ -2327,6 +2362,7 @@
             status.style.color = '#8c2b1f';
             status.style.border = '1px solid #e5b3aa';
             status.textContent = 'A few fields still need attention — they are marked above. Fill those in so we can start your setup.';
+            if (firstBad.id === 'su-booking-email') document.getElementById('su-setup-details').open = true;
             firstBad.focus();
             return;
           }
@@ -2345,6 +2381,10 @@
               var calendar = document.getElementById('su-calendar');
               lines.push('Calendar: ' + calendar.options[calendar.selectedIndex].textContent.trim());
             }
+            if (fields.booking_email && fields.booking_email.toLowerCase() !== fields.email.toLowerCase()) lines.push('Booking email: ' + fields.booking_email);
+            if (fields.business_hours) lines.push('Business hours: ' + fields.business_hours);
+            if (fields.service_area) lines.push('Service area: ' + fields.service_area);
+            if (fields.current_call_handling) lines.push('Unanswered calls today: ' + fields.current_call_handling);
             status.className = 'form-status show';
             status.style.background = '';
             status.style.color = '';
@@ -2391,6 +2431,10 @@
             _template: 'table'
           };
           if (fields.calendar) payload.calendar = fields.calendar;
+          if (fields.booking_email && fields.booking_email.toLowerCase() !== fields.email.toLowerCase()) payload.booking_email = fields.booking_email;
+          if (fields.business_hours) payload.business_hours = fields.business_hours;
+          if (fields.service_area) payload.service_area = fields.service_area;
+          if (fields.current_call_handling) payload.current_call_handling = fields.current_call_handling;
           fetch('https://formsubmit.co/ajax/hello@answermyshop.com', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },

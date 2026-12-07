@@ -315,6 +315,10 @@ async function run() {
             assert.equal(await note.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href'), '/privacy');
             await fill(page, type);
             if (type === 'signup') {
+              const setup = page.locator('#su-setup-details');
+              assert.equal(await setup.evaluate(el => el.open), false);
+              assert.equal(await setup.locator('[required]').count(), 0);
+              if (calendars[key]) await setup.locator('summary').click();
               const calendar = page.getByLabel('Calendar (optional)', { exact: true });
               assert.equal(await calendar.inputValue(), '');
               assert.equal(await calendar.evaluate(el => el.required), false);
@@ -323,6 +327,14 @@ async function run() {
                 ['outlook', 'Outlook'], ['other', 'Another calendar'], ['not_yet', 'Not yet / not sure']
               ]);
               if (calendars[key]) await calendar.selectOption(calendars[key][0]);
+              if (key === 'positiveString' || key === 'network' || key === 'noFetch') {
+                await page.locator('#su-booking-email').fill('calendar@example.test');
+                await page.locator('#su-hours').fill('Mon–Fri 8–5 ET');
+                await page.locator('#su-service-area').fill('Easton & 18045');
+                await page.locator('#su-call-handling').fill('Voicemail after close');
+              }
+              if (key === 'invalid') await page.locator('#su-booking-email').fill('FIXTURE@example.test');
+
               await page.locator('#su-pilot').fill('FIXTURE');
               const summary = await page.locator('#suSummaryText').innerText();
               assert.match(summary, /confirm pilot eligibility and your first bill/i);
@@ -375,12 +387,26 @@ async function run() {
               const body = new URL(await fallback.getAttribute('href')).searchParams.get('body');
               const actualCalendar = body.split('\n').find(line => line.startsWith('Calendar: '));
               assert.equal(actualCalendar, calendars[key] ? 'Calendar: ' + calendars[key][1] : undefined);
+              if (key === 'network' || key === 'noFetch') {
+                assert.match(body, /Booking email: calendar@example\.test/);
+                assert.match(body, /Business hours: Mon–Fri 8–5 ET/);
+                assert.match(body, /Service area: Easton & 18045/);
+                assert.match(body, /Unanswered calls today: Voicemail after close/);
+                assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')).fields['su-hours']), 'Mon–Fri 8–5 ET');
+              } else {
+                assert.doesNotMatch(body, /Booking email:|Business hours:|Service area:|Unanswered calls today:/);
+              }
+
               assert.equal(await page.locator('#su-calendar').inputValue(), calendars[key]?.[0] || '');
               assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')).fields['su-calendar']), calendars[key]?.[0] || '');
             }
             if (type === 'signup' && key !== 'noFetch') {
               assert.equal(payload.card_saved, 'reported — not verified');
               assert.equal(payload.calendar, calendars[key]?.[0]);
+              const optionalPayload = [payload.booking_email, payload.business_hours, payload.service_area, payload.current_call_handling];
+              if (key === 'positiveString' || key === 'network') assert.deepEqual(optionalPayload, ['calendar@example.test', 'Mon–Fri 8–5 ET', 'Easton & 18045', 'Voicemail after close']);
+              else assert.deepEqual(optionalPayload, [undefined, undefined, undefined, undefined]);
+
             }
             if (type === 'waitlist' && key !== 'noFetch') assert.equal(payload.plan_interest, 'Healthcare');
             assert.deepEqual(errors, []);
