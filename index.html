@@ -2253,41 +2253,38 @@
           }
 
           var submitBtn = form.querySelector('button[type="submit"]');
-          var mailtoFallback = function () {
-            var subject = 'New Signup — ' + fields.shop_name;
+          function signupEmailFallback(lead, subject) {
+            // Contact details only. Leave the full draft on the page and never
+            // put checkout state, payment information or consent in an email URL.
             var lines = [
-              'Plan: ' + (plan ? plan.label : planKey),
-              'Setup option: ' + fields.agreement,
-              'Pilot code: ' + (fields.pilot_code || '(none)'),
-              'Business legal name: ' + fields.business_legal_name,
-              'Shop name: ' + fields.shop_name,
-              'Owner: ' + fields.owner_name,
+              'Shop: ' + fields.shop_name,
+              'Contact: ' + fields.owner_name,
               'Email: ' + fields.email,
-              'Mobile phone: ' + fields.phone,
-              'Address: ' + fields.street + ', ' + fields.city + ', ' + fields.state + ' ' + fields.zip,
-              'Trade: ' + fields.trade,
-              'Booking software: ' + fields.software,
-              'Phone company: ' + fields.carrier,
-              'How calls ring today: ' + fields.forwarding,
-              'Texting: ' + fields.texting_opt_in,
-              'Card setup status: ' + fields.card_saved
+              'Plan: ' + (plan ? plan.label : planKey)
             ];
-            var href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-            status.className = 'form-status show ok';
+            status.className = 'form-status show';
             status.style.background = '';
             status.style.color = '';
             status.style.border = '';
-            status.textContent = "Your email app should open with your signup ready to send to hello@answermyshop.com. Just press send — we reply within one business day. If your email app didn't open, email us directly at hello@answermyshop.com and we'll take it from there.";
-            window.location.href = href;
-          };
-          if (!window.fetch) { mailtoFallback(); return; }
+            status.textContent = lead + ' Your entries are still here. ';
+            var emailLink = document.createElement('a');
+            emailLink.href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+            emailLink.textContent = 'Email hello@answermyshop.com';
+            status.appendChild(emailLink);
+            status.appendChild(document.createTextNode(' and send the draft yourself. Please don’t include any payment details.'));
+            emailLink.focus();
+          }
+          saveDraft();
+          if (typeof window.fetch !== 'function') {
+            signupEmailFallback('This browser couldn’t send your signup request.', 'Help with my signup request');
+            return;
+          }
           status.className = 'form-status show';
           status.style.background = '';
           status.style.color = '';
           status.style.border = '';
           status.textContent = 'Sending your signup…';
           if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
-          saveDraft();
           var payload = {
             plan: plan ? plan.label : planKey,
             agreement: fields.agreement,
@@ -2350,7 +2347,7 @@
             done.focus();
           }).catch(function () {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Signup'; }
-            status.textContent = 'We couldn’t confirm receipt of your signup request. Your entries are still here. Email hello@answermyshop.com to check before resending.';
+            signupEmailFallback('We couldn’t confirm receipt of your signup request. Please check with us before resending.', 'Check my signup request');
           });
         });
 
@@ -2441,6 +2438,28 @@
           data.plan_interest = names[data.plan_interest];
           data._subject = 'Answer My Shop Waitlist — ' + data.plan_interest;
           data._template = 'table';
+          function waitlistEmailFallback(lead, subject) {
+            // Do not copy free-text notes into the visitor's mail client.
+            var lines = [
+              'Business: ' + data.business,
+              'Contact: ' + data.contact_name,
+              'Email: ' + data.email,
+              'Plan of interest: ' + data.plan_interest,
+              'Trade or practice: ' + data.business_type
+            ];
+            status.className = 'form-status show';
+            status.textContent = lead + ' Your entries are still here. ';
+            var emailLink = document.createElement('a');
+            emailLink.href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+            emailLink.textContent = 'Email hello@answermyshop.com';
+            status.appendChild(emailLink);
+            status.appendChild(document.createTextNode(' and send the draft yourself. Do not include patient, client, case, or payment details.'));
+            emailLink.focus();
+          }
+          if (typeof window.fetch !== 'function') {
+            waitlistEmailFallback('This browser couldn’t send your waitlist request.', 'Help with my waitlist request');
+            return;
+          }
           pending = true;
           fieldset.disabled = true;
           button.textContent = 'Sending…';
@@ -2467,8 +2486,7 @@
             pending = false;
             fieldset.disabled = false;
             button.textContent = 'Join the waitlist';
-            status.textContent = 'We couldn’t confirm receipt. Your entries are still here. Email hello@answermyshop.com to check before resending.';
-            status.focus();
+            waitlistEmailFallback('We couldn’t confirm receipt of your waitlist request. Please check with us before resending.', 'Check my waitlist request');
           });
         });
       })();
