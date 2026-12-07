@@ -44,6 +44,23 @@ const responses = {
   network: null
 };
 
+const intakeUrl = 'https://checkout.answermyshop.com/api/intake';
+const intakeResponses = {
+  ...responses,
+  positive: [200, '{"ok":true,"id":"in_fixture_123","type":"order"}'],
+  positiveString: [200, '{"ok":true,"id":"in_fixture_123","type":"order","duplicate":true,"exact_replay":true}'],
+  positiveWaitlist: [200, '{"ok":true,"id":"in_fixture_123","type":"waitlist"}'],
+  existingOrder: [200, '{"ok":true,"id":"in_old_core","type":"order","duplicate":true}'],
+  existingWaitlist: [200, '{"ok":true,"id":"in_old_salon","type":"waitlist","duplicate":true}'],
+  changedRequest: [409, '{"error":"duplicate_changed"}'],
+  legacyReceipt: [200, '{"success":true}'],
+  noRecord: [200, '{"ok":true,"type":"order"}'],
+  unexpectedType: [200, '{"ok":true,"id":"in_fixture_123","type":"other"}'],
+  rateLimited: [429, '{"error":"rate_limited"}'],
+  validation: [400, '{"error":"invalid_phone"}'],
+  noFetch: null
+};
+
 async function fill(page, type) {
   if (type === 'waitlist') {
     await page.locator('#wl-business').fill('Fixture & Shop');
@@ -274,13 +291,15 @@ async function run() {
     for (const width of [390, 1440]) {
       passed += await checkWaitlistTrades(browser, base, width);
       for (const type of ['audit', 'signup', 'waitlist']) {
-        const cases = type === 'audit' ? responses : { ...responses, noFetch: null };
+        const cases = type === 'signup' ? intakeResponses : type === 'audit' ? responses : { ...responses, noFetch: null };
         for (const [key, response] of Object.entries(cases)) {
           const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
           try {
             let calls = 0;
             let payload;
             const calendars = {
+              existingOrder: ['google', 'Google Calendar'], existingWaitlist: ['google', 'Google Calendar'],
+              changedRequest: ['google', 'Google Calendar'],
               positiveString: ['google', 'Google Calendar'], negative: ['apple', 'Apple Calendar'],
               invalid: ['outlook', 'Outlook'], providerDown: ['other', 'Another calendar'],
               noFetch: ['not_yet', 'Not yet / not sure'], network: ['not_yet', 'Not yet / not sure']
@@ -290,7 +309,8 @@ async function run() {
             await page.route('**/*', route => {
               const req = route.request();
               if (req.method() === 'GET' && req.url().startsWith(base)) return route.continue();
-              if (req.method() === 'POST' && req.url() === 'https://formsubmit.co/ajax/hello@answermyshop.com') {
+              const endpoint = type === 'signup' ? intakeUrl : 'https://formsubmit.co/ajax/hello@answermyshop.com';
+              if (req.method() === 'POST' && req.url() === endpoint) {
                 calls++;
                 payload = req.postDataJSON();
                 if (!response) return route.abort();
@@ -310,7 +330,8 @@ async function run() {
               assert.match(await response.text(), /<title>Privacy Policy/i);
             }
             const form = page.locator({ audit: '#contactForm', signup: '#signupForm', waitlist: '#waitlistForm' }[type]);
-            const note = form.locator('.form-note').filter({ hasText: 'FormSubmit, a form-delivery provider' });
+            const disclosure = type === 'signup' ? 'Your signup request goes directly to our team.' : 'FormSubmit, a form-delivery provider';
+            const note = form.locator('.form-note').filter({ hasText: disclosure });
             await note.waitFor({ timeout: 2000 });
             assert.equal(await note.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href'), '/privacy');
             await fill(page, type);
@@ -327,6 +348,7 @@ async function run() {
                 ['outlook', 'Outlook'], ['other', 'Another calendar'], ['not_yet', 'Not yet / not sure']
               ]);
               if (calendars[key]) await calendar.selectOption(calendars[key][0]);
+              if (key === 'existingOrder' || key === 'changedRequest') await page.locator('#su-plan').selectOption('growth');
               if (key === 'positiveString' || key === 'network' || key === 'noFetch') {
                 await page.locator('#su-booking-email').fill('calendar@example.test');
                 await page.locator('#su-hours').fill('Mon–Fri 8–5 ET');
@@ -339,19 +361,41 @@ async function run() {
               const summary = await page.locator('#suSummaryText').innerText();
               assert.match(summary, /confirm pilot eligibility and your first bill/i);
               assert.doesNotMatch(summary, /\$1,250/);
-              await page.getByRole('button', { name: 'I finished the card step' }).click({ force: true });
+              assert.equal(await form.locator('#su-website').isVisible(), false);
+              assert.equal(await form.locator('#su-website').inputValue(), '');
+              if (key === 'positiveWaitlist') await page.locator('#su-agree-mtm').check();
+              else await page.getByRole('button', { name: 'I finished the card step' }).click({ force: true });
               assert.match(await page.locator('#suCardNote').innerText(), /Card setup not yet verified/i);
             }
-            await form.locator('button[type=submit]').evaluate(button => button.click());
+            if (type === 'signup') {
+              await page.locator('#su-phone').fill('12345');
+              await form.evaluate(el => el.requestSubmit());
+              await form.getByText('Please enter a phone number with at least 10 digits.').waitFor();
+              assert.equal(calls, 0);
+              await page.locator('#su-phone').fill('2025550143');
+              // requestSubmit can fire even while a disabled button prevents a physical click.
+              await form.evaluate(el => { el.requestSubmit(); el.requestSubmit(); });
+            } else {
+              await form.locator('button[type=submit]').evaluate(button => button.click());
+            }
             const ok = key.startsWith('positive');
-            const receipt = { audit: 'Request received', signup: 'Signup request received', waitlist: 'Waitlist request received for Healthcare.' }[type];
-            const notice = ok ? receipt : key === 'noFetch' ? 'This browser couldn’t send' : 'We couldn’t confirm receipt';
+            const receipt = { audit: 'Request received', signup: key === 'positiveWaitlist' ? 'Waitlist request received' : 'Signup request received', waitlist: 'Waitlist request received for Healthcare.' }[type];
+            const duplicateNotices = {
+              existingOrder: 'We couldn’t confirm that these details were saved.',
+              existingWaitlist: 'We couldn’t confirm that these details were saved.',
+              changedRequest: 'These changes were not applied.'
+            };
+            const notice = ok ? receipt : duplicateNotices[key] || (key === 'noFetch' ? 'This browser couldn’t send' : 'We couldn’t confirm receipt');
             await form.getByText(notice, { exact: ok && type !== 'waitlist' }).waitFor({ timeout: 5000 });
             assert.equal(calls, key === 'noFetch' ? 0 : 1);
             if (ok) {
               if (type === 'waitlist') assert.equal(await form.locator('fieldset').isVisible(), false);
               else assert.equal(await form.locator('input').count(), 0);
               assert.doesNotMatch(await form.innerText(), /you.re signed up|order confirmed|your card is saved/i);
+              if (type === 'signup') {
+                assert.equal(await page.evaluate(() => sessionStorage.getItem('amsSignupDraft')), null);
+                if (key === 'positiveWaitlist') assert.doesNotMatch(await form.innerText(), /study call|first bill/i);
+              }
               assert.equal(await form.locator('audio[autoplay], video[autoplay]').count(), 0);
               assert.equal(await form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true }).count(), 0);
             } else {
@@ -397,13 +441,31 @@ async function run() {
                 assert.doesNotMatch(body, /Booking email:|Business hours:|Service area:|Unanswered calls today:/);
               }
 
+              if (duplicateNotices[key]) {
+                const draft = await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')));
+                assert.equal(draft.plan, key === 'existingWaitlist' ? 'core' : 'growth');
+                assert.equal(draft.fields['su-calendar'], 'google');
+                assert.equal(await form.getByText('Waitlist request received', { exact: true }).count(), 0);
+                assert.equal(await form.getByText('Signup request received', { exact: true }).count(), 0);
+              }
               assert.equal(await page.locator('#su-calendar').inputValue(), calendars[key]?.[0] || '');
               assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')).fields['su-calendar']), calendars[key]?.[0] || '');
             }
             if (type === 'signup' && key !== 'noFetch') {
-              assert.equal(payload.card_saved, 'reported — not verified');
+              assert.equal(payload.card_saved, key !== 'positiveWaitlist');
+              assert.equal(payload.plan, key === 'existingOrder' || key === 'changedRequest' ? 'growth' : 'core');
+              assert.equal(payload.setup, key === 'positiveWaitlist' ? 'month-to-month' : '12-month');
+              assert.equal(payload.legal_name, 'Fixture');
+              assert.equal(payload.pilot_code, 'FIXTURE');
+              assert.equal(payload.forwarding, 'One number rings until someone answers');
+              assert.equal(payload.texting, false);
+              assert.equal(payload.consent, true);
+              assert.equal(payload.website, '');
+              assert.equal(payload._template, undefined);
+              assert.equal(payload.business_legal_name, undefined);
+              assert.equal(payload.forwarding_situation, undefined);
               assert.equal(payload.calendar, calendars[key]?.[0]);
-              const optionalPayload = [payload.booking_email, payload.business_hours, payload.service_area, payload.current_call_handling];
+              const optionalPayload = [payload.booking_email, payload.business_hours, payload.service_area, payload.call_handling];
               if (key === 'positiveString' || key === 'network') assert.deepEqual(optionalPayload, ['calendar@example.test', 'Mon–Fri 8–5 ET', 'Easton & 18045', 'Voicemail after close']);
               else assert.deepEqual(optionalPayload, [undefined, undefined, undefined, undefined]);
 
