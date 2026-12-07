@@ -2,7 +2,7 @@
 
 Your phone, answered. Your next job, captured. 24/7.
 
-> Answer My Shop helps HVAC, plumbing, electrical and auto repair shops handle calls they cannot answer. The caller's next step depends on the shop's signed setup: a confirmed booking, a request for the shop to confirm, or a message. Texting is not available at launch and will be tested separately before use.
+> Answer My Shop helps HVAC, plumbing, electrical and auto repair shops handle calls they cannot answer. The service captures callers’ requests and messages for the shop. A calendar entry for a request is not a confirmed appointment. Texting is not available at launch and will be tested separately before use.
 
 Website: https://answermyshop.com/
 Contact: hello@answermyshop.com
@@ -25,7 +25,7 @@ Healthcare, Legal intake and Lightweight are **waitlist only**. Joining the wait
 
 ## Booking and caller handling
 
-- Booking depends on the shop's approved rules and integration. With Jobber and Shopmonkey, direct booking is available after the connection is set up and tested. With ServiceTitan, requests remain pending until a dispatcher confirms. On Housecall Pro MAX, the connection sends a lead for the office to follow up. A pending request is not a confirmed booking.
+- The launch delivery standard is tested before forwarding goes live: immediate email alert, an entry on the shop’s calendar for the request, a morning digest before the shop opens, and immediate escalation for urgent jobs. The shop confirms appointments. Direct writes to booking platforms are not part of launch.
 - The intake is tailored to the shop. For example, a home-service caller may need to give the service address, while an auto repair caller is asked about the vehicle rather than a home address.
 - We verify texting separately before turning it on. Review requests require texting and a verified completed-job signal; a booking alone is not enough.
 - The opening identifies the automated assistant and gives the recording notice.

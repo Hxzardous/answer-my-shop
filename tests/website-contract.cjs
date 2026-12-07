@@ -70,12 +70,9 @@ async function fill(page, type) {
 }
 
 async function checkBooking(page) {
-  const step = page.locator('.step').filter({ hasText: /ServiceTitan/i });
-  await step.waitFor({ timeout: 2000 });
-  const copy = await step.innerText();
-  assert.match(copy, /ServiceTitan.*request.*pending.*dispatcher confirms/is);
-  assert.doesNotMatch(copy, /ServiceTitan.*(?:books directly|confirmed automatically)/i);
-  assert.match(copy, /Housecall Pro MAX.*lead/i);
+  const workflow = await page.locator('#how .steps').innerText();
+  assert.match(workflow, /a request is not a booking/i);
+  assert.match(workflow, /before your line goes live.*immediate email alert.*calendar.*morning digest before you open.*immediate escalation/is);
 }
 
 async function checkPublicFooters(browser, base) {
@@ -178,14 +175,16 @@ async function checkPublicClaims(browser, base) {
     const meta = await page.locator('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').evaluateAll(xs => xs.map(x => x.content));
     assert.equal(meta.length, 3);
     assert.deepEqual(meta, [service.description, service.description, service.description]);
-    assert.match(meta[0], /based on your setup/i);
+    assert.match(meta[0], /through your tested setup/i);
     const faqBooking = faq.mainEntity.find(q => q.name.includes('software I already use')).acceptedAnswer.text;
     const faqHandoff = faq.mainEntity.find(q => q.name.includes("can't handle")).acceptedAnswer.text;
     const answers = (await page.locator('#faq .a p').allTextContents()).map(normalize);
     assert.ok(answers.includes(faqBooking));
     assert.ok(answers.includes(faqHandoff));
-    assert.match(faqBooking, /ServiceTitan.*pending until your dispatcher confirms/i);
-    assert.match(faqBooking, /Housecall Pro MAX receives a lead/i);
+    assert.match(faqBooking, /not a confirmed appointment/i);
+    assert.match(faqBooking, /direct writes to booking platforms are not part of launch/i);
+    assert.match(llms, /immediate email alert.*calendar.*morning digest.*immediate escalation/is);
+    assert.doesNotMatch((await page.content()) + llms, /books directly|creates an appointment directly|receives a lead in Job Inbox|hook it into the system you already use|booked in Shopmonkey/i);
     assert.match(faqHandoff, /not a live transfer/i);
     const publicHtml = (await page.content()).replace(/<div id="privacyPage"[\s\S]*?<!-- =+ FOOTER =+ -->/i, '');
     assert.doesNotMatch(publicHtml, /text you after every call|texts the owner after every call|premium voice plans|Portuguese answering|our service also answers|nuestro servicio también atiende|published call-tracking studies|\$5,000–\$15,000/i);
@@ -196,7 +195,7 @@ async function checkPublicClaims(browser, base) {
     const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
     for (const [question, expected] of [
       ['Do you offer Portuguese?', /Spanish phone service is not available yet/i],
-      ['How does ServiceTitan booking work?', /stays pending until your dispatcher confirms/i],
+      ['How does ServiceTitan booking work?', /direct writes to booking platforms are not part of launch/i],
       ['Do you text back a missed call?', /not available at launch/i],
       ['Is estimate follow-up included?', /not available at launch/i]
     ]) {
