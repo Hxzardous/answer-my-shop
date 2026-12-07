@@ -227,7 +227,16 @@ async function checkSampleCall(browser, base) {
       const player = section.locator('audio');
       assert.equal(await player.getAttribute('preload'), 'none');
       assert.equal(await player.getAttribute('autoplay'), null);
-      assert.equal(await player.evaluate(a => a.controls && a.paused), true);
+      assert.equal(await player.evaluate(a => a.hidden && !a.controls && a.paused), true);
+      const play = section.getByRole('button', { name: 'Play the scripted sample call' });
+      const volume = section.getByRole('slider', { name: 'Volume' });
+      assert.equal(await play.isVisible(), true);
+      assert.equal(await volume.inputValue(), '100');
+      await volume.focus();
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await volume.inputValue(), '95');
+      assert.equal(await player.evaluate(a => a.volume), 0.95);
+      assert.equal(mediaRequests, 0, 'Changing volume must not load the audio');
       assert.equal(mediaRequests, 0, 'The sample should not download before user interaction');
       assert.match(await section.innerText(), /SCRIPTED SAMPLE · 1 MIN 8 SEC/);
       assert.match(await section.innerText(), /fictional shop.*visit isn’t booked/s);
@@ -240,21 +249,42 @@ async function checkSampleCall(browser, base) {
       assert.match(await section.locator('details').innerText(), /automated answering assistant.*call may be recorded/s);
       assert.match(await section.locator('details').innerText(), /610-555-0148.*let me read that back.*610-555-0148/is);
       const overflow = await section.evaluate(el => el.scrollWidth > el.clientWidth ||
-        Array.from(el.querySelectorAll('audio, details, details p')).some(child => child.getBoundingClientRect().right > innerWidth));
+        Array.from(el.querySelectorAll('.sample-controls, .sample-controls button, .sample-controls input, details, details p')).some(child => child.getBoundingClientRect().right > innerWidth));
       assert.equal(overflow, false, 'Sample card and open transcript must fit the viewport');
       await page.keyboard.press('Enter');
       assert.equal(await section.locator('details').evaluate(d => d.open), false);
-      await player.evaluate(a => {
-        a.muted = true;
-        return Promise.race([a.play(), new Promise((_, reject) => setTimeout(() => reject(new Error('sample playback timeout')), 5000))]);
-      });
+      await play.focus();
+      assert.equal(await play.evaluate(b => getComputedStyle(b).outlineStyle), 'solid');
+      await page.keyboard.press('Space');
+      const pause = section.getByRole('button', { name: 'Pause the scripted sample call' });
+      await pause.waitFor();
       await page.waitForFunction(() => document.querySelector('#sample-call audio').currentTime > 0.05);
-      const duration = await player.evaluate(a => { a.pause(); return a.duration; });
+      const duration = await player.evaluate(a => a.duration);
+      await page.keyboard.press('Enter');
+      await play.waitFor();
+      assert.equal(await player.evaluate(a => a.paused), true);
       assert(duration >= 67 && duration < 69, 'The local clip must decode and last about 68 seconds');
       assert(mediaRequests > 0);
     } finally { await page.close(); }
   }
-  console.log('3 scripted sample playback, responsive layout and keyboard transcript cases passed.');
+  const noJs = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await noJs.goto(base);
+    assert.equal(await noJs.locator('#sample-call audio[controls]').isVisible(), true);
+    assert.equal(await noJs.locator('#sampleControls').isVisible(), false);
+  } finally { await noJs.close(); }
+  const hardwareVolume = await browser.newPage({ viewport: { width: 320, height: 844 } });
+  try {
+    await hardwareVolume.addInitScript(() => Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
+      configurable: true, get: () => 1, set: () => {}
+    }));
+    await hardwareVolume.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+    await hardwareVolume.goto(base);
+    assert.equal(await hardwareVolume.locator('#sampleVolume').isVisible(), false);
+    assert.equal(await hardwareVolume.getByText('Use your device’s volume buttons.').isVisible(), true);
+    assert.equal(await hardwareVolume.getByRole('button', {name: 'Play the scripted sample call'}).isVisible(), true);
+  } finally { await hardwareVolume.close(); }
+  console.log('5 sample player cases passed: keyboard playback and volume, 320/390/1440 layout, native no-JS fallback, and hardware volume fallback.');
 }
 
 async function run() {

@@ -665,10 +665,17 @@
       .sample-card h2 { margin: 4px 0 10px; }
       .sample-kicker { font-size: .86rem; font-weight: 700; letter-spacing: .05em; }
       .sample-media { min-width: 0; }
-      .sample-media audio { display: block; width: 100%; max-width: 100%; }
+      .sample-media audio:not([hidden]) { display: block; width: 100%; max-width: 100%; }
+      .sample-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+      .sample-play { min-width: 76px; min-height: 44px; padding: 8px 16px; border: 1px solid currentColor;
+        border-radius: 100px; background: var(--ink); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+      .sample-volume:not([hidden]) { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: .92rem; }
+      .sample-volume input { width: clamp(76px, 22vw, 128px); min-height: 44px; margin: 0; accent-color: var(--amber-deep); }
+      .sample-play:focus-visible, .sample-volume input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
       .sample-media details { margin-top: 12px; }
       .sample-media summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
       .sample-media .form-note { margin-top: 10px; }
+      #sampleStatus:empty { margin: 0; }
       @media (max-width: 680px) {
         .sample-card { grid-template-columns: minmax(0, 1fr); }
       }
@@ -920,6 +927,14 @@
               <audio controls preload="none" aria-label="Play the scripted Fairbrook sample call">
                 <source src="sample-assets/sample-call.mp3" type="audio/mpeg" />
               </audio>
+              <div class="sample-controls" id="sampleControls" hidden>
+                <button class="sample-play" type="button" id="samplePlay">Play</button>
+                <label class="sample-volume" id="sampleVolumeLabel">Volume
+                  <input id="sampleVolume" type="range" min="0" max="100" step="5" value="100" />
+                </label>
+              </div>
+              <p class="form-note" id="sampleDeviceVolume" hidden>Use your device’s volume buttons.</p>
+              <p class="form-note" id="sampleStatus" role="status"></p>
               <p class="form-note">This is a web audio sample. To hear how it sounds over the phone, call the <a href="tel:+16109047013">demo line at (610) 904-7013</a>.</p>
               <details>
                 <summary>Read the transcript</summary>
@@ -2902,6 +2917,70 @@
           }, 600);
         }
         pipForm.addEventListener('submit', function (e) { e.preventDefault(); send(pipInput.value); });
+      })();
+    </script>
+    <script>
+      (function () {
+        const audio = document.querySelector('#sample-call audio');
+        const controls = document.getElementById('sampleControls');
+        const play = document.getElementById('samplePlay');
+        const volume = document.getElementById('sampleVolume');
+        const status = document.getElementById('sampleStatus');
+
+        function syncPlayback() {
+          const playing = !audio.paused && !audio.ended;
+          play.textContent = playing ? 'Pause' : 'Play';
+          play.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' the scripted sample call');
+        }
+        function useDeviceVolume() {
+          const hadFocus = document.activeElement === volume;
+          document.getElementById('sampleVolumeLabel').hidden = true;
+          document.getElementById('sampleDeviceVolume').hidden = false;
+          if (hadFocus) play.focus();
+        }
+
+        try {
+          const initialVolume = audio.volume;
+          const probe = initialVolume === 0.5 ? 1 : 0.5;
+          audio.volume = probe;
+          if (audio.volume !== probe) useDeviceVolume();
+          else audio.volume = initialVolume;
+        } catch (_) {
+          useDeviceVolume();
+        }
+        volume.value = String(Math.round(audio.volume * 100));
+        volume.addEventListener('input', function () {
+          const value = Number(volume.value) / 100;
+          try {
+            audio.volume = value;
+            if (audio.volume !== value) useDeviceVolume();
+          } catch (_) {
+            useDeviceVolume();
+          }
+        });
+        audio.addEventListener('volumechange', function () {
+          volume.value = String(Math.round(audio.volume * 100));
+        });
+        ['play', 'pause', 'ended', 'emptied', 'error'].forEach(function (event) {
+          audio.addEventListener(event, syncPlayback);
+        });
+        play.addEventListener('click', function () {
+          if (!audio.paused && !audio.ended) {
+            audio.pause();
+            return;
+          }
+          status.textContent = '';
+          if (audio.ended) audio.currentTime = 0;
+          audio.play().catch(function (error) {
+            syncPlayback();
+            if (error.name !== 'AbortError') status.textContent = 'The sample couldn’t play. Try again or read the transcript below.';
+          });
+        });
+
+        syncPlayback();
+        audio.controls = false;
+        audio.hidden = true;
+        controls.hidden = false;
       })();
     </script>
   </body>
