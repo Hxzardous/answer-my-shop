@@ -211,6 +211,49 @@ async function checkPublicClaims(browser, base) {
   }
 }
 
+async function checkPipSignup(browser, base) {
+  const page = await browser.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce'});
+  try {
+    await page.route('**/*', r => r.request().method() === 'GET' && r.request().url().startsWith(base) ? r.continue() : r.abort());
+    await page.goto(base);
+    await page.locator('#pipBtn').click();
+    const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
+    async function answer(question) {
+      const count = await replies.count();
+      await page.locator('#pipInput').fill(question);
+      await page.locator('#pipInput').press('Enter');
+      const reply = replies.nth(count);
+      await reply.waitFor({timeout: 4000});
+      return reply;
+    }
+    for (const q of ['How do I sign up?', 'How do I get started?', 'HVAC sign-up']) {
+      const reply = await answer(q);
+      assert.match(await reply.innerText(), /requests setup.*doesn’t activate.*or charge you today/i);
+      assert.equal(await reply.getByRole('link', {name: 'Open trades signup'}).getAttribute('href'), '#signup');
+    }
+    for (const q of ['Can my dental office sign up?', 'How does a vet sign up?', 'Can I sign up for Lightweight?', 'Can I join the waitlist?']) {
+      const reply = await answer(q);
+      assert.match(await reply.innerText(), /waitlist only.*no card or charge/is);
+      assert.equal(await reply.getByRole('link', {name: 'Go to the waitlist'}).getAttribute('href'), '#waitlist');
+    }
+    const audit = await answer('How do I sign up for the free audit?');
+    assert.equal(await audit.getByRole('button', {name: 'Get my free audit'}).count(), 1);
+    await answer('Which plan fits my shop?');
+    const signup = await answer('How do I sign up for my HVAC shop?');
+    await signup.getByRole('link', {name: 'Open trades signup'}).press('Enter');
+    await page.waitForURL(url => url.hash === '#signup');
+    assert.equal(await page.locator('#pipPanel').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'signup-h');
+    await page.locator('#pipBtn').click();
+    const waitlist = await answer('Where do I sign up my law firm?');
+    await waitlist.getByRole('link', {name: 'Go to the waitlist'}).press('Enter');
+    await page.waitForURL(url => url.hash === '#waitlist');
+    assert.equal(await page.locator('#pipPanel').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.closest('section')?.id), 'waitlist');
+  } finally { await page.close(); }
+  console.log('10 Pip signup, waitlist and audit routing cases passed.');
+}
+
 async function checkSampleCall(browser, base) {
   for (const width of [320, 390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
@@ -268,6 +311,7 @@ async function run() {
   try {
     await checkPublicFooters(browser, base);
     await checkPublicClaims(browser, base);
+    await checkPipSignup(browser, base);
     await checkSampleCall(browser, base);
     console.log("Homepage and privacy footer claims and social cards match.");
     let passed = 0;
