@@ -1448,6 +1448,17 @@
                   </select>
                   <p class="field-error" id="err-su-software">Please choose the software you book with.</p>
                 </div>
+                <div class="field">
+                  <label for="su-calendar">Calendar <span class="opt">(optional)</span></label>
+                  <select id="su-calendar" name="calendar">
+                    <option value="">Choose a calendar…</option>
+                    <option value="google">Google Calendar</option>
+                    <option value="apple">Apple Calendar</option>
+                    <option value="outlook">Outlook</option>
+                    <option value="other">Another calendar</option>
+                    <option value="not_yet">Not yet / not sure</option>
+                  </select>
+                </div>
               </div>
               <div class="form-row">
                 <div class="field">
@@ -2063,7 +2074,7 @@
         // sent) and restored on return — nobody re-types anything.
         var DRAFT_KEY = 'amsSignupDraft';
         var RETURN_KEY = 'amsCardReturn';
-        var DRAFT_FIELDS = ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip', 'su-trade', 'su-software', 'su-carrier', 'su-forwarding'];
+        var DRAFT_FIELDS = ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip', 'su-trade', 'su-software', 'su-calendar', 'su-carrier', 'su-forwarding'];
         function saveDraft() {
           try {
             var d = { plan: planSel.value, agreement: agreementVal(), pilot: pilotIn.value, texting: '', fields: {} };
@@ -2271,6 +2282,7 @@
             zip: val('su-zip'),
             trade: val('su-trade'),
             software: val('su-software'),
+            calendar: val('su-calendar'),
             carrier: val('su-carrier'),
             forwarding: val('su-forwarding'),
             texting_opt_in: textingR ? textingR.value : '',
@@ -2321,7 +2333,7 @@
 
           var submitBtn = form.querySelector('button[type="submit"]');
           function signupEmailFallback(lead, subject) {
-            // Contact details only. Leave the full draft on the page and never
+            // Contact and basic setup details only. Leave the full draft on the page and never
             // put checkout state, payment information or consent in an email URL.
             var lines = [
               'Shop: ' + fields.shop_name,
@@ -2329,6 +2341,10 @@
               'Email: ' + fields.email,
               'Plan: ' + (plan ? plan.label : planKey)
             ];
+            if (fields.calendar) {
+              var calendar = document.getElementById('su-calendar');
+              lines.push('Calendar: ' + calendar.options[calendar.selectedIndex].textContent.trim());
+            }
             status.className = 'form-status show';
             status.style.background = '';
             status.style.color = '';
@@ -2374,6 +2390,7 @@
             _subject: 'New Signup — ' + fields.shop_name,
             _template: 'table'
           };
+          if (fields.calendar) payload.calendar = fields.calendar;
           fetch('https://formsubmit.co/ajax/hello@answermyshop.com', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
