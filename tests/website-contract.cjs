@@ -143,6 +143,15 @@ async function run() {
             } else {
               assert.equal(await form.locator(type === 'audit' ? '#f-name' : '#su-legal').inputValue(), 'Fixture');
               assert.equal(await form.locator('button[type=submit]').isEnabled(), true);
+              if (type === 'audit') {
+                // An unconfirmed receipt must not dead-end the visitor: the
+                // audit form falls back to the visitor's email app, addressed
+                // to hello@answermyshop.com, with the failure stated plainly.
+                const statusText = await page.locator('#formStatus').innerText();
+                assert.match(statusText, /couldn’t confirm receipt/i);
+                assert.match(statusText, /email app should open/i);
+                assert.match(statusText, /hello@answermyshop\.com/);
+              }
             }
             if (type === 'signup') assert.equal(payload.card_saved, 'reported — not verified');
             assert.deepEqual(errors, []);
