@@ -280,6 +280,11 @@ async function run() {
           try {
             let calls = 0;
             let payload;
+            const calendars = {
+              positiveString: ['google', 'Google Calendar'], negative: ['apple', 'Apple Calendar'],
+              invalid: ['outlook', 'Outlook'], providerDown: ['other', 'Another calendar'],
+              noFetch: ['not_yet', 'Not yet / not sure'], network: ['not_yet', 'Not yet / not sure']
+            };
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.route('**/*', route => {
@@ -310,6 +315,14 @@ async function run() {
             assert.equal(await note.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href'), '/privacy');
             await fill(page, type);
             if (type === 'signup') {
+              const calendar = page.getByLabel('Calendar (optional)', { exact: true });
+              assert.equal(await calendar.inputValue(), '');
+              assert.equal(await calendar.evaluate(el => el.required), false);
+              assert.deepEqual(await calendar.locator('option').evaluateAll(options => options.map(el => [el.value, el.textContent.trim()])), [
+                ['', 'Choose a calendar…'], ['google', 'Google Calendar'], ['apple', 'Apple Calendar'],
+                ['outlook', 'Outlook'], ['other', 'Another calendar'], ['not_yet', 'Not yet / not sure']
+              ]);
+              if (calendars[key]) await calendar.selectOption(calendars[key][0]);
               await page.locator('#su-pilot').fill('FIXTURE');
               const summary = await page.locator('#suSummaryText').innerText();
               assert.match(summary, /confirm pilot eligibility and your first bill/i);
@@ -357,7 +370,18 @@ async function run() {
                 assert.equal(page.url(), base + anchor);
               }
             }
-            if (type === 'signup' && key !== 'noFetch') assert.equal(payload.card_saved, 'reported — not verified');
+            if (type === 'signup' && !ok) {
+              const fallback = form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true });
+              const body = new URL(await fallback.getAttribute('href')).searchParams.get('body');
+              const actualCalendar = body.split('\n').find(line => line.startsWith('Calendar: '));
+              assert.equal(actualCalendar, calendars[key] ? 'Calendar: ' + calendars[key][1] : undefined);
+              assert.equal(await page.locator('#su-calendar').inputValue(), calendars[key]?.[0] || '');
+              assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')).fields['su-calendar']), calendars[key]?.[0] || '');
+            }
+            if (type === 'signup' && key !== 'noFetch') {
+              assert.equal(payload.card_saved, 'reported — not verified');
+              assert.equal(payload.calendar, calendars[key]?.[0]);
+            }
             if (type === 'waitlist' && key !== 'noFetch') assert.equal(payload.plan_interest, 'Healthcare');
             assert.deepEqual(errors, []);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
