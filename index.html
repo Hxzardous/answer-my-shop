@@ -655,6 +655,24 @@
         }
       }
 
+      .sample-call { padding: clamp(24px, 5vw, 54px) 0; }
+      .sample-card {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(18px, 4vw, 48px); align-items: start;
+        padding: clamp(18px, 4vw, 40px); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 16px;
+      }
+      .sample-card h2 { margin: 4px 0 10px; }
+      .sample-kicker { font-size: .86rem; font-weight: 700; letter-spacing: .05em; }
+      .sample-media { min-width: 0; }
+      .sample-media audio { display: block; width: 100%; max-width: 100%; }
+      .sample-media details { margin-top: 12px; }
+      .sample-media summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
+      .sample-media .form-note { margin-top: 10px; }
+      @media (max-width: 680px) {
+        .sample-card { grid-template-columns: minmax(0, 1fr); }
+      }
+
       /* ===== Sign up ===== */
       .su-wrap { max-width: 880px; margin: 36px auto 0; }
       .su-h { font-size: 1.12rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; margin: 26px 0 12px; }
@@ -889,6 +907,36 @@
           </div>
         </div>
       </div>
+
+      <section class="sample-call" id="sample-call" aria-labelledby="sample-call-title">
+        <div class="wrap">
+          <div class="sample-card">
+            <div>
+              <p class="sample-kicker">SCRIPTED SAMPLE · 1 MIN 8 SEC</p>
+              <h2 id="sample-call-title">Hear an after-hours call</h2>
+              <p>A caller has no heat. Hear how we take the details and read them back for Fairbrook Comfort Heating &amp; Air, a fictional shop. The shop follows up; a visit isn’t booked on this call.</p>
+            </div>
+            <div class="sample-media">
+              <audio controls preload="none" aria-label="Play the scripted Fairbrook sample call">
+                <source src="sample-assets/sample-call.mp3" type="audio/mpeg" />
+              </audio>
+              <p class="form-note">This is a web audio sample. To hear how it sounds over the phone, call the <a href="tel:+16109047013">demo line at (610) 904-7013</a>.</p>
+              <details>
+                <summary>Read the transcript</summary>
+                <p><strong>Answering service:</strong> Thanks for calling Fairbrook Comfort Heating &amp; Air. This is their automated answering assistant, and this call may be recorded. What's going on today?</p>
+                <p><strong>Caller:</strong> Hi, our furnace quit on us. The house is down to 58 degrees and dropping, and I've got a little one here, so I'm hoping someone can come out tonight.</p>
+                <p><strong>Answering service:</strong> I'm sorry you're dealing with that. Let's get you taken care of. Who am I speaking with, and what's the best number to call you back on?</p>
+                <p><strong>Caller:</strong> Chris Donovan. 610-555-0148.</p>
+                <p><strong>Answering service:</strong> Thanks, Chris. And what's the address where the furnace is?</p>
+                <p><strong>Caller:</strong> 1420 Main Street, in Nazareth. It's a gas furnace — it kicks on, then shuts right back off.</p>
+                <p><strong>Answering service:</strong> Let me read that back to be sure I have it right: Chris Donovan, callback 610-555-0148, 1420 Main Street in Nazareth — gas furnace that kicks on, then shuts right back off. Did I get all of that right?</p>
+                <p><strong>Caller:</strong> That's right, yep.</p>
+                <p><strong>Answering service:</strong> You're all set, Chris. Everything goes straight to the Fairbrook team, and they'll call you back at that number to set up the visit. Thanks for calling — stay warm.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- ============ HOW IT WORKS ============ -->
       <section class="block" id="how" aria-labelledby="how-h">
