@@ -688,11 +688,10 @@
       .choice.disabled { opacity: 0.55; }
       .su-summary { border: 1.5px solid var(--amber); border-radius: 12px; padding: 16px 18px; margin-top: 16px; font-size: 0.99rem; }
       .su-summary strong { display: block; margin-bottom: 4px; }
-      .su-cardstep { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0 20px; margin-top: 10px; }
-      .su-cardstep .btn { width: auto; }
-      #suCardBtn[aria-disabled="true"] { opacity: 0.65; pointer-events: none; }
-      .su-return-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-      .su-return-actions .btn { width: auto; padding: 9px 18px; font-size: 0.95rem; }
+      #signup .su-receipt { margin-top: 0; overflow-wrap: anywhere; }
+      .su-receipt p + p { margin-top: 8px; }
+      .su-receipt .btn { margin: 12px 0 0; }
+      .su-receipt .btn:focus-visible, #signupForm button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       .form-row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; align-items: start; }
       @media (max-width: 620px) { .form-row-3 { grid-template-columns: 1fr; } }
       .pl-link { font-weight: 700; white-space: nowrap; align-self: center; }
@@ -1290,18 +1289,18 @@
         <div class="wrap">
           <div class="head">
             <h2 id="signup-h">Sign up here. Nothing is charged today.</h2>
-            <p class="sub">Pick your plan, save your card, and tell us about your shop. We build everything with you first. Your plan starts billing the day your service goes live — and only once that first payment goes through.</p>
+            <p class="sub">Choose your plan and tell us about your shop. After you send the form, we’ll take you to Stripe to save your card securely. There’s no charge today. Your subscription starts only at activation, after you approve and sign your study.</p>
           </div>
           <div class="steps">
             <div class="step">
               <div class="n" aria-hidden="true">1</div>
-              <h3>Pick a plan, save your card</h3>
-              <p>Choose your plan below and save a card on our payment provider's secure page. The card is saved — nothing is charged.</p>
+              <h3>Choose your plan</h3>
+              <p>Pick the minutes and setup option that fit your shop. You’ll see the costs before you send anything.</p>
             </div>
             <div class="step">
               <div class="n" aria-hidden="true">2</div>
               <h3>Tell us about your shop</h3>
-              <p>One short form: your shop's details, your phone setup, and the software you already use.</p>
+              <p>Tell us about your shop, then send your signup and save a card securely with Stripe. There’s no charge today.</p>
             </div>
             <div class="step">
               <div class="n" aria-hidden="true">3</div>
@@ -1311,12 +1310,12 @@
             <div class="step">
               <div class="n" aria-hidden="true">4</div>
               <h3>We build, test, and go live</h3>
-              <p>About 50 test calls and your sign-off, then we switch it on. Your first bill is that day. Kickoff to live usually takes one to two weeks.</p>
+              <p>We build and test the service, then ask you to sign off. Your subscription and first bill start at activation, after your study is signed.</p>
             </div>
           </div>
 
           <div class="su-wrap">
-            <form class="contact" id="signupForm" novalidate>
+            <form class="contact" id="signupForm" method="post" novalidate>
               <div hidden><label for="su-website">Leave this blank</label><input id="su-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
               <h3>Start Your Signup</h3>
               <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. Nothing is charged today. Questions first? Email <a href="mailto:hello@answermyshop.com">hello@answermyshop.com</a> — we answer within one business day.</p>
@@ -1378,14 +1377,7 @@
                 <span id="suSummaryText">Pick a plan and a setup option above, and your exact bills show up here — first bill, setup, and what happens after.</span>
               </div>
 
-              <div class="su-cardstep">
-                <h4 class="su-h">Step 2 — Save your card</h4>
-                <p style="color:var(--ink-soft); font-size:0.98rem; margin-bottom:14px;">Save a card on our payment provider's secure page. There is no charge today, and we never see or store your card number. You'll come right back here to finish your shop details. Use the same email there that you use in this form, so we can match them.</p>
-                <a class="btn btn-navy" id="suCardBtn" href="#">Save Your Card — No Charge Today</a>
-                <p class="form-note" id="suCardNote">Changed your plan after saving your card? No problem — the plan in your signed study is the plan we bill. The saved card is never tied to a price.</p>
-              </div>
-
-              <h4 class="su-h">Step 3 — Your shop</h4>
+              <h4 class="su-h">Step 2 — Your shop</h4>
               <div class="form-row">
                 <div class="field">
                   <label for="su-legal">Business legal name <span class="req" aria-hidden="true">*</span> <span class="opt">(as it appears on your business paperwork)</span></label>
@@ -1411,7 +1403,7 @@
                 </div>
               </div>
               <div class="field">
-                <label for="su-phone">Your mobile phone <span class="req" aria-hidden="true">*</span> <span class="opt">(setup updates, and where your shop's call alerts will go)</span></label>
+                <label for="su-phone">Your mobile phone <span class="req" aria-hidden="true">*</span> <span class="opt">(a number we can use to reach you about setup)</span></label>
                 <input id="su-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-su-phone" />
                 <p class="field-error" id="err-su-phone">Please enter a phone number with at least 10 digits.</p>
               </div>
@@ -1536,11 +1528,12 @@
               </div>
               <label class="check" for="su-ack">
                 <input id="su-ack" name="ack" type="checkbox" />
-                <span>I understand: nothing is charged today. My plan starts billing the day my service goes live, and my first payment has to go through before my service is switched on. <span class="req" aria-hidden="true">*</span></span>
+                <span>I understand: nothing is charged today. My card is saved for later, not tied to a price. My subscription starts only at activation, after I approve and sign my study. The first payment must go through before you switch it on. <span class="req" aria-hidden="true">*</span></span>
               </label>
               <p class="field-error" id="err-su-ack">Please confirm this so we can start your signup.</p>
-              <button class="btn btn-amber" type="submit">Send My Signup</button>
-              <p class="form-note">Your signup request goes directly to our team. See our <a href="/privacy">Privacy Policy</a>.</p>
+              <button class="btn btn-amber" type="submit" id="suSubmit" aria-describedby="su-next" disabled>Send my signup</button>
+              <p class="form-note" id="su-next">Your signup request goes directly to our team. Next, Stripe saves your card for later. We don’t receive your card number. No charge today. See our <a href="/privacy">Privacy Policy</a>.</p>
+              <noscript><p>Online signup needs JavaScript. <a href="mailto:hello@answermyshop.com">Email us for help with signup</a>. Please don’t email payment details.</p></noscript>
               <div class="form-status" id="suStatus" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -2075,12 +2068,8 @@
         var form = document.getElementById('signupForm');
         if (!form) return;
 
-        // CARD STEP — the “Save Your Card” button asks our signup endpoint for a
-        // one-time secure card page for the chosen plan, then sends the visitor
-        // there. The card is only SAVED for later use —
-        // no charge today and no plan starts at signup. The hosted page returns
-        // the visitor to #signup whether they finish or not; the return-state
-        // code further down picks the flow back up from there.
+        // Confirm that intake stored the request before opening a setup-only
+        // Stripe session. A return URL is never evidence of card setup.
         var MINT_ENDPOINT = 'https://checkout.answermyshop.com/api/mint';
         var INTAKE_ENDPOINT = 'https://checkout.answermyshop.com/api/intake';
 
@@ -2095,17 +2084,16 @@
         var planSel = document.getElementById('su-plan');
         var pilotIn = document.getElementById('su-pilot');
         var summaryText = document.getElementById('suSummaryText');
-        var cardBtn = document.getElementById('suCardBtn');
-        var cardNote = document.getElementById('suCardNote');
+        var submitBtn = document.getElementById('suSubmit');
         var status = document.getElementById('suStatus');
-        var cardSetupReported = false;
 
-        // Draft keeping: the card step leaves this page and comes back to
-        // #signup, so Step 1 choices and anything already typed in Step 3 are
-        // held in sessionStorage (this tab only, cleared when the signup is
-        // sent) and restored on return — nobody re-types anything.
+        // Same-tab storage only. Never persist the billing acknowledgment,
+        // card details or a guess that Stripe setup succeeded.
         var DRAFT_KEY = 'amsSignupDraft';
-        var RETURN_KEY = 'amsCardReturn';
+        var RETURN_KEY = 'amsCardReturn'; // legacy marker, never a receipt
+        var HANDOFF_KEY = 'amsSignupCardHandoffV1';
+        var HANDOFF_MS = 30 * 60 * 1000;
+        var lockedFields = [];
         var DRAFT_FIELDS = ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip', 'su-trade', 'su-software', 'su-calendar', 'su-booking-email', 'su-hours', 'su-service-area', 'su-call-handling', 'su-carrier', 'su-forwarding'];
         function saveDraft() {
           try {
@@ -2196,7 +2184,7 @@
         for (var j = 0; j < planLinks.length; j++) {
           planLinks[j].addEventListener('click', function () {
             var key = PLAN_BY_LABEL[this.getAttribute('data-plan')];
-            if (key) { planSel.value = key; updateSummary(); }
+            if (key && !submittingSignup && form.contains(planSel)) { planSel.value = key; updateSummary(); saveDraft(); }
           });
         }
 
@@ -2230,59 +2218,137 @@
         }
         tradeSel.addEventListener('change', routeWaitlistTrade);
 
-        var minting = false;
-        var cardBtnLabel = cardBtn.textContent;
-        function setCardBtnBusy(busy) {
-          if (busy) {
-            cardBtn.setAttribute('aria-disabled', 'true');
-            cardBtn.textContent = 'Opening the secure card page…';
-          } else {
-            cardBtn.removeAttribute('aria-disabled');
-            cardBtn.textContent = cardBtnLabel;
-          }
+        function validReceiptId(id) {
+          return typeof id === 'string' && /^in_[a-z0-9_]{1,100}$/i.test(id);
         }
-        function cardStepFailed() {
-          minting = false;
-          setCardBtnBusy(false);
-          cardNote.textContent = "That didn't go through — try again, or email hello@answermyshop.com and we'll set you up directly.";
+        function validCardToken(token) {
+          return typeof token === 'string' && /^[a-zA-Z0-9._~-]{20,2048}$/.test(token);
         }
-        cardBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          if (routeWaitlistTrade() || minting) return;
-          if (!tradeSel.value) {
-            cardNote.textContent = 'Choose your trade in Step 1 before saving a card.';
-            tradeSel.focus();
-            return;
-          }
-          var tradeAtMint = tradeSel.value;
-          var key = planSel.value;
-          if (!isTradePlan(key)) {
-            cardNote.textContent = 'Pick your plan in Step 1 first — your card is saved under the plan you choose.';
-            planSel.focus();
-            return;
-          }
-          if (!window.fetch) { cardStepFailed(); return; }
-          minting = true;
-          setCardBtnBusy(true);
-          saveDraft();
-          try { sessionStorage.setItem(RETURN_KEY, key); } catch (err) {}
-          fetch(MINT_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ plan: key })
-          }).then(function (res) {
-            if (!res.ok) { throw new Error('Card page request failed'); }
-            return res.json().catch(function () { return {}; });
-          }).then(function (data) {
-            if (tradeSel.value !== tradeAtMint || planSel.value !== key || !data || !data.url) {
-              throw new Error('Card page request failed');
+        function rememberHandoff(info) {
+          try {
+            sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(info));
+            return true;
+          } catch (error) { return false; }
+        }
+        function readHandoff() {
+          try {
+            var info = JSON.parse(sessionStorage.getItem(HANDOFF_KEY) || 'null');
+            if (!info || !validReceiptId(info.id) || !isTradePlan(info.plan) ||
+                !Number.isFinite(info.createdAt) || info.createdAt > Date.now() ||
+                (info.token && !validCardToken(info.token))) return null;
+            if (Date.now() - info.createdAt > HANDOFF_MS) {
+              // Keep the receipt, not an expired handoff capability.
+              info.token = '';
+              rememberHandoff(info);
             }
-            window.location.href = data.url;
-          }).catch(function () {
-            try { sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
-            cardStepFailed();
-          });
-        });
+            return info;
+          } catch (error) { return null; }
+        }
+        function clearStoredDraft() {
+          try { sessionStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (error) {}
+        }
+        function setSignupBusy(busy) {
+          if (busy) {
+            lockedFields = Array.from(form.querySelectorAll('input,select,button')).filter(function (el) { return !el.disabled; });
+            lockedFields.forEach(function (el) { el.disabled = true; });
+          } else {
+            lockedFields.forEach(function (el) { el.disabled = false; });
+            lockedFields = [];
+          }
+          submitBtn.textContent = busy ? 'Sending your signup…' : 'Send my signup';
+        }
+        function stripeSetupUrl(value) {
+          try {
+            var url = new URL(value);
+            if (url.origin !== 'https://checkout.stripe.com' || url.username || url.password ||
+                !/^\/c\/pay\/cs_[a-zA-Z0-9_]+$/.test(url.pathname)) return '';
+            return url.href;
+          } catch (error) { return ''; }
+        }
+        function makeReceipt(title, message) {
+          var done = document.createElement('div');
+          done.className = 'form-status show ok su-receipt';
+          done.tabIndex = -1;
+          var heading = document.createElement('h3');
+          heading.textContent = title;
+          done.appendChild(heading);
+          var copy = document.createElement('p');
+          copy.textContent = message;
+          done.appendChild(copy);
+          form.replaceChildren(done);
+          done.focus();
+          return done;
+        }
+        function finishWaitlist() {
+          clearStoredDraft();
+          makeReceipt('Waitlist request received', 'We received your interest. No card is needed and nothing was charged.');
+        }
+        function showCardHandoff(info, startNow) {
+          var done = makeReceipt('Signup request received',
+            'No charge today. Your subscription starts only at activation, after you approve and sign your study.');
+          var statusLine = document.createElement('p');
+          statusLine.setAttribute('role', 'status');
+          statusLine.textContent = startNow ? 'Preparing secure card setup…' :
+            'Card setup is not confirmed here. If you already saved your card on Stripe, you don’t need to do it again.';
+          done.appendChild(statusLine);
+          var contact = document.createElement('p');
+          var link = document.createElement('a');
+          link.href = 'mailto:hello@answermyshop.com?subject=' + encodeURIComponent('Card setup for signup ' + info.id);
+          link.textContent = 'Email us for help';
+          contact.appendChild(link);
+          contact.appendChild(document.createTextNode(' if you need to finish or change your signup. Please don’t email payment details.'));
+          done.appendChild(contact);
+          var hasReturnContext = rememberHandoff(info);
+          if (!info.token || Date.now() - info.createdAt > HANDOFF_MS || !hasReturnContext || typeof window.fetch !== 'function') {
+            statusLine.textContent = 'We have your signup request. Secure card setup is not confirmed here. If you still need to save your card, email us for help.';
+            return;
+          }
+          var resume = document.createElement('button');
+          resume.type = 'button';
+          resume.className = 'btn btn-navy';
+          resume.textContent = 'Continue to secure card setup';
+          done.appendChild(resume);
+          var working = false;
+          function openCard() {
+            if (working) return;
+            if (Date.now() - info.createdAt > HANDOFF_MS) {
+              info.token = '';
+              rememberHandoff(info);
+              resume.remove();
+              statusLine.textContent = 'Your signup is saved. This card link has expired; email us to finish securely.';
+              return;
+            }
+            working = true;
+            resume.disabled = true;
+            statusLine.textContent = 'Opening Stripe to save your card. No charge today.';
+            fetch(MINT_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ plan: info.plan, signup_token: info.token })
+            }).then(function (response) {
+              if (!response.ok) throw new Error('Secure card page unavailable');
+              return response.json();
+            }).then(function (result) {
+              if (result && result.card_setup === 'complete') {
+                // Only an authenticated, signup-bound backend result can say this.
+                info.token = '';
+                rememberHandoff(info);
+                resume.remove();
+                statusLine.textContent = 'Card setup complete. Nothing was charged today.';
+                return;
+              }
+              var url = result && stripeSetupUrl(result.url);
+              if (!url) throw new Error('Secure card page unavailable');
+              window.location.assign(url);
+            }).catch(function () {
+              working = false;
+              resume.disabled = false;
+              statusLine.textContent = 'Your signup is saved. We couldn’t open Stripe. Try the card step again, or email us for help. Please don’t send another signup.';
+            });
+          }
+          resume.addEventListener('click', openCard);
+          if (startNow) openCard();
+        }
 
         function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
 
@@ -2322,8 +2388,7 @@
             current_call_handling: val('su-call-handling'),
             carrier: val('su-carrier'),
             forwarding: val('su-forwarding'),
-            texting_opt_in: textingR ? textingR.value : '',
-            card_saved: cardSetupReported
+            texting_opt_in: textingR ? textingR.value : ''
           };
 
           var checks = [
@@ -2370,7 +2435,6 @@
             return;
           }
 
-          var submitBtn = form.querySelector('button[type="submit"]');
           function signupEmailFallback(lead, subject) {
             // Contact and basic setup details only. Leave the full draft on the page and never
             // put checkout state, payment information or consent in an email URL.
@@ -2411,7 +2475,7 @@
           status.style.border = '';
           status.textContent = 'Sending your signup…';
           submittingSignup = true;
-          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+          setSignupBusy(true);
           var payload = {
             plan: planKey,
             setup: fields.agreement === document.getElementById('su-agree-12').value ? '12-month' : 'month-to-month',
@@ -2430,7 +2494,6 @@
             forwarding: fields.forwarding,
             texting: fields.texting_opt_in === 'yes',
             consent: ack.checked,
-            card_saved: fields.card_saved,
             website: val('su-website')
           };
           if (fields.pilot_code) payload.pilot_code = fields.pilot_code;
@@ -2457,49 +2520,17 @@
             if (data && data.ok === true && data.duplicate === true && data.exact_replay !== true) {
               throw new Error('signup_duplicate_unverified');
             }
-            if (!data || data.ok !== true || !/^in_[a-z0-9_]+$/i.test(typeof data.id === 'string' ? data.id : '') ||
+            if (!data || data.ok !== true || !validReceiptId(data.id) ||
                 (data.type !== 'order' && data.type !== 'waitlist')) { throw new Error('Signup receipt unconfirmed'); }
-            try { sessionStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
-            form.innerHTML = '';
-            var done = document.createElement('div');
-            done.className = 'form-status show ok';
-            done.style.marginTop = '0';
-            var h = document.createElement('h3');
-            h.style.marginBottom = '8px';
-            h.textContent = data.type === 'waitlist' ? 'Waitlist request received' : 'Signup request received';
-            done.appendChild(h);
-            if (data.type === 'waitlist') {
-              var interest = document.createElement('p');
-              interest.textContent = 'We received your interest. No card or payment is needed, and your service has not started.';
-              done.appendChild(interest);
-              form.appendChild(done);
-              done.setAttribute('tabindex', '-1');
-              done.focus();
-              return;
-            }
-            // Keep the written receipt; the current audio promises order
-            // confirmation and must not play for a signup request.
-            var p1 = document.createElement('p');
-            p1.textContent = 'We received your request. This does not confirm service activation or create a charge.';
-            done.appendChild(p1);
-            var p2 = document.createElement('p');
-            p2.style.marginTop = '8px';
-            p2.textContent = "What happens next: we email you within one business day to schedule your study call. On that call we learn your shop and agree on exactly how your service should work — you approve it before we build anything. Then we build it, run about 50 test calls for your sign-off, and switch it on. Your first bill is that day.";
-            done.appendChild(p2);
-            var p3 = document.createElement('p');
-            p3.style.marginTop = '8px';
-            p3.textContent = 'Card setup not yet verified. If you haven’t completed it, we can send a secure link when we follow up.';
-            done.appendChild(p3);
-            var p4 = document.createElement('p');
-            p4.style.marginTop = '8px';
-            p4.textContent = 'Questions any time: hello@answermyshop.com — we answer within one business day.';
-            done.appendChild(p4);
-            form.appendChild(done);
-            done.setAttribute('tabindex', '-1');
-            done.focus();
+            if (data.type === 'waitlist') { finishWaitlist(); return; }
+            var info = { id: data.id, plan: planKey, createdAt: Date.now(),
+              token: !payload.website && validCardToken(data.card_setup_token) ? data.card_setup_token : '' };
+            // Confirmed receipt, never retain the customer’s full draft.
+            clearStoredDraft();
+            showCardHandoff(info, true);
           }).catch(function (err) {
             submittingSignup = false;
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Signup'; }
+            setSignupBusy(false);
             var lead = 'We couldn’t confirm receipt of your signup request. Please check with us before resending.';
             if (err.message === 'signup_duplicate_changed') {
               lead = 'We already have a request for this shop. These changes were not applied. Email us to update your earlier request.';
@@ -2510,35 +2541,20 @@
           });
         });
 
-        // The same return location is used for completion and cancellation.
-        // The website records only a shopper report, never verified card setup.
-        function showCardReturn() {
-          cardNote.textContent = 'Welcome back. Card setup not yet verified. If you finished saving your card on the secure page, tap the first button below — then finish Step 3 and send your signup. If you didn\u2019t finish, no problem: tap the second button and either save your card now or send the form anyway — we\u2019ll include the secure card link in our reply email.';
-          var actions = document.createElement('div');
-          actions.className = 'su-return-actions';
-          var yesBtn = document.createElement('button');
-          yesBtn.type = 'button';
-          yesBtn.className = 'btn btn-navy';
-          yesBtn.textContent = 'I finished the card step';
-          var noBtn = document.createElement('button');
-          noBtn.type = 'button';
-          noBtn.className = 'btn btn-navy';
-          noBtn.textContent = 'I didn\u2019t finish';
-          yesBtn.addEventListener('click', function () {
-            cardSetupReported = true;
-            cardBtn.textContent = 'Card setup not yet verified';
-            cardNote.textContent = 'Card setup not yet verified. You can finish Step 3 and send your signup request now.';
-          });
-          noBtn.addEventListener('click', function () {
-            cardSetupReported = false;
-            cardBtn.textContent = cardBtnLabel;
-            cardNote.textContent = 'No problem — tap \u201cSave Your Card\u201d above whenever you\u2019re ready, or just send the form below and we\u2019ll email you the secure card link. Your signup holds your place either way.';
-          });
-          actions.appendChild(yesBtn);
-          actions.appendChild(noBtn);
-          cardNote.parentNode.insertBefore(actions, cardNote.nextSibling);
+        form.addEventListener('input', function () { if (!submittingSignup) saveDraft(); });
+        form.addEventListener('change', function () { if (!submittingSignup) saveDraft(); });
+        function restoreHandoff() {
+          var info = readHandoff();
+          if (!info || window.location.hash !== '#signup') return false;
+          showCardHandoff(info, false);
+          return true;
         }
+        window.addEventListener('pageshow', function (event) {
+          if (event.persisted) restoreHandoff();
+        });
         (function initSignupState() {
+          if (restoreHandoff()) return;
+          submitBtn.disabled = false;
           var returned = null;
           try { returned = sessionStorage.getItem(RETURN_KEY); } catch (err) {}
           var draft = loadDraft();
@@ -2559,7 +2575,6 @@
             document.addEventListener('DOMContentLoaded', routeWaitlistTrade, { once: true });
             return;
           }
-          if (isTradePlan(returned) && (!draft || draft.plan === returned)) { showCardReturn(); }
         })();
 
         updateSummary();
