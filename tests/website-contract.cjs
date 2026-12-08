@@ -45,6 +45,10 @@ const responses = {
 };
 
 const intakeUrl = 'https://checkout.answermyshop.com/api/intake';
+const mintUrl = 'https://checkout.answermyshop.com/api/mint';
+const stripeUrl = 'https://checkout.stripe.com/c/pay/cs_test_fixture';
+const cardToken = 'fixture_card_setup_token_20261208';
+const storedOrder = { ok: true, id: 'in_fixture_123', type: 'order', card_setup_token: cardToken };
 const intakeResponses = {
   ...responses,
   positive: [200, '{"ok":true,"id":"in_fixture_123","type":"order"}'],
@@ -145,7 +149,6 @@ async function checkWaitlistTrades(browser, base, width) {
       assert.equal(await page.locator('#wl-type').inputValue(), trade);
       assert.equal(await page.locator('#wl-plan').inputValue(), plan);
       assert.equal(await page.locator('#wl-heading').evaluate(el => el === document.activeElement), true);
-      await page.locator('#suCardBtn').evaluate(el => el.click());
       await page.locator('#signupForm').evaluate(el => el.requestSubmit());
       assert.equal(mint, 0, trade + ' opened checkout');
       assert.equal(submitted, 0, trade + ' sent an unintended signup');
@@ -154,13 +157,14 @@ async function checkWaitlistTrades(browser, base, width) {
     await page.goto(base + '#signup');
     await page.locator('#su-trade').selectOption('');
     await page.locator('#su-plan').selectOption('core');
-    await page.locator('#suCardBtn').click();
-    assert.match(await page.locator('#suCardNote').innerText(), /choose your trade/i);
+    await page.locator('#signupForm').evaluate(el => el.requestSubmit());
+    await page.locator('#err-su-trade.show').waitFor();
     assert.equal(mint, 0);
     await page.locator('#su-trade').selectOption('HVAC');
-    await page.locator('#suCardBtn').click();
-    await page.waitForURL('**/#test-card', { timeout: 2000 });
-    assert.equal(mint, 1);
+    await page.locator('#signupForm').evaluate(el => el.requestSubmit());
+    await page.locator('#err-su-legal.show').waitFor();
+    assert.equal(mint, 0);
+    assert.equal(submitted, 0);
 
     await page.evaluate(() => {
       sessionStorage.setItem('amsSignupDraft', JSON.stringify({ plan: 'core', fields: { 'su-trade': 'Veterinary' } }));
@@ -170,12 +174,140 @@ async function checkWaitlistTrades(browser, base, width) {
     await page.waitForURL('**/#waitlist', { timeout: 2000 });
     assert.equal(await page.locator('#wl-type').inputValue(), 'Veterinary');
     assert.equal(await page.locator('#wl-plan').inputValue(), '');
-    assert.equal(mint, 1);
+    assert.equal(mint, 0);
     assert.equal(submitted, 0);
     return mappings.length + 3;
   } finally {
     await page.close();
   }
+}
+
+async function checkSignupHandoff(browser, base, width) {
+  const modes = ['direct', 'retry', 'unsafe', 'waitlist', 'legacy', 'changed', 'already_complete', 'spam', 'storage_denied'];
+  for (const mode of modes) {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+    const events = [], errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const returnPath = base + '#signup';
+    try {
+      if (mode === 'storage_denied') await page.addInitScript(() => {
+        Storage.prototype.setItem = () => { throw new Error('no storage'); };
+      });
+      let mints = 0;
+      await page.route('**/*', async route => {
+        const req = route.request();
+        if (req.method() === 'GET' && req.url().startsWith(base)) return route.continue();
+        if (req.method() === 'POST' && req.url() === intakeUrl) {
+          const body = req.postDataJSON();
+          events.push('intake');
+          assert.equal(body.email, 'fixture@example.test');
+          assert.equal(body.card_saved, undefined);
+          assert.equal(body.forwarding, 'One number rings until someone answers');
+          assert.equal(body.call_handling, 'Voicemail after close');
+          if (mode === 'waitlist') return route.fulfill({ json: { ...storedOrder, type: 'waitlist' } });
+          if (mode === 'legacy') return route.fulfill({ json: { ...storedOrder, card_setup_token: undefined } });
+          if (mode === 'changed') return route.fulfill({ status: 409, json: { error: 'duplicate_changed' } });
+          if (mode === 'spam') assert.equal(body.website, 'bot');
+          return route.fulfill({ json: storedOrder });
+        }
+        if (req.method() === 'POST' && req.url() === mintUrl) {
+          mints++;
+          events.push('mint');
+          assert.deepEqual(req.postDataJSON(), { plan: 'core', signup_token: cardToken });
+          if (mode === 'retry' && mints === 1) return route.abort();
+          if (mode === 'unsafe') return route.fulfill({ json: { url: 'https://checkout.stripe.com.evil.test/c/pay/cs_test_fixture' } });
+          if (mode === 'already_complete') return route.fulfill({ json: { card_setup: 'complete' } });
+          return route.fulfill({ json: { url: stripeUrl } });
+        }
+        if (req.method() === 'GET' && req.url() === stripeUrl) {
+          events.push('stripe');
+          return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Stripe fixture</title><a href="' + returnPath + '">Return to signup</a>' });
+        }
+        return route.abort();
+      });
+      await page.goto(returnPath);
+      assert.deepEqual(await page.locator('#signupForm .su-h').allTextContents(), ['Step 1 — Your trade and plan', 'Step 2 — Your shop']);
+      assert.match(await page.locator('#su-next').innerText(), /Stripe.*No charge today/i);
+      await fill(page, 'signup');
+      await page.locator('#su-setup-details summary').click();
+      await page.locator('#su-call-handling').fill('Voicemail after close');
+      if (mode === 'direct') {
+        await page.reload();
+        assert.equal(await page.locator('#su-owner').inputValue(), 'Fixture');
+        assert.equal(await page.locator('#su-call-handling').inputValue(), 'Voicemail after close');
+        assert.equal(await page.locator('#su-ack').isChecked(), false);
+        await page.locator('#su-ack').check();
+      }
+      if (mode === 'spam') await page.locator('#su-website').evaluate(el => { el.value = 'bot'; });
+      assert.deepEqual(events, []);
+      await page.locator('#signupForm').evaluate(el => { el.requestSubmit(); el.requestSubmit(); });
+      if (mode === 'direct' || mode === 'retry') {
+        if (mode === 'retry') {
+          await page.getByText(/couldn’t open Stripe/).waitFor();
+          assert.deepEqual(events, ['intake', 'mint']);
+          await page.getByRole('button', { name: 'Continue to secure card setup' }).click();
+        }
+        await page.waitForURL(stripeUrl, { timeout: 4000 });
+        await page.getByRole('link', { name: 'Return to signup' }).click();
+        await page.getByRole('heading', { name: 'Signup request received' }).waitFor();
+        const form = page.locator('#signupForm');
+        assert.match(await form.innerText(), /No charge today.*subscription starts only at activation.*sign your study/is);
+        assert.match(await form.innerText(), /Card setup is not confirmed here/);
+        assert.doesNotMatch(await form.innerText(), /Card setup complete|Your card is saved|charged today.*received payment/i);
+        assert.equal(await form.locator('input').count(), 0);
+        const storage = await page.evaluate(() => JSON.stringify(sessionStorage));
+        assert.doesNotMatch(storage, /fixture@example|Voicemail after close|su-ack/);
+        await page.reload();
+        assert.match(await form.innerText(), /Card setup is not confirmed here/);
+        assert.deepEqual(events, mode === 'retry' ? ['intake','mint','mint','stripe'] : ['intake','mint','stripe']);
+      } else if (mode === 'unsafe') {
+        await page.getByText(/couldn’t open Stripe/).waitFor();
+        assert.deepEqual(events, ['intake', 'mint']);
+        assert.equal(page.url(), returnPath);
+      } else if (mode === 'already_complete') {
+        await page.getByText('Card setup complete. Nothing was charged today.').waitFor();
+        assert.deepEqual(events, ['intake', 'mint']);
+        assert.equal(await page.getByRole('button', { name: 'Continue to secure card setup' }).count(), 0);
+        assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupCardHandoffV1')).token), '');
+      } else if (mode === 'waitlist') {
+        await page.getByRole('heading', { name: 'Waitlist request received' }).waitFor();
+        assert.match(await page.locator('#signupForm').innerText(), /No card is needed/);
+        assert.deepEqual(events, ['intake']);
+      } else if (mode === 'changed') {
+        await page.getByText(/These changes were not applied/).waitFor();
+        assert.equal(await page.locator('#su-call-handling').inputValue(), 'Voicemail after close');
+        assert.equal(await page.locator('#suSubmit').isEnabled(), true);
+        assert.deepEqual(events, ['intake']);
+      } else {
+        await page.getByRole('heading', { name: 'Signup request received' }).waitFor();
+        assert.match(await page.locator('#signupForm').innerText(), /card setup is not confirmed/i);
+        assert.deepEqual(events, ['intake']);
+      }
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); }
+  }
+  return modes.length;
+}
+
+async function checkSignup320AndNoScript(browser, base) {
+  const mobile = await browser.newPage({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+  const noScript = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    for (const page of [mobile, noScript]) {
+      await page.route('**/*', r => r.request().method() === 'GET' && r.request().url().startsWith(base) ? r.continue() : r.abort());
+      await page.goto(base + '#signup');
+      assert.equal(await page.locator('#signupForm').getAttribute('method'), 'post');
+    }
+    const box = await mobile.locator('#suSubmit').boundingBox();
+    const formBox = await mobile.locator('#signupForm').boundingBox();
+    assert.ok(box && formBox && box.x >= 0 && box.x + box.width <= 321 && box.height >= 44);
+    assert.ok(formBox.x >= 0 && formBox.x + formBox.width <= 321);
+    assert.equal(await noScript.locator('#suSubmit').isDisabled(), true);
+    const fallback = noScript.getByRole('link', { name: 'Email us for help with signup' });
+    assert.equal(await fallback.getAttribute('href'), 'mailto:hello@answermyshop.com');
+    assert.equal(await fallback.isVisible(), true);
+    return 2;
+  } finally { await noScript.close(); await mobile.close(); }
 }
 
 async function checkPublicClaims(browser, base) {
@@ -287,9 +419,10 @@ async function run() {
     await checkPublicClaims(browser, base);
     await checkSampleCall(browser, base);
     console.log("Homepage and privacy footer claims and social cards match.");
-    let passed = 0;
+    let passed = await checkSignup320AndNoScript(browser, base);
     for (const width of [390, 1440]) {
       passed += await checkWaitlistTrades(browser, base, width);
+      passed += await checkSignupHandoff(browser, base, width);
       for (const type of ['audit', 'signup', 'waitlist']) {
         const cases = type === 'signup' ? intakeResponses : type === 'audit' ? responses : { ...responses, noFetch: null };
         for (const [key, response] of Object.entries(cases)) {
@@ -318,7 +451,6 @@ async function run() {
               }
               return route.abort();
             });
-            if (type === 'signup') await page.addInitScript(() => sessionStorage.setItem('amsCardReturn', 'core'));
             if (key === 'noFetch') await page.addInitScript(() => { window.fetch = undefined; });
             const anchor = { audit: '#audit', signup: '#signup', waitlist: '#waitlist' }[type];
             await page.goto(base + anchor, { waitUntil: 'domcontentloaded' });
@@ -364,8 +496,7 @@ async function run() {
               assert.equal(await form.locator('#su-website').isVisible(), false);
               assert.equal(await form.locator('#su-website').inputValue(), '');
               if (key === 'positiveWaitlist') await page.locator('#su-agree-mtm').check();
-              else await page.getByRole('button', { name: 'I finished the card step' }).click({ force: true });
-              assert.match(await page.locator('#suCardNote').innerText(), /Card setup not yet verified/i);
+              assert.equal(await page.locator('#suCardBtn').count(), 0);
             }
             if (type === 'signup') {
               await page.locator('#su-phone').fill('12345');
@@ -395,6 +526,7 @@ async function run() {
               if (type === 'signup') {
                 assert.equal(await page.evaluate(() => sessionStorage.getItem('amsSignupDraft')), null);
                 if (key === 'positiveWaitlist') assert.doesNotMatch(await form.innerText(), /study call|first bill/i);
+                else assert.match(await form.innerText(), /card setup is not confirmed/i);
               }
               assert.equal(await form.locator('audio[autoplay], video[autoplay]').count(), 0);
               assert.equal(await form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true }).count(), 0);
@@ -452,7 +584,7 @@ async function run() {
               assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('amsSignupDraft')).fields['su-calendar']), calendars[key]?.[0] || '');
             }
             if (type === 'signup' && key !== 'noFetch') {
-              assert.equal(payload.card_saved, key !== 'positiveWaitlist');
+              assert.equal(payload.card_saved, undefined);
               assert.equal(payload.plan, key === 'existingOrder' || key === 'changedRequest' ? 'growth' : 'core');
               assert.equal(payload.setup, key === 'positiveWaitlist' ? 'month-to-month' : '12-month');
               assert.equal(payload.legal_name, 'Fixture');
