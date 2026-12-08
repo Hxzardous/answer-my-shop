@@ -28,7 +28,7 @@ Healthcare, Legal intake and Lightweight are **waitlist only**. Joining the wait
 - The launch delivery standard is tested before forwarding goes live: immediate email alert, an entry on the shop’s calendar for the request, a morning digest before the shop opens, and immediate escalation for urgent jobs. The shop confirms appointments. Direct writes to booking platforms are not part of launch.
 - The intake is tailored to the shop. For example, a home-service caller may need to give the service address, while an auto repair caller is asked about the vehicle rather than a home address.
 - We verify texting separately before turning it on. Review requests require texting and a verified completed-job signal; a booking alone is not enough.
-- The opening identifies the automated assistant and gives the recording notice.
+- The assistant identifies itself as automated if a caller asks. The shop reviews the greeting and recording notice during setup.
 - When someone is in danger, the safety instruction comes first. The caller is directed to emergency services without waiting for the shop to answer. The service does not troubleshoot dangerous situations.
 - The design uses primary and backup phone routes. Both routes and failure handling are tested before a shop forwards live customer calls. There is no uptime guarantee or published measured availability yet.
 - Phone answering is available in English. Spanish phone service is not available yet. Website chat and phone-service language support are separate.

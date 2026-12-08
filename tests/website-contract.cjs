@@ -182,6 +182,19 @@ async function checkPublicClaims(browser, base) {
     assert.ok(answers.includes(faqBooking));
     assert.ok(answers.includes(faqHandoff));
     assert.match(faqBooking, /not a confirmed appointment/i);
+    assert.match(faqBooking, /Your shop confirms the appointment/i);
+    const faqSetup = faq.mainEntity.find(q => q.name.includes("What does setup involve")).acceptedAnswer.text;
+    const faqIdentity = faq.mainEntity.find(q => q.name.includes("Will callers know")).acceptedAnswer.text;
+    assert.ok(answers.includes(faqSetup), 'Visible FAQ must match the JSON-LD source for phone setup');
+    assert.ok(answers.includes(faqIdentity), 'Visible FAQ must match the JSON-LD source for identity');
+    assert.match(faqSetup, /sign off on the study before we build/);
+    assert.match(faqSetup, /line goes live only after the checks pass and you sign off/);
+    assert.match(faqIdentity, /If a caller asks, it says it is an automated assistant/);
+    assert.match(faqIdentity, /review the greeting and recording notice/);
+    assert.doesNotMatch(faqIdentity, /greeting says|job got booked/i);
+    assert.doesNotMatch((await page.content()) + llms, /(?:about|same) 50 test calls|one to two weeks|texting registration can take|se confirma una cita/i);
+    assert.match(llms, /identifies itself as automated if a caller asks/);
+
     assert.match(faqBooking, /direct writes to booking platforms are not part of launch/i);
     assert.match(llms, /immediate email alert.*calendar.*morning digest.*immediate escalation/is);
     assert.doesNotMatch((await page.content()) + llms, /books directly|creates an appointment directly|receives a lead in Job Inbox|hook it into the system you already use|booked in Shopmonkey/i);
@@ -195,7 +208,8 @@ async function checkPublicClaims(browser, base) {
     const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
     for (const [question, expected] of [
       ['Do you offer Portuguese?', /Spanish phone service is not available yet/i],
-      ['How does ServiceTitan booking work?', /direct writes to booking platforms are not part of launch/i],
+      ['How does ServiceTitan booking work?', /Your shop confirms the appointment.*direct writes to booking platforms are not part of launch/i],
+      ['How soon can we go live?', /agree on timing with you during setup/i],
       ['Do you text back a missed call?', /not available at launch/i],
       ['Is estimate follow-up included?', /not available at launch/i]
     ]) {
