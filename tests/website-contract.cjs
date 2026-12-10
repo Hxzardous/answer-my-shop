@@ -76,7 +76,7 @@ function checkStaticHygiene() {
     assert.doesNotMatch(s, /formsubmit/i, name + ' must contain zero FormSubmit references');
     assert.doesNotMatch(s, /2,?500/, name + ' must contain zero $2,500 pricing references');
     assert.doesNotMatch(s, /\$833|\$834|\$1,632|\$1,633/, name + ' must contain zero old setup split figures');
-    assert.doesNotMatch(s, /tel:\+16109047013/, name + ' must not link a live demo phone line');
+    assert.doesNotMatch(s, /tel:\+?[0-9]/i, name + ' must not contain any tel: phone links');
   }
   assert(!fs.existsSync(path.join(site, 'privacy', 'index.html')), 'Do not restore obsolete privacy stub');
 }
@@ -125,6 +125,10 @@ async function checkPublicFooters(browser) {
       assert.equal(resp.status(), 200, pathname + ' must return 200');
       const footer = page.locator('footer.site');
       assert.equal(await footer.count(), 1, pathname + ': shared footer missing');
+      assert.equal(await page.locator('a.skip-link').count(), 1, pathname + ': skip link missing');
+      assert.equal(await page.locator('main:visible').count(), 1, pathname + ': must have exactly one visible <main> landmark');
+      assert.equal(await page.locator('nav.switcher a').count(), 2, pathname + ': top switcher must exist on every public page');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, pathname + ': 390px horizontal overflow');
       const fine = footer.locator('.foot-fine');
       claims.push((await fine.innerText()).replace(/\s+/g, ' ').trim());
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
@@ -162,6 +166,10 @@ async function checkSwitcherImagesAndPips(browser, width) {
       imgs.map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight }))
     );
     assert.equal(qrImgs.length, 3, 'Expected 3 Nano Banana images on Quote Rescue');
+    for (const im of qrImgs) {
+      assert.ok(im.w >= 900 && im.h >= 600, 'QR image natural dimensions too small: ' + im.src);
+    }
+    assert.equal(await page.locator('#footLinks a[data-ctx-qr="#qr-pricing"]').getAttribute('href'), '#qr-pricing');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, width + 'px /quoterescue overflow');
 
     // Quote Rescue Pip answers in Quote Rescue context
@@ -187,9 +195,30 @@ async function checkSwitcherImagesAndPips(browser, width) {
     await page.locator('#swAms').click();
     assert.equal(await page.locator('#main').isVisible(), true);
     assert.equal(await page.locator('#quoteRescuePage').isVisible(), false);
+    assert.equal(await page.locator('main:visible').count(), 1, 'Answering view must have one visible <main> landmark');
     assert.equal(await page.locator('#swAms').getAttribute('aria-current'), 'page');
     assert.equal(await page.locator('#swQr').getAttribute('aria-current'), null);
     assert.equal(await page.evaluate(() => window.location.pathname), '/');
+    assert.match(await page.title(), /Answering Service for Shops/, 'Switching /quoterescue -> / must restore Answering title');
+    assert.equal(await page.locator('#footLinks a[data-ctx-ams="#pricing"]').getAttribute('href'), '#pricing');
+
+    // Verify all 6 Answering Nano Banana documentary images render with valid natural sizes matching declared aspect ratio
+    await page.locator('#main img').evaluateAll(imgs => imgs.forEach(i => { i.loading = 'eager'; }));
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('#main img')).every(i => i.complete && i.naturalWidth > 0));
+    const amsImgs = await page.locator('#main img').evaluateAll(imgs =>
+      imgs.map(i => ({
+        src: i.getAttribute('src'),
+        nw: i.naturalWidth,
+        nh: i.naturalHeight,
+        aw: Number(i.getAttribute('width')),
+        ah: Number(i.getAttribute('height'))
+      }))
+    );
+    assert.equal(amsImgs.length, 6, 'Expected 6 Nano Banana images on Answering (hero + dispatch + 4 trades)');
+    for (const im of amsImgs) {
+      assert.equal(im.nw, im.aw, 'Natural width must match width attr for ' + im.src);
+      assert.equal(im.nh, im.ah, 'Natural height must match height attr for ' + im.src);
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, width + 'px / overflow');
 
     // Answering Pip swaps context cleanly & has exact setup figures (no $2,500)
@@ -215,6 +244,14 @@ async function checkSwitcherImagesAndPips(browser, width) {
     await page.locator('#swQr').click();
     assert.equal(await page.locator('#quoteRescuePage').isVisible(), true);
     assert.equal(await page.evaluate(() => window.location.pathname), '/quoterescue');
+    assert.match(await page.title(), /Quote Rescue/);
+
+    // Verify waitlist inline validation sets aria-invalid + visible .field-error on empty submit
+    await page.locator('#swAms').click();
+    await page.locator('#waitlistForm button[type="submit"]').evaluate(b => b.click());
+    assert.equal(await page.locator('#wl-business').getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.locator('#err-wl-business.show').count(), 1);
+    assert.equal(await page.locator('#wl-status.show.err').count(), 1);
 
     assert.deepEqual(errors, [], 'Page errors at ' + width + 'px');
     assert.deepEqual(consoleErrors, [], 'Console errors at ' + width + 'px');

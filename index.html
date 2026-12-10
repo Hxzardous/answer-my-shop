@@ -35,7 +35,7 @@
         --navy-deep: #0a1828;
         --navy-card: #16304e;
         --amber: #e99b2d;
-        --amber-deep: #9a5b08;
+        --amber-deep: #8c5105;
         --amber-soft: #fdf0da;
         --on-navy: #eef3f8;
         --on-navy-soft: #b9c9d9;
@@ -88,9 +88,35 @@
       p { margin: 0; }
       a { color: var(--amber-deep); }
       @media (prefers-color-scheme: dark) { a { color: var(--amber); } }
-      :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
+      :focus-visible {
+        outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 4px;
+        scroll-margin-top: 88px; scroll-margin-bottom: 84px;
+      }
+      .btn-amber:focus-visible, .nav-links a.cta:focus-visible, .switcher a[aria-current="page"]:focus-visible,
+      .pip-send:focus-visible, .pip-cta:focus-visible {
+        outline: 3px solid var(--navy-deep); outline-offset: 2px;
+      }
+      header.site .nav-links a.cta:focus-visible,
+      header.site .switcher a[aria-current="page"]:focus-visible,
+      .hero .btn-amber:focus-visible,
+      .contact-band .btn-amber:focus-visible {
+        outline: 3px solid #fff; outline-offset: 3px;
+        box-shadow: 0 0 0 5px rgba(10, 24, 40, 0.85);
+      }
+      .skip-link {
+        position: fixed; left: 12px; top: -80px; z-index: 100;
+        background: var(--navy-deep); color: #fff; border: 2px solid var(--amber);
+        border-radius: 10px; padding: 10px 16px; font-weight: 700; text-decoration: none;
+        box-shadow: var(--shadow-lift); transition: top 0.15s ease;
+      }
+      .skip-link:focus { top: 12px; outline: 3px solid #fff; outline-offset: 2px; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+      #appMain:focus { outline: none; }
       .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-      section[id], div[id="top"] { scroll-margin-top: 88px; }
+      section[id], div[id="top"], div[id="qr-top"] { scroll-margin-top: 88px; }
       /* ---------- Header ---------- */
       header.site {
         position: sticky; top: 0; z-index: 50;
@@ -205,24 +231,32 @@
         color: var(--on-navy); overflow: hidden;
       }
       .hero-grid {
-        display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px;
-        align-items: center; padding-top: clamp(44px, 6vw, 64px);
+        display: grid; grid-template-columns: 1.12fr 1fr; gap: 44px;
+        align-items: center; padding-top: clamp(36px, 5.5vw, 58px);
       }
       .hero h1 {
-        font-size: clamp(2.5rem, 5.6vw, 4rem); font-weight: 700; color: #fff;
-        text-transform: uppercase; letter-spacing: 0.015em; line-height: 1.05;
+        font-size: clamp(2.35rem, 5.2vw, 3.85rem); font-weight: 700; color: #fff;
+        text-transform: uppercase; letter-spacing: 0.015em; line-height: 1.04;
       }
       .hero h1 .accent { color: var(--amber); }
-      .hero .lede { font-size: 1.22rem; color: var(--on-navy-soft); margin-top: 18px; max-width: 34em; }
+      .hero .lede { font-size: 1.16rem; line-height: 1.62; color: var(--on-navy-soft); margin-top: 18px; max-width: 36em; }
       .hero .lede strong { color: #fff; font-weight: 600; }
-      .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
-      .hero-note { margin-top: 16px; font-size: 0.95rem; color: var(--on-navy-soft); }
-      .hero-art { align-self: end; }
-      .hero-art img { display: block; width: 100%; height: auto; border-radius: 16px 16px 0 0; }
+      .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 26px; }
+      .hero-note { margin-top: 16px; font-size: 0.94rem; line-height: 1.55; color: var(--on-navy-soft); max-width: 42em; }
+      .hero-note a { color: var(--amber); font-weight: 700; text-underline-offset: 3px; }
+      .hero-art { align-self: center; }
+      .hero-art img {
+        display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+        border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
       @media (max-width: 860px) {
-        .hero-grid { grid-template-columns: 1fr; padding-top: 40px; gap: 28px; }
+        .hero-grid { grid-template-columns: 1fr; padding-top: 28px; padding-bottom: 32px; gap: 24px; }
         .hero-art img { border-radius: 14px; }
-        .hero-art { padding-bottom: 36px; }
+      }
+      @media (max-width: 480px) {
+        .hero-ctas { flex-direction: column; align-items: stretch; }
+        .hero-ctas .btn { width: 100%; }
       }
       .stat-band { background: var(--navy); border-top: 1px solid rgba(255,255,255,0.08); }
       .stats {
@@ -340,8 +374,11 @@
       .trade .ic svg { width: 27px; height: 27px; stroke: var(--amber-deep); }
       @media (prefers-color-scheme: dark) { .trade .ic svg { stroke: var(--amber); } }
       .trade h3 { font-size: 1.75rem; font-weight: 700; text-transform: uppercase; }
-      .trade .t-photo { margin: -30px -28px 18px; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
-      .trade .t-photo img { display: block; width: 100%; height: auto; }
+      .trade .t-photo {
+        margin: -30px -28px 18px; border-radius: var(--radius) var(--radius) 0 0;
+        overflow: hidden; border-bottom: 1px solid var(--line); background: var(--navy-deep);
+      }
+      .trade .t-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
       .trade p { color: var(--ink-soft); }
       .trade ul { margin: 14px 0 0; padding: 0; list-style: none; }
       .trade li { padding: 7px 0 7px 26px; position: relative; border-top: 1px solid var(--line); font-size: 0.99rem; }
@@ -444,16 +481,26 @@
       .plan .pcopy p + p { margin-top: 10px; }
       .plan-lite {
         margin-top: 20px; background: var(--surface); border: 1.5px solid var(--line);
-        border-radius: var(--radius); padding: 20px 26px; box-shadow: var(--shadow);
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px;
+        border-radius: var(--radius); padding: 26px 28px; box-shadow: var(--shadow);
+        display: grid; grid-template-columns: 1.5fr auto; gap: 18px 28px; align-items: center;
       }
+      @media (max-width: 820px) { .plan-lite { grid-template-columns: 1fr; padding: 24px 22px; } }
+      .plan-lite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 8px; }
       .plan-lite .pl-name {
-        font-family: "Barlow Condensed", sans-serif; font-size: 1.5rem; font-weight: 700;
-        text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap;
+        font-family: "Barlow Condensed", sans-serif; font-size: 1.6rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1;
       }
-      .plan-lite .pl-name .amt { color: var(--amber-deep); }
-      @media (prefers-color-scheme: dark) { .plan-lite .pl-name .amt { color: var(--amber); } }
-      .plan-lite p { color: var(--ink-soft); font-size: 0.98rem; flex: 1 1 340px; }
+      .waitlist-pill {
+        display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 999px;
+        background: var(--paper-2); border: 1px solid var(--line); color: var(--ink-soft);
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      }
+      .plan-lite-body p { color: var(--ink-soft); font-size: 0.98rem; max-width: 60em; }
+      .plan-lite-body p + p { margin-top: 8px; }
+      .plan-lite-body strong { color: var(--ink); }
+      .plan-lite-cta { flex: none; }
+      @media (max-width: 820px) { .plan-lite-cta .btn { width: 100%; } }
+      .plan .waitlist-pill { margin-top: 8px; align-self: flex-start; }
       .fineprint { margin-top: 22px; color: var(--ink-soft); font-size: 0.95rem; max-width: 62em; }
 
       /* Audit */
@@ -474,18 +521,18 @@
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
         padding: 30px 28px; box-shadow: var(--shadow);
       }
+      @media (max-width: 480px) { form.contact { padding: 22px 18px; } }
       form.contact h3 { font-size: 1.6rem; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
       form.contact .fsub { color: var(--ink-soft); font-size: 0.97rem; margin-bottom: 20px; }
       .field { margin-bottom: 16px; min-width: 0; }
-      .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.98rem; line-height: 1.4; }
-      .form-row .field label { min-height: 2.75em; }
-      @media (max-width: 520px) { .form-row .field label { min-height: 0; } }
-      .field label .opt { font-weight: 400; color: var(--ink-soft); }
+      .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.94rem; line-height: 1.36; }
+      .field label .opt { font-weight: 400; color: var(--ink-soft); font-size: 0.82rem; }
       .field input, .field select, .field textarea {
-        display: block; width: 100%; height: 52px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 9px;
+        display: block; width: 100%; height: 52px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px;
         font: inherit; font-size: 1rem; line-height: 1.4; background-color: var(--paper); color: var(--ink);
-        box-shadow: none;
+        box-shadow: none; transition: border-color 0.15s ease, background-color 0.15s ease;
       }
+      .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-soft); }
       .field select {
         -webkit-appearance: none; appearance: none;
         padding-right: 42px; cursor: pointer;
@@ -516,32 +563,58 @@
 
       .field label .req { color: var(--red); font-weight: 700; }
       @media (prefers-color-scheme: dark) { .field label .req { color: #ff9d8f; } }
-      .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--red); }
+      .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] {
+        border-color: var(--red); background-color: rgba(179, 55, 42, 0.04);
+      }
+      @media (prefers-color-scheme: dark) {
+        .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] {
+          background-color: rgba(255, 157, 143, 0.08);
+        }
+      }
       .field-error { display: none; margin-top: 6px; font-size: 0.92rem; font-weight: 600; color: var(--red); line-height: 1.4; }
       .field-error.show { display: block; }
+      .field-error.show::before { content: "! "; font-weight: 700; }
       @media (prefers-color-scheme: dark) { .field-error { color: #ff9d8f; } }
 
       /* FAQ */
       .faq-list { max-width: 860px; }
       details.faq {
-        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius);
         margin-bottom: 12px; box-shadow: var(--shadow);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
+      details.faq[open] { border-color: rgba(233, 155, 45, 0.75); box-shadow: var(--shadow-lift); }
       details.faq summary {
-        cursor: pointer; font-weight: 600; font-size: 1.1rem; padding: 20px 52px 20px 24px;
-        list-style: none; position: relative; min-height: 48px; border-radius: var(--radius);
-        transition: background 0.15s ease;
+        cursor: pointer; font-weight: 600; font-size: 1.08rem; line-height: 1.38;
+        padding: 19px 60px 19px 24px; list-style: none; position: relative; min-height: 56px;
+        border-radius: var(--radius); transition: background 0.15s ease;
       }
+      @media (max-width: 480px) { details.faq summary { padding: 17px 54px 17px 18px; font-size: 1.03rem; } }
       details.faq summary:hover { background: var(--paper-2); }
+      details.faq[open] summary { border-radius: var(--radius) var(--radius) 0 0; }
       details.faq summary::-webkit-details-marker { display: none; }
       details.faq summary::after {
-        content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
-        font-size: 1.6rem; font-weight: 400; color: var(--amber-deep); line-height: 1;
+        content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+        width: 30px; height: 30px; border-radius: 50%; background: var(--paper-2);
+        border: 1px solid var(--line); display: grid; place-items: center;
+        font-size: 1.25rem; font-weight: 600; color: var(--amber-deep); line-height: 1;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       }
-      details.faq[open ] summary::after { content: "–"; }
-      @media (prefers-color-scheme: dark) { details.faq summary::after { color: var(--amber); } }
-      details.faq .a { padding: 0 24px 22px; color: var(--ink-soft); }
-      details.faq .a p + p { margin-top: 10px; }
+      details.faq[open] summary::after {
+        content: "−"; background: var(--amber); border-color: var(--amber); color: #201503;
+      }
+      @media (prefers-color-scheme: dark) {
+        details.faq summary::after { color: var(--amber); }
+        details.faq[open] summary::after { color: #201503; }
+      }
+      details.faq .a {
+        padding: 14px 24px 22px; margin: 0; border-top: 1px solid var(--line);
+        color: var(--ink-soft); line-height: 1.68;
+      }
+      @media (max-width: 480px) { details.faq .a { padding: 14px 18px 20px; } }
+      details.faq .a p { max-width: 68ch; }
+      details.faq .a p + p { margin-top: 12px; }
+      details.faq .a strong { color: var(--ink); }
 
       /* Contact band */
       .contact-band { background: var(--navy-deep); color: var(--on-navy); }
@@ -561,8 +634,9 @@
 
       /* Privacy */
       .policy { max-width: 860px; }
-      .policy h3 { font-size: 1.5rem; font-weight: 600; margin: 34px 0 10px; }
-      .policy h3:first-of-type { margin-top: 8px; }
+      .policy h2, .policy h3 { font-size: 1.5rem; font-weight: 600; text-transform: none; letter-spacing: 0.01em; margin: 34px 0 10px; }
+      .policy h2:first-of-type, .policy h3:first-of-type { margin-top: 12px; }
+      #privacyPage h1 { font-size: clamp(2rem, 4.2vw, 2.9rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.015em; }
       .policy p, .policy li { color: var(--ink-soft); }
       .policy p + p { margin-top: 10px; }
       .policy ul { margin: 10px 0 0; padding-left: 22px; }
@@ -571,11 +645,12 @@
       .policy .updated { font-size: 0.95rem; }
 
       /* Footer */
-      footer.site { background: var(--navy-deep); color: var(--on-navy-soft); padding: 44px 0 34px; }
-      .foot-grid { display: flex; flex-wrap: wrap; gap: 28px; justify-content: space-between; align-items: flex-start; }
+      footer.site { background: var(--navy-deep); color: var(--on-navy-soft); padding: 44px 0 38px; border-top: 1px solid rgba(255,255,255,0.08); }
+      @media (max-width: 640px) { footer.site { padding-bottom: 92px; } }
+      .foot-grid { display: flex; flex-wrap: wrap; gap: 24px 32px; justify-content: space-between; align-items: flex-start; }
       footer.site .brand { padding: 0; }
-      .foot-links { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; }
-      .foot-links a { color: var(--on-navy); text-decoration: none; padding: 8px 2px; display: inline-block; min-height: 40px; }
+      .foot-links { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; }
+      .foot-links a { color: var(--on-navy); text-decoration: none; padding: 8px 2px; display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
       .foot-links a:hover { color: var(--amber); }
       .foot-fine { margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; max-width: 70em; }
 
@@ -588,19 +663,22 @@
       @keyframes pip-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       @keyframes pip-blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
       .pip-btn {
-        position: fixed; right: 20px; bottom: 20px; z-index: 40;
+        position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 40;
         width: 64px; height: 64px; border-radius: 50%; padding: 0; cursor: pointer;
         background: var(--navy-deep); border: 2.5px solid var(--amber);
         box-shadow: var(--shadow-lift); overflow: hidden;
         animation: pip-in 0.5s ease 0.8s backwards;
         transition: transform 0.15s ease;
       }
+      @media (max-width: 560px) {
+        .pip-btn { width: 56px; height: 56px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+      }
       .pip-btn:hover { transform: translateY(-2px) scale(1.04); }
       .pip-btn img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
       .pip-panel {
         position: fixed; right: 20px; bottom: 96px; z-index: 40;
-        width: min(440px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 110px));
-        display: flex; flex-direction: column; overflow: hidden;
+        width: min(440px, calc(100vw - 24px)); height: min(660px, calc(100dvh - 110px));
+        display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain;
         background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
         box-shadow: var(--shadow-lift); animation: pip-up 0.22s ease;
       }
@@ -613,22 +691,27 @@
         width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover;
         border: 2px solid var(--amber); background: var(--navy-deep);
       }
-      .pip-head-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+      .pip-head-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
       .pip-title { font-family: "Barlow Condensed", sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.02em; }
-      .pip-sub { font-size: 0.8rem; color: var(--on-navy-soft); }
-      .pip-close {
-        margin-left: auto; flex: none; width: 38px; height: 38px; border-radius: 9px;
-        background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #fff;
-        font-size: 1rem; line-height: 1; cursor: pointer;
+      .pip-sub {
+        font-size: 0.78rem; color: var(--on-navy-soft);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      .pip-close:hover { border-color: #fff; }
+      .pip-close {
+        margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 9px;
+        background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #fff;
+        font-size: 1rem; line-height: 1; cursor: pointer; display: grid; place-items: center;
+      }
+      .pip-close:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
       .pip-msgs {
-        flex: 1; overflow-y: auto; padding: 14px; background: var(--paper);
+        flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px; background: var(--paper);
         display: flex; flex-direction: column; gap: 10px;
+        overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
       }
       .pip-msg {
-        max-width: 86%; padding: 10px 13px; border-radius: 14px;
-        font-size: 0.95rem; line-height: 1.45; overflow-wrap: break-word;
+        flex: none;
+        max-width: 88%; padding: 10px 13px; border-radius: 14px;
+        font-size: 0.95rem; line-height: 1.48; overflow-wrap: break-word;
       }
       .pip-msg p { margin: 0; }
       .pip-msg p + p { margin-top: 8px; }
@@ -654,13 +737,13 @@
       }
       .pip-cta:hover { background: #f2ab47; }
       .pip-chips {
-        flex: none; display: flex; flex-wrap: wrap; gap: 8px;
-        padding: 10px 12px 2px; background: var(--surface); border-top: 1px solid var(--line);
+        flex: none; display: flex; flex-wrap: wrap; gap: 6px;
+        padding: 9px 12px 4px; background: var(--surface); border-top: 1px solid var(--line);
       }
       .pip-chip {
         border: 1.5px solid var(--amber-deep); background: var(--surface); color: var(--ink);
-        border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 0.88rem;
-        font-weight: 600; cursor: pointer; min-height: 36px;
+        border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem;
+        font-weight: 600; cursor: pointer; min-height: 36px; transition: background 0.15s ease;
       }
       @media (prefers-color-scheme: dark) { .pip-chip { border-color: var(--amber); } }
       .pip-chip:hover { background: var(--amber-soft); }
@@ -679,32 +762,54 @@
       }
       .pip-send:hover { background: #f2ab47; }
       .pip-foot {
-        flex: none; margin: 0; padding: 0 12px 10px; background: var(--surface);
+        flex: none; margin: 0; padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface);
         font-size: 0.78rem; color: var(--ink-soft); text-align: center;
       }
       @media (max-width: 560px) {
         .pip-panel {
           left: 0; right: 0; bottom: 0; width: auto;
-          height: min(80dvh, 680px); max-height: 80dvh;
+          height: min(82dvh, 660px); max-height: 82dvh;
           border-radius: 18px 18px 0 0; border-bottom: none;
         }
+        .pip-chips { padding: 8px 10px 6px; gap: 6px; }
+        .pip-chip { padding: 5px 11px; font-size: 0.83rem; min-height: 34px; }
       }
 
-      .sample-call { padding: clamp(24px, 5vw, 54px) 0; }
+      .sample-call { padding: clamp(44px, 6.5vw, 72px) 0; background: var(--paper-2); border-bottom: 1px solid var(--line); }
       .sample-card {
-        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: clamp(18px, 4vw, 48px); align-items: start;
-        padding: clamp(18px, 4vw, 40px); background: var(--surface);
-        border: 1px solid var(--line); border-radius: 16px;
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: clamp(20px, 4vw, 44px); align-items: start;
+        padding: clamp(24px, 4vw, 38px); background: var(--surface);
+        border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
       }
-      .sample-card h2 { margin: 4px 0 10px; }
-      .sample-kicker { font-size: .86rem; font-weight: 700; letter-spacing: .05em; }
+      .sample-card h2 { margin: 10px 0 12px; }
+      .sample-card > div:first-child p:not(.sample-kicker) { color: var(--ink-soft); line-height: 1.62; }
+      .sample-kicker {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--amber-soft); border: 1px solid rgba(140, 81, 5, 0.28);
+        color: var(--amber-deep); border-radius: 999px; padding: 4px 12px;
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      }
+      @media (prefers-color-scheme: dark) {
+        .sample-kicker { color: var(--amber); border-color: rgba(233, 155, 45, 0.4); }
+      }
       .sample-media { min-width: 0; }
+      .sample-player-box {
+        background: var(--paper); border: 1px solid var(--line);
+        border-radius: 12px; padding: 14px;
+      }
       .sample-media audio { display: block; width: 100%; max-width: 100%; }
-      .sample-media details { margin-top: 12px; }
-      .sample-media summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
+      .sample-media details.sample-transcript {
+        margin-top: 14px; box-shadow: none; margin-bottom: 0;
+      }
+      .sample-media details.sample-transcript summary {
+        padding: 14px 52px 14px 18px; min-height: 48px; font-size: 1rem;
+      }
+      .sample-media details.sample-transcript .a {
+        padding: 14px 18px 18px; font-size: 0.95rem;
+      }
       .sample-media .form-note { margin-top: 10px; }
-      @media (max-width: 680px) {
+      @media (max-width: 760px) {
         .sample-card { grid-template-columns: minmax(0, 1fr); }
       }
 
@@ -713,7 +818,13 @@
       .su-h { font-size: 1.12rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; margin: 26px 0 12px; }
       .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
       @media (max-width: 620px) { .choice-grid { grid-template-columns: 1fr; } }
-      .choice { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; }
+      .choice {
+        display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 14px 16px; cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .choice:hover { border-color: var(--ink-soft); }
+      .choice:has(input:checked) { border-color: var(--amber); background: var(--amber-soft); }
       .choice input { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: var(--amber-deep); }
       .choice strong { display: block; font-size: 1rem; }
       .choice span { display: block; color: var(--ink-soft); font-size: 0.93rem; margin-top: 3px; }
@@ -749,43 +860,45 @@
 
       /* ===== Lead-offer strip (Answering view -> Quote Rescue) ===== */
       .lead-strip {
-        background: linear-gradient(90deg, rgba(233, 155, 45, 0.18), rgba(233, 155, 45, 0.08));
-        border-bottom: 1px solid rgba(233, 155, 45, 0.35);
+        background: linear-gradient(90deg, rgba(233, 155, 45, 0.16), rgba(233, 155, 45, 0.07));
+        border-bottom: 1px solid rgba(233, 155, 45, 0.32);
         color: var(--on-navy);
       }
       .lead-strip .wrap { max-width: 1360px; }
       .lead-strip-inner {
         display: flex; align-items: center; justify-content: space-between;
-        gap: 8px 20px; padding: 10px 0; flex-wrap: wrap;
+        gap: 8px 20px; padding: 9px 0; flex-wrap: wrap;
       }
-      .lead-strip-copy { font-size: 0.95rem; line-height: 1.45; }
+      .lead-strip-copy { font-size: 0.94rem; line-height: 1.42; }
       .lead-strip-tag {
         display: inline-block; background: var(--amber); color: #201503;
-        font-weight: 700; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase;
-        padding: 3px 9px; border-radius: 999px; margin-right: 10px; vertical-align: 1px;
+        font-weight: 700; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
+        padding: 3px 9px; border-radius: 999px; margin-right: 9px; vertical-align: 1px;
       }
       .lead-strip-link {
         color: var(--amber); font-weight: 700; text-decoration: none; white-space: nowrap;
-        padding: 4px 0; min-height: 36px; display: inline-flex; align-items: center;
+        padding: 5px 12px; min-height: 36px; display: inline-flex; align-items: center;
+        border-radius: 999px; border: 1px solid rgba(233, 155, 45, 0.45);
+        background: rgba(233, 155, 45, 0.1); font-size: 0.9rem;
+        transition: background 0.15s ease, border-color 0.15s ease;
       }
-      .lead-strip-link:hover { text-decoration: underline; }
+      .lead-strip-link:hover { background: rgba(233, 155, 45, 0.22); border-color: var(--amber); }
+      @media (max-width: 640px) {
+        .lead-strip-inner { padding: 8px 0; gap: 8px 12px; }
+        .lead-strip-copy { font-size: 0.87rem; line-height: 1.38; }
+        .lead-strip-link { font-size: 0.84rem; padding: 4px 11px; min-height: 32px; }
+      }
 
       /* Centered framed hero photography on desktop */
-      .hero-grid { padding-bottom: clamp(36px, 5vw, 56px); }
-      .hero-art { align-self: center; }
-      .hero-art img {
-        border-radius: 16px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      }
+      .hero-grid { padding-bottom: clamp(32px, 4.5vw, 52px); }
 
-      /* ===== Quote Rescue components & Nano Banana imagery ===== */
-      .qr-badge {
+      /* ===== Unified Service Components (Answering + Quote Rescue parity) ===== */
+      .service-badge, .qr-badge {
         display: inline-flex; align-items: center; gap: 8px;
         background: rgba(233, 155, 45, 0.16); border: 1px solid rgba(233, 155, 45, 0.45);
         color: var(--amber); border-radius: 999px; padding: 5px 14px;
-        font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-        margin-bottom: 16px;
+        font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+        margin-bottom: 14px;
       }
       .qr-report-band {
         background: var(--navy); border-top: 1px solid rgba(255,255,255,0.08);
@@ -799,11 +912,13 @@
         background: var(--navy-card); border: 1px solid rgba(255,255,255,0.12);
         border-radius: 16px; padding: 26px 28px;
       }
+      @media (max-width: 480px) { .qr-report-card { padding: 22px 18px; } }
       .qr-report-card h3 { color: #fff; font-size: 1.55rem; font-weight: 600; }
       .qr-report-card .rsub { color: var(--on-navy-soft); margin-top: 8px; font-size: 0.95rem; }
       .qr-report-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
-      @media (max-width: 480px) { .qr-report-nums { grid-template-columns: 1fr; } }
-      .rnum { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 14px 16px; }
+      @media (max-width: 480px) { .qr-report-nums { grid-template-columns: 1fr 1fr; gap: 10px; } }
+      .rnum { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 16px; }
+      @media (max-width: 480px) { .rnum { padding: 12px 12px; } }
       .rnum .v { font-family: "Barlow Condensed", sans-serif; font-size: 2rem; font-weight: 700; color: var(--amber); line-height: 1.05; }
       .rnum .l { color: var(--on-navy-soft); font-size: 0.88rem; margin-top: 4px; }
       .qr-pillars { display: grid; gap: 18px; }
@@ -815,14 +930,15 @@
       .qr-pillar p { color: var(--on-navy-soft); margin-top: 4px; font-size: 0.96rem; }
 
       .qr-editorial {
-        margin-top: 28px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px;
-        align-items: center; background: var(--surface); border: 1px solid var(--line);
+        margin-top: 28px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 0;
+        align-items: stretch; background: var(--surface); border: 1px solid var(--line);
         border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
       }
       @media (max-width: 820px) { .qr-editorial { grid-template-columns: 1fr; } }
-      .qr-editorial-img { height: 100%; min-height: 240px; }
-      .qr-editorial-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-      .qr-editorial-body { padding: 28px 30px; }
+      .qr-editorial-img { min-height: 240px; background: var(--navy-deep); }
+      .qr-editorial-img img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+      .qr-editorial-body { padding: 30px 32px; display: flex; flex-direction: column; justify-content: center; }
+      @media (max-width: 480px) { .qr-editorial-body { padding: 22px 20px; } }
       .qr-editorial-body h3 { font-size: 1.65rem; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
       .qr-editorial-body p { color: var(--ink-soft); font-size: 1rem; }
       .qr-editorial-body p + p { margin-top: 10px; }
@@ -834,7 +950,7 @@
         display: grid; grid-template-columns: 1.1fr 1fr; background: var(--navy); color: var(--on-navy);
       }
       @media (max-width: 820px) { .qr-bay-banner { grid-template-columns: 1fr; } }
-      .qr-bay-banner img { display: block; width: 100%; height: 100%; min-height: 220px; object-fit: cover; }
+      .qr-bay-banner img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; min-height: 220px; object-fit: cover; }
       .qr-bay-copy { padding: 28px 30px; display: flex; flex-direction: column; justify-content: center; }
       .qr-bay-copy h3 { color: #fff; font-size: 1.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
       .qr-bay-copy p { color: var(--on-navy-soft); font-size: 0.99rem; }
@@ -871,8 +987,18 @@
         box-shadow: var(--shadow);
       }
       .pilot-banner strong { font-family: "Barlow Condensed", sans-serif; font-size: 1.45rem; letter-spacing: 0.01em; }
-      .pilot-banner span { font-size: 1rem; }
-      .pilot-banner a { color: #201503; font-weight: 700; white-space: nowrap; }
+      .pilot-banner span { font-size: 0.98rem; }
+      .pilot-banner a {
+        background: var(--navy-deep); color: #fff; text-decoration: none; font-weight: 700;
+        white-space: nowrap; padding: 10px 18px; border-radius: 10px; min-height: 44px;
+        display: inline-flex; align-items: center; transition: background 0.15s ease;
+      }
+      .pilot-banner a:hover { background: var(--navy-card); }
+      .pilot-banner a:focus-visible { outline: 3px solid var(--navy-deep); outline-offset: 2px; }
+      @media (max-width: 560px) {
+        .pilot-banner { padding: 18px 18px; }
+        .pilot-banner a { width: 100%; justify-content: center; }
+      }
       .setup .pilot-line {
         background: rgba(233,155,45,0.18); border: 1px solid rgba(233,155,45,0.55);
         border-radius: 10px; padding: 14px 16px; color: #fff;
@@ -1094,6 +1220,8 @@
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#appMain">Skip to main content</a>
+    <div class="sr-only" id="viewAnnouncer" aria-live="polite" aria-atomic="true"></div>
     <header class="site">
       <div class="wrap nav">
         <div class="brand-cluster">
@@ -1128,7 +1256,8 @@
       </div>
     </header>
 
-    <main id="main">
+    <main id="appMain" tabindex="-1">
+    <div id="main">
       <div class="hero" id="top">
         <div class="lead-strip">
           <div class="wrap lead-strip-inner">
@@ -1138,16 +1267,45 @@
         </div>
         <div class="wrap hero-grid">
           <div>
-            <h1>Your phone, <span class="accent">answered.</span> <br />Your next job, <span class="accent">captured.</span> <br />24/7.</h1>
+            <span class="service-badge">24/7 Phone Answering &middot; Trade Shops</span>
+            <h1>Your phone, <span class="accent">answered.</span><br />Your next job, <span class="accent">captured.</span> 24/7.</h1>
             <p class="lede">When you’re on a job, closed for the night, or just can’t pick up, we answer in your shop’s name. We capture the details and book, send a request, or take a message based on your setup. <strong>You keep your number and your phone system.</strong></p>
             <div class="hero-ctas">
               <a class="btn btn-amber" href="#audit">Get My Free After-Hours Audit</a>
               <a class="btn btn-outline" href="#how">See How It Works</a>
             </div>
-            <p class="hero-note">No new hardware. No software to learn. Built around your shop and tested with you before forwarding begins — nothing bills until you sign off. Looking to recover unsold estimates right now? <a href="/quoterescue" data-view-link="qr" style="color:var(--amber);font-weight:700;">Start with Quote Rescue</a>.</p>
+            <p class="hero-note">No new hardware. No software to learn. Built around your shop and tested with you before forwarding begins — nothing bills until you sign off. Looking to recover unsold estimates right now? <a href="/quoterescue" data-view-link="qr">Start with Quote Rescue</a>.</p>
           </div>
           <div class="hero-art">
-            <img src="/images/hero-shop-night.jpg" alt="Inside a trade shop at night — a workbench with tools and a phone resting on it, the bay door open, and a service van parked outside under the streetlights." width="1600" height="1067" fetchpriority="high" />
+            <img src="/images/hero-shop-night.jpg" alt="Inside an American trade shop bay at dusk — a matte black desk phone, blank clipboard, brass tape measure, and stainless mug on a warm-lit oak workbench with a half-open bay door and an unmarked white service van parked outside at twilight." width="1248" height="832" fetchpriority="high" decoding="async" />
+          </div>
+        </div>
+        <div class="qr-report-band">
+          <div class="wrap qr-report-grid">
+            <div class="qr-report-card" role="img" aria-label="Sample Monday Recovered Revenue report with example numbers: 47 calls answered, 12 jobs booked, 6,300 dollars in estimated revenue recovered, figured at a 525 dollar average job. Your report arrives every Monday with your shop's real numbers filled in.">
+              <h3>The Monday “Recovered Revenue” Report</h3>
+              <p class="rsub">Sample report · Week of November 30 — an illustrative example figured at a $525 average job. Yours arrives every Monday with your shop's real numbers and minute usage.</p>
+              <div class="qr-report-nums" aria-hidden="true">
+                <div class="rnum"><div class="v">47</div><div class="l">calls answered</div></div>
+                <div class="rnum"><div class="v">12</div><div class="l">jobs booked</div></div>
+                <div class="rnum"><div class="v">$6,300</div><div class="l">est. revenue recovered</div></div>
+                <div class="rnum"><div class="v">$525</div><div class="l">example avg. job basis</div></div>
+              </div>
+            </div>
+            <div class="qr-pillars">
+              <div class="qr-pillar">
+                <div class="num">You keep your number</div>
+                <p>No porting, no new phone system. Calls forward only when you can't answer or after hours — turn forwarding off and your line is back in seconds.</p>
+              </div>
+              <div class="qr-pillar">
+                <div class="num">Built around your trade</div>
+                <p>Callers are asked only for what your shop needs — service address for home-service trades, vehicle details for auto repair — never extra fields.</p>
+              </div>
+              <div class="qr-pillar">
+                <div class="num">Tested before you pay a dime</div>
+                <p>We build your flow, run structured pre-launch test calls with you, and never activate forwarding or bill until you sign off.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1156,26 +1314,30 @@
         <div class="wrap">
           <div class="sample-card">
             <div>
-              <p class="sample-kicker">SCRIPTED SAMPLE · 1 MIN 8 SEC</p>
+              <p class="sample-kicker">Scripted Sample · 1 min 8 sec</p>
               <h2 id="sample-call-title">Hear an after-hours call</h2>
               <p>A caller has no heat. Hear how we take the details and read them back for Fairbrook Comfort Heating &amp; Air, a fictional shop. The shop follows up; a visit isn’t booked on this call.</p>
             </div>
             <div class="sample-media">
-              <audio controls preload="none" aria-label="Play the scripted Fairbrook sample call">
-                <source src="/sample-assets/sample-call.mp3" type="audio/mpeg" />
-              </audio>
+              <div class="sample-player-box">
+                <audio controls preload="none" aria-label="Play the scripted Fairbrook sample call">
+                  <source src="/sample-assets/sample-call.mp3" type="audio/mpeg" />
+                </audio>
+              </div>
               <p class="form-note">This is a scripted web audio example of our intake and read-back format — not a live customer call. Phone answering is onboarded per shop after testing and owner sign-off.</p>
-              <details>
+              <details class="faq sample-transcript">
                 <summary>Read the transcript</summary>
-                <p><strong>Answering service:</strong> Thanks for calling Fairbrook Comfort Heating &amp; Air. This is their automated answering assistant, and this call may be recorded. What's going on today?</p>
-                <p><strong>Caller:</strong> Hi, our furnace quit on us. The house is down to 58 degrees and dropping, and I've got a little one here, so I'm hoping someone can come out tonight.</p>
-                <p><strong>Answering service:</strong> I'm sorry you're dealing with that. Let's get you taken care of. Who am I speaking with, and what's the best number to call you back on?</p>
-                <p><strong>Caller:</strong> Chris Donovan. 610-555-0148.</p>
-                <p><strong>Answering service:</strong> Thanks, Chris. And what's the address where the furnace is?</p>
-                <p><strong>Caller:</strong> 1420 Main Street, in Nazareth. It's a gas furnace — it kicks on, then shuts right back off.</p>
-                <p><strong>Answering service:</strong> Let me read that back to be sure I have it right: Chris Donovan, callback 610-555-0148, 1420 Main Street in Nazareth — gas furnace that kicks on, then shuts right back off. Did I get all of that right?</p>
-                <p><strong>Caller:</strong> That's right, yep.</p>
-                <p><strong>Answering service:</strong> You're all set, Chris. Everything goes straight to the Fairbrook team, and they'll call you back at that number to set up the visit. Thanks for calling — stay warm.</p>
+                <div class="a">
+                  <p><strong>Answering service:</strong> Thanks for calling Fairbrook Comfort Heating &amp; Air. This is their automated answering assistant, and this call may be recorded. What's going on today?</p>
+                  <p><strong>Caller:</strong> Hi, our furnace quit on us. The house is down to 58 degrees and dropping, and I've got a little one here, so I'm hoping someone can come out tonight.</p>
+                  <p><strong>Answering service:</strong> I'm sorry you're dealing with that. Let's get you taken care of. Who am I speaking with, and what's the best number to call you back on?</p>
+                  <p><strong>Caller:</strong> Chris Donovan. 610-555-0148.</p>
+                  <p><strong>Answering service:</strong> Thanks, Chris. And what's the address where the furnace is?</p>
+                  <p><strong>Caller:</strong> 1420 Main Street, in Nazareth. It's a gas furnace — it kicks on, then shuts right back off.</p>
+                  <p><strong>Answering service:</strong> Let me read that back to be sure I have it right: Chris Donovan, callback 610-555-0148, 1420 Main Street in Nazareth — gas furnace that kicks on, then shuts right back off. Did I get all of that right?</p>
+                  <p><strong>Caller:</strong> That's right, yep.</p>
+                  <p><strong>Answering service:</strong> You're all set, Chris. Everything goes straight to the Fairbrook team, and they'll call you back at that number to set up the visit. Thanks for calling — stay warm.</p>
+                </div>
               </details>
             </div>
           </div>
@@ -1211,10 +1373,15 @@
               <p>A confirmed booking goes into the supported schedule. Otherwise, your team gets the request or message through the handoff you approved. Text alerts are not available at launch.</p>
             </div>
           </div>
-          <div class="tailor-note">
-            <h3>Built around your trade</h3>
-            <p><strong>Before your line goes live, we set exactly what to ask your callers.</strong> A mechanic's callers get asked about their car. A plumber's callers get asked for the service address.</p>
-            <p>Nobody gets asked for anything your business doesn't need. If a caller offers more, we steer the conversation back — and don't write the extra down.</p>
+          <div class="qr-editorial">
+            <div class="qr-editorial-img">
+              <img src="/images/answering-dispatch.jpg" alt="Morning light inside a trade shop dispatch office — a matte black shop telephone, blank kraft folder, brass pen, tray of keys, and steel mug on a worn oak counter overlooking organized service bays and a white service van." width="900" height="600" loading="lazy" decoding="async" />
+            </div>
+            <div class="qr-editorial-body">
+              <h3>Built around your trade</h3>
+              <p><strong>Before your line goes live, we set exactly what to ask your callers.</strong> A mechanic's callers get asked about their car. A plumber's callers get asked for the service address.</p>
+              <p>Nobody gets asked for anything your business doesn't need. If a caller offers more, we steer the conversation back — and don't write the extra down.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1275,19 +1442,6 @@
               <p>Your shop keeps its public number. Calls you choose to forward go to a dedicated number we set up for your shop.</p>
             </div>
           </div>
-
-          <div class="report" role="img" aria-label="Sample Monday Recovered Revenue report with example numbers: 47 calls answered, 12 jobs booked, and 6,300 dollars in estimated revenue recovered, figured at a 525 dollar average job. Your report arrives every Monday with your shop's real numbers filled in.">
-            <div aria-hidden="true">
-              <div class="report-head">
-                <h3>The Monday “Recovered Revenue” Report</h3>
-                <p class="rweek">Sample report · Week of November 30</p>
-              </div>
-              <div class="rrow"><span class="rl">Calls answered</span><span class="rv">47</span></div>
-              <div class="rrow"><span class="rl">Jobs booked</span><span class="rv">12</span></div>
-              <div class="rrow"><span class="rl">Estimated revenue recovered</span><span class="rv">$6,300</span></div>
-              <p class="rcap">A sample report with example numbers, figured at a $525 average job — so you can see exactly what lands in your inbox. Yours arrives every Monday with your shop's real numbers filled in.</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1300,7 +1454,7 @@
           </div>
           <div class="trades">
             <article class="trade">
-              <div class="t-photo"><img src="/images/trade-hvac.jpg" alt="A furnace and ductwork in a basement utility room, with a technician's tools laid out in front of it." width="900" height="600" loading="lazy" /></div>
+              <div class="t-photo"><img src="/images/trade-hvac.jpg" alt="A galvanized sheet-metal furnace and rectangular ductwork in a painted cinderblock basement utility room, with copper refrigerant lines and a technician's canvas tool bag and brass manifold gauges on a wooden bench." width="900" height="600" loading="lazy" decoding="async" /></div>
               <div class="t-head">
                 <h3>HVAC</h3>
               </div>
@@ -1313,7 +1467,7 @@
               </ul>
             </article>
             <article class="trade">
-              <div class="t-photo"><img src="/images/trade-plumbing.jpg" alt="Copper pipes and a water heater on a workbench, water droplets still on the metal, a wrench resting beside the pipes." width="900" height="600" loading="lazy" /></div>
+              <div class="t-photo"><img src="/images/trade-plumbing.jpg" alt="Neatly soldered copper supply lines with brass ball shutoff valves strapped to a plywood backing board beside a water heater, with a cast-iron pipe wrench, tubing cutter, and copper elbows on a wooden workbench." width="900" height="600" loading="lazy" decoding="async" /></div>
               <div class="t-head">
                 <h3>Plumbing</h3>
               </div>
@@ -1326,7 +1480,7 @@
               </ul>
             </article>
             <article class="trade">
-              <div class="t-photo"><img src="/images/trade-electrical.jpg" alt="An electrician's gloved hands fitting a breaker into an open electrical panel, lit by a warm work light at dusk." width="900" height="600" loading="lazy" /></div>
+              <div class="t-photo"><img src="/images/trade-electrical.jpg" alt="An open North American steel breaker panel mounted on a garage utility wall with galvanized conduit overhead, beside leather work gloves, lineman pliers, and a warm drop light resting on a wooden sawhorse." width="900" height="600" loading="lazy" decoding="async" /></div>
               <div class="t-head">
                 <h3>Electrical</h3>
               </div>
@@ -1339,7 +1493,7 @@
               </ul>
             </article>
             <article class="trade">
-              <div class="t-photo"><img src="/images/trade-auto.jpg" alt="A car raised on a lift inside an auto repair shop at night, a stocked tool cabinet in the foreground." width="900" height="600" loading="lazy" /></div>
+              <div class="t-photo"><img src="/images/trade-auto.jpg" alt="An independent auto repair garage bay in late-afternoon light with a dark sedan raised on a two-post hydraulic lift beside a dark-gray rolling mechanic's tool chest and torque wrench." width="900" height="600" loading="lazy" decoding="async" /></div>
               <div class="t-head">
                 <h3>Auto Repair</h3>
               </div>
@@ -1483,23 +1637,29 @@
           </div>
 
           <div class="plan-lite">
-            <span class="pl-name">Lightweight · Waitlist</span>
-            <p>For businesses with lighter call volume, such as salons and barbershops. Signup is not open yet.</p>
-            <p><strong>$449/month</strong> with 500 answering minutes included. Extra minutes are $0.35 each, based on your rolling average (one month in month one, two months in month two, and three months thereafter). We report any overage before billing it.</p>
-            <p><strong>$995 setup</strong>, split into $332, $332, and $331 on the first three monthly bills. Setup is waived with a 12-month agreement; if you leave early, the portion for the remaining months becomes due.</p>
-            <a class="pl-link" href="#waitlist" data-interest-plan="lightweight">Join the Lightweight waitlist</a>
+            <div class="plan-lite-body">
+              <div class="plan-lite-head">
+                <span class="pl-name">Lightweight</span>
+                <span class="waitlist-pill">Waitlist only</span>
+              </div>
+              <p>For businesses with lighter call volume, such as salons and barbershops. Signup is not open yet.</p>
+              <p><strong>$449/month</strong> with 500 answering minutes included ($0.35/min overage on the same rolling average, reported before billing). <strong>$995 setup</strong>, split into $332, $332, and $331 on the first three monthly bills, or waived with a 12-month agreement (remaining-months portion due on early exit).</p>
+            </div>
+            <div class="plan-lite-cta">
+              <a class="btn btn-navy" href="#waitlist" data-interest-plan="lightweight">Join the Lightweight waitlist</a>
+            </div>
           </div>
 
           <div class="other-tiers">
             <div class="plan">
               <h3 class="long">Healthcare — dental &amp; medical offices</h3>
-              <p class="mins">Waitlist only</p>
+              <span class="waitlist-pill">Waitlist only</span>
               <div class="pcopy"><p>We’re preparing limited phone intake for dental and medical offices. Signup will open only after the privacy and onboarding requirements are ready.</p></div>
               <a class="btn btn-navy" href="#waitlist" data-interest-plan="healthcare">Join the Healthcare waitlist</a>
             </div>
             <div class="plan">
               <h3>Legal intake</h3>
-              <p class="mins">Waitlist only</p>
+              <span class="waitlist-pill">Waitlist only</span>
               <div class="pcopy"><p>We’re preparing basic after-hours intake for law firms. Signup is not open yet.</p></div>
               <a class="btn btn-navy" href="#waitlist" data-interest-plan="legal">Join the Legal waitlist</a>
             </div>
@@ -1756,29 +1916,52 @@
       <section id="waitlist" class="block" aria-labelledby="wl-heading">
         <div class="wrap">
           <div class="su-wrap">
-            <form class="contact" id="waitlistForm" aria-labelledby="wl-heading">
+            <form class="contact" id="waitlistForm" aria-labelledby="wl-heading" novalidate>
               <h3 id="wl-heading" tabindex="-1">Join the waitlist</h3>
               <p id="wl-trade-notice" class="form-note" hidden></p>
-              <p class="fsub">We’re forming the first group for Healthcare, Legal, and Lightweight. Joining holds your place on the interest list. We’ll contact you before signup opens for your plan. There’s no charge and no card to join.</p>
+              <p class="fsub">Fields marked <span style="color:var(--red); font-weight:700;" aria-hidden="true">*</span> are required. We’re forming the first group for Healthcare, Legal, and Lightweight. Joining holds your place on the interest list — no charge and no card to join.</p>
               <noscript><p>JavaScript is required to submit this form directly. You can also write to <strong>hello@answermyshop.com</strong> with your business name and the plan you are interested in.</p></noscript>
               <fieldset id="wl-fields" hidden disabled style="border:0;margin:0;padding:0;min-width:0;">
                 <legend class="su-h">Your business</legend>
                 <div class="form-row">
-                  <div class="field"><label for="wl-business">Business name</label><input id="wl-business" name="business" maxlength="160" autocomplete="organization" required /></div>
-                  <div class="field"><label for="wl-name">Contact name</label><input id="wl-name" name="contact_name" maxlength="120" autocomplete="name" required /></div>
+                  <div class="field">
+                    <label for="wl-business">Business name <span class="req" aria-hidden="true">*</span></label>
+                    <input id="wl-business" name="business" maxlength="160" autocomplete="organization" required aria-describedby="err-wl-business" />
+                    <p class="field-error" id="err-wl-business">Please enter your business name.</p>
+                  </div>
+                  <div class="field">
+                    <label for="wl-name">Contact name <span class="req" aria-hidden="true">*</span></label>
+                    <input id="wl-name" name="contact_name" maxlength="120" autocomplete="name" required aria-describedby="err-wl-name" />
+                    <p class="field-error" id="err-wl-name">Please enter a contact name.</p>
+                  </div>
                 </div>
                 <div class="form-row">
-                  <div class="field"><label for="wl-email">Email</label><input id="wl-email" name="email" type="email" maxlength="254" autocomplete="email" required /></div>
-                  <div class="field"><label for="wl-phone">Phone <span class="opt">(optional)</span></label><input id="wl-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" /></div>
+                  <div class="field">
+                    <label for="wl-email">Email <span class="req" aria-hidden="true">*</span></label>
+                    <input id="wl-email" name="email" type="email" maxlength="254" autocomplete="email" required aria-describedby="err-wl-email" />
+                    <p class="field-error" id="err-wl-email">Please enter a valid email address.</p>
+                  </div>
+                  <div class="field">
+                    <label for="wl-phone">Phone <span class="opt">(optional)</span></label>
+                    <input id="wl-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" />
+                  </div>
                 </div>
                 <div class="form-row">
-                  <div class="field"><label for="wl-plan">Plan of interest</label><select id="wl-plan" name="plan_interest" required>
-                    <option value="">Choose a plan…</option>
-                    <option value="healthcare">Healthcare</option>
-                    <option value="legal">Legal intake</option>
-                    <option value="lightweight">Lightweight</option>
-                  </select></div>
-                  <div class="field"><label for="wl-type">Trade or practice type</label><input id="wl-type" name="business_type" maxlength="120" required /></div>
+                  <div class="field">
+                    <label for="wl-plan">Plan of interest <span class="req" aria-hidden="true">*</span></label>
+                    <select id="wl-plan" name="plan_interest" required aria-describedby="err-wl-plan">
+                      <option value="">Choose a plan…</option>
+                      <option value="healthcare">Healthcare</option>
+                      <option value="legal">Legal intake</option>
+                      <option value="lightweight">Lightweight</option>
+                    </select>
+                    <p class="field-error" id="err-wl-plan">Please choose a waitlist plan.</p>
+                  </div>
+                  <div class="field">
+                    <label for="wl-type">Trade or practice type <span class="req" aria-hidden="true">*</span></label>
+                    <input id="wl-type" name="business_type" maxlength="120" required aria-describedby="err-wl-type" />
+                    <p class="field-error" id="err-wl-type">Please enter your trade or practice type.</p>
+                  </div>
                 </div>
                 <div class="field">
                   <label for="wl-notes">Anything else? <span class="opt">(optional)</span></label>
@@ -1993,7 +2176,7 @@
           </div>
         </div>
       </section>
-    </main>
+    </div>
 
     <!-- ============ QUOTE RESCUE VIEW (answermyshop.com/quoterescue) ============ -->
     <div id="quoteRescuePage" hidden>
@@ -2010,7 +2193,7 @@
             <p class="hero-note">Quote Rescue is a service line of Answer My Shop — same team, same email, same standards. No new software to learn, no list to buy, and we only ever contact people who already got an estimate from your shop.</p>
           </div>
           <div class="hero-art">
-            <img src="/images/quoterescue-hero.jpg" alt="Inside a trade shop office at dusk — a warm amber desk lamp illuminating manila estimate folders, a clipboard with HVAC layout drawings, and a brass tape measure, with a parked service van visible through the shop bay window." width="1248" height="832" />
+            <img src="/images/quoterescue-hero.jpg" alt="Inside a trade shop office at dusk — a warm amber desk lamp illuminating manila estimate folders, a clipboard with HVAC layout drawings, and a brass tape measure, with a parked service van visible through the shop bay window." width="1248" height="832" loading="lazy" decoding="async" />
           </div>
         </div>
         <div class="qr-report-band">
@@ -2074,7 +2257,7 @@
           </div>
           <div class="qr-editorial">
             <div class="qr-editorial-img">
-              <img src="/images/quoterescue-followup.jpg" alt="A trade shop workbench in morning light with clean manila estimate folders on a clipboard beside copper pipe fittings, an electrician's insulated screwdriver, a multimeter, and an automotive torque wrench." width="900" height="600" loading="lazy" />
+              <img src="/images/quoterescue-followup.jpg" alt="A trade shop workbench in morning light with clean manila estimate folders on a clipboard beside copper pipe fittings, an electrician's insulated screwdriver, a multimeter, and an automotive torque wrench." width="900" height="600" loading="lazy" decoding="async" />
             </div>
             <div class="qr-editorial-body">
               <h3>Then keep it from happening again</h3>
@@ -2127,7 +2310,7 @@
             <p class="sub">Honest fit matters more to us than a sale. If your shop isn't sitting on quiet estimates, this won't pay — and we'll tell you that from your own audit numbers.</p>
           </div>
           <div class="qr-bay-banner">
-            <img src="/images/quoterescue-bay.jpg" alt="A clean trade shop service bay at sunrise with the roll-up door half open, warm morning light across the concrete floor, a parked white service van, tool chests, and racked copper pipe and conduit." width="900" height="600" loading="lazy" />
+            <img src="/images/quoterescue-bay.jpg" alt="A clean trade shop service bay at sunrise with the roll-up door half open, warm morning light across the concrete floor, a parked white service van, tool chests, and racked copper pipe and conduit." width="900" height="600" loading="lazy" decoding="async" />
             <div class="qr-bay-copy">
               <h3>Built for busy trade bays &amp; trucks</h3>
               <p>When your techs are turning wrenches and running calls, unsold quotes stack up in the software. Quote Rescue turns that quiet backlog into booked work on your schedule without adding another login to manage.</p>
@@ -2408,25 +2591,25 @@
         <div class="wrap">
           <div class="head" style="margin-bottom:10px;">
             <p style="margin-bottom:14px;"><a href="#top" data-home-link>&larr; Back to Answer My Shop</a></p>
-            <h2 id="privacy-full-h">How we handle information</h2>
+            <h1 id="privacy-full-h">How we handle information</h1>
           </div>
           <div class="policy">
             <p class="updated">Answer My Shop · Last updated December 10, 2026</p>
 
-            <h3>The short version</h3>
+            <h2>The short version</h2>
             <p>We answer phones and send texts for shops and offices across the country — we're based in Pennsylvania's Lehigh Valley, and the shops we serve can be anywhere in the U.S. We ask only for what the business you called needs to help you — nothing extra. A plumber needs the address the tech is going to. A repair shop needs to know about your car, not your address. A dental office needs your name, callback number, and the general reason you're calling. We use that information to book the job or pass the message along. That's it. We don't sell it, hand it to other businesses, or use it to advertise to anybody.</p>
 
             <p>Answer My Shop provides answering, booking, and follow-up services to businesses ("shops") all across the country. This policy explains what information we collect, why, and what we do — and never do — with it. It covers this website, the calls and texts we handle for shops, and messages you send us directly.</p>
 
-            <h3>Information we collect</h3>
+            <h2>Information we collect</h2>
             <ul>
-              <li><strong>From this website:</strong> the details you send through our contact form or by email — your name, shop name, trade, phone number, email address, and your message. Website form submissions are stored directly in Answer My Shop's intake records system and acknowledged via Postmark transactional email.</li>
+              <li><strong>From this website:</strong> the details you send through our audit, signup, or waitlist forms or by email — your name, shop name, trade, phone number, email address, estimate list details (for Quote Rescue), and your message. Website form submissions are stored directly in Answer My Shop's intake records system and acknowledged via Postmark transactional email.</li>
               <li><strong>From calls we answer for a business:</strong> only what that business needs to help the caller. That always includes a name and a callback number. Beyond that, it depends on the business. A plumber, electrician, or HVAC shop also needs the service address and what's wrong (for example, "no heat" or "water heater leaking"), because the tech comes to you. An auto repair shop needs the vehicle — year, make, and model — and what it's doing; it does not need, and we do not ask for, your home address. A dental or medical office needs only the general reason for calling, from a short list the office approves. A salon needs the service you want and a time that works for you. A law firm needs the general type of matter and whether it's urgent. Plus appointment details when something is booked. If a caller offers information a business doesn't need, we steer the conversation back and don't write it down. Calls may be recorded for quality and training, with disclosure at the start of the call.</li>
               <li><strong>From text messages:</strong> the content of text conversations related to missed-call text-back, booking confirmations, estimate follow-up, and review requests.</li>
               <li><strong>Basic website information:</strong> the kind of routine records every website keeps, like which pages were visited, so we can keep this site running and secure.</li>
             </ul>
 
-            <h3>How we use it</h3>
+            <h2>How we use it</h2>
             <ul>
               <li>To answer calls, book appointments, send confirmations, and follow up on estimates for the shop you contacted.</li>
               <li>To send the shop owner alerts and reports about their calls and bookings.</li>
@@ -2434,7 +2617,7 @@
               <li>To monitor quality, test our systems, and improve the service.</li>
             </ul>
 
-            <h3>What we never do</h3>
+            <h2>What we never do</h2>
             <ul>
               <li>We <strong>never sell</strong> personal information.</li>
               <li>We <strong>never share</strong> a caller's information with other shops or unrelated businesses.</li>
@@ -2443,7 +2626,7 @@
             </ul>
             <p>The only companies that ever see this information are the ones we need to run the service — the phone networks that carry the calls, the calendar software that holds the booking, and the services that power the answering voice. Each one is under an agreement to use it only for that work. We also share information if the law requires it.</p>
 
-            <h3>Text messaging (SMS) terms</h3>
+            <h2>Text messaging (SMS) terms</h2>
             <p>When you call a shop we serve and miss connecting, or when you book an appointment, request an estimate follow-up, or opt in on this website, you may receive text messages from us on that shop's behalf.</p>
             <ul>
               <li><strong>Consent:</strong> By providing your phone number and opting in — or by calling a shop and continuing after disclosure — you consent to receive service-related text messages (booking confirmations, missed-call follow-up, estimate follow-up, and review requests). Consent is not a condition of purchase or service.</li>
@@ -2454,48 +2637,49 @@
               <li>Phone companies are not responsible for texts that arrive late or don't arrive.</li>
             </ul>
 
-            <h3>Call recording</h3>
+            <h2>Call recording</h2>
             <p>Calls answered by our service may be recorded so shops can check quality and keep accurate records. Right at the start of the call, callers are told they're speaking with the shop's answering assistant and that the call may be recorded. Recording laws in many states — including Pennsylvania, where we're based — say everyone on a recorded call has to know, so we say it up front on every call, wherever the caller is. If you'd rather not be recorded, you can hang up and reach the shop another way.</p>
 
-            <h3>Healthcare information</h3>
+            <h2>Healthcare information</h2>
             <p>Our healthcare tier is designed to avoid collecting clinical information. Intake is limited to your name, your callback number, and the general reason for calling — chosen from a short list the office approves, such as a cleaning, tooth pain, or a reschedule. You're then offered a callback or a text back from the office. We do not take health details, symptoms beyond that general reason, insurance numbers, or payment card numbers on these calls. Any healthcare engagement operates under the additional privacy and security agreements appropriate to that setting.</p>
 
-            <h3>How long we keep it, and how we protect it</h3>
+            <h2>How long we keep it, and how we protect it</h2>
             <p>We keep call records and booking details only as long as we need them to run the service, sort out disagreements, and meet our legal obligations. We protect them with passwords and access limits, we scramble information while it travels between systems, and every shop's records are kept separate from every other shop's. No system is perfect — but we build and watch ours the way this page describes, and if we ever confirm that someone's information was exposed, we'll tell the affected shops as the law requires.</p>
 
-            <h3>Your choices</h3>
+            <h2>Your choices</h2>
             <p>You may request access to, correction of, or deletion of your personal information by contacting us. Shops may request export or deletion of their call data at any time. We respond to requests within 30 days.</p>
 
-            <h3>Children</h3>
+            <h2>Children</h2>
             <p>Our services are for businesses and their adult customers. We do not knowingly collect information from children under 13.</p>
 
-            <h3>Changes to this policy</h3>
+            <h2>Changes to this policy</h2>
             <p>If we change this policy, we will update this page and revise the date above. Material changes affecting existing shops will also be communicated directly to them.</p>
 
-            <h3>Contact us</h3>
+            <h2>Contact us</h2>
             <p>Questions about this policy: email <strong>hello@answermyshop.com</strong>.</p>
           </div>
         </div>
       </section>
     </div>
+    </main>
 
     <footer class="site">
       <div class="wrap">
         <div class="foot-grid">
-          <a class="brand" href="#top" aria-label="Answer My Shop — back to top">
+          <a class="brand" href="#top" data-top-link aria-label="Answer My Shop — back to top">
             <span class="mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#201503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             </span>
             Answer&nbsp;My&nbsp;Shop
           </a>
-          <ul class="foot-links">
-            <li><a href="#how">How It Works</a></li>
-            <li><a href="#trades">Who We Serve</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#audit">Free Audit</a></li>
+          <ul class="foot-links" id="footLinks">
+            <li><a href="/" data-view-link="ams">Phone Answering</a></li>
             <li><a href="/quoterescue" data-view-link="qr">Quote Rescue</a></li>
-            <li><a href="#faq">FAQ</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="#how" data-ctx-ams="#how" data-ctx-qr="#qr-how">How It Works</a></li>
+            <li><a href="#pricing" data-ctx-ams="#pricing" data-ctx-qr="#qr-pricing">Pricing</a></li>
+            <li><a href="#audit" data-ctx-ams="#audit" data-ctx-qr="#qr-audit">Free Audit</a></li>
+            <li><a href="#faq" data-ctx-ams="#faq" data-ctx-qr="#qr-faq">FAQ</a></li>
+            <li><a href="#contact" data-ctx-ams="#contact" data-ctx-qr="#qr-contact">Contact</a></li>
             <li><a href="#full-privacy" data-privacy-link>Privacy Policy</a></li>
           </ul>
         </div>
@@ -2582,6 +2766,12 @@
           list.addEventListener('click', function (e) {
             if (e.target.tagName === 'A' && list.classList.contains('open')) { closeMenu(); }
           });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' || e.key === 'Esc') {
+            var isOpen = (links && links.classList.contains('open')) || (linksQr && linksQr.classList.contains('open'));
+            if (isOpen) { closeMenu(); if (toggle) toggle.focus(); }
+          }
         });
 
         function renderAuditReceipt(formEl, titleText, detailText, refId, emailStatus) {
@@ -2845,11 +3035,22 @@
         var privacyPage = document.getElementById('privacyPage');
         var swAms = document.getElementById('swAms');
         var swQr = document.getElementById('swQr');
+        var viewAnnouncer = document.getElementById('viewAnnouncer');
+        var footCtxLinks = document.querySelectorAll('#footLinks a[data-ctx-ams]');
         var AMS_TITLE = 'Answering Service for Shops, 24/7 — Answer My Shop';
         var QR_TITLE = 'Quote Rescue — Unsold Estimate Follow-Up for Trade Shops | Answer My Shop';
         var currentView = (qrPage && !qrPage.hidden) ? 'qr' : 'ams';
 
+        function syncFooterLinks(view) {
+          var useQr = view === 'qr';
+          footCtxLinks.forEach(function (a) {
+            var nextHref = a.getAttribute(useQr ? 'data-ctx-qr' : 'data-ctx-ams');
+            if (nextHref) a.setAttribute('href', nextHref);
+          });
+        }
+
         function setView(view, scrollTop, pushUrl) {
+          var prevView = currentView;
           currentView = view;
           if (mainEl) mainEl.hidden = view !== 'ams';
           if (qrPage) qrPage.hidden = view !== 'qr';
@@ -2863,7 +3064,13 @@
           if (links) links.hidden = view === 'qr';
           if (linksQr) linksQr.hidden = view !== 'qr';
           if (toggle) toggle.setAttribute('aria-controls', view === 'qr' ? 'navLinksQr' : 'navLinks');
+          syncFooterLinks(view);
           document.title = view === 'qr' ? QR_TITLE : AMS_TITLE;
+          if (viewAnnouncer && prevView !== view) {
+            viewAnnouncer.textContent = view === 'qr'
+              ? 'Switched to Quote Rescue service view.'
+              : (view === 'privacy' ? 'Showing Privacy Policy.' : 'Switched to Phone Answering service view.');
+          }
           if (pushUrl) {
             try {
               var nextPath = view === 'qr' ? '/quoterescue' : (view === 'privacy' ? '#full-privacy' : '/');
@@ -2890,6 +3097,12 @@
 
         document.addEventListener('click', function (e) {
           if (!e.target.closest) return;
+          var tl = e.target.closest('[data-top-link]');
+          if (tl) {
+            e.preventDefault();
+            window.scrollTo(0, 0);
+            return;
+          }
           var vl = e.target.closest('[data-view-link]');
           if (vl) {
             var target = vl.getAttribute('data-view-link');
@@ -3371,12 +3584,24 @@
             document.getElementById('wl-heading').focus({ preventScroll: true });
           });
         });
+        ['wl-business', 'wl-name', 'wl-email', 'wl-plan', 'wl-type'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var clearWl = function () {
+            if (el.value && el.value.trim() && el.checkValidity()) {
+              el.removeAttribute('aria-invalid');
+              var er = document.getElementById('err-' + id);
+              if (er) er.classList.remove('show');
+            }
+          };
+          el.addEventListener('input', clearWl);
+          el.addEventListener('change', clearWl);
+        });
         form.addEventListener('submit', function (event) {
           event.preventDefault();
-          if (pending || confirmed || !form.reportValidity()) return;
+          if (pending || confirmed) return;
           var values = new FormData(form);
           var planKey = String(values.get('plan_interest') || '').trim();
-          if (!Object.prototype.hasOwnProperty.call(names, planKey)) return;
           var data = {
             service: 'waitlist',
             shop: String(values.get('business') || '').trim(),
@@ -3388,10 +3613,24 @@
             notes: String(values.get('notes') || '').trim(),
             website: String(values.get('website') || '')
           };
-          if (!data.shop || !data.name || !data.business_type) {
+          var wlChecks = [
+            { id: 'wl-business', ok: !!data.shop },
+            { id: 'wl-name', ok: !!data.name },
+            { id: 'wl-email', ok: !!data.email && document.getElementById('wl-email').checkValidity() },
+            { id: 'wl-plan', ok: Object.prototype.hasOwnProperty.call(names, planKey) },
+            { id: 'wl-type', ok: !!data.business_type }
+          ];
+          var wlFirstBad = null;
+          wlChecks.forEach(function (c) {
+            var el = document.getElementById(c.id);
+            var er = document.getElementById('err-' + c.id);
+            if (c.ok) { el.removeAttribute('aria-invalid'); if (er) er.classList.remove('show'); }
+            else { el.setAttribute('aria-invalid', 'true'); if (er) er.classList.add('show'); if (!wlFirstBad) wlFirstBad = el; }
+          });
+          if (wlFirstBad) {
             status.className = 'form-status show err';
-            status.textContent = 'Please add your business name, contact name, and business type.';
-            status.focus();
+            status.textContent = 'A few fields still need attention — they are marked above. Fill those in so we can save your waitlist request.';
+            wlFirstBad.focus();
             return;
           }
           if (typeof window.fetch !== 'function') {
@@ -3444,11 +3683,11 @@
     <button class="pip-btn" id="pipBtn" type="button" aria-label="Chat with Pip, our automated helper" aria-expanded="false" aria-controls="pipPanel">
       <img src="/images/mascot-pip.webp" alt="" width="240" height="240" />
     </button>
-    <div class="pip-panel" id="pipPanel" role="dialog" aria-label="Chat with Pip, our automated helper" hidden>
+    <div class="pip-panel" id="pipPanel" role="dialog" aria-labelledby="pipTitle" hidden>
       <div class="pip-head">
         <img src="/images/mascot-pip.webp" alt="" width="240" height="240" />
         <div class="pip-head-txt">
-          <span class="pip-title">Ask Pip</span>
+          <span class="pip-title" id="pipTitle">Ask Pip</span>
           <span class="pip-sub" id="pipSub">Answer My Shop &middot; Phone answering helper</span>
         </div>
         <button class="pip-close" id="pipClose" type="button" aria-label="Close chat">✕</button>
