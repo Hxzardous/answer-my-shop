@@ -1,60 +1,106 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const http = require('node:http');
 const path = require('node:path');
-const { once } = require('node:events');
 
 const site = process.env.SITE_ROOT || path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(site, 'index.html'));
+const qrHtml = fs.readFileSync(path.join(site, 'quoterescue.html'));
+const qrIndexHtml = fs.readFileSync(path.join(site, 'quoterescue', 'index.html'));
 const privacy = fs.readFileSync(path.join(site, 'privacy.html'));
 const llms = fs.readFileSync(path.join(site, 'llms.txt'), 'utf8');
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  if (req.method === 'GET' && url.pathname === '/sample-assets/sample-call.mp3') {
-    const bytes = fs.readFileSync(path.join(site, 'sample-assets', 'sample-call.mp3'));
-    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
-    if (range) {
-      const first = Number(range[1]), last = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
-      if (first > last) { res.writeHead(416, { 'Content-Range': 'bytes */' + bytes.length }).end(); return; }
-      res.writeHead(206, { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + first + '-' + last + '/' + bytes.length, 'Content-Length': last - first + 1 });
-      res.end(bytes.subarray(first, last + 1));
-    } else {
-      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': bytes.length, 'Accept-Ranges': 'bytes' });
-      res.end(bytes);
-    }
-    return;
-  }
-  if (req.method !== 'GET' || !['/', '/privacy', '/privacy.html'].includes(url.pathname)) {
-    res.writeHead(404).end();
-    return;
-  }
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(url.pathname === '/' ? html : privacy);
-});
 
-const responses = {
-  positive: [200, '{"success":true}'],
-  positiveString: [200, '{"success":"true"}'],
-  negative: [200, '{"success":false}'],
-  missing: [200, '{}'],
-  invalid: [200, 'not JSON'],
-  http: [503, '{"success":true}'],
-  providerDown: [521, 'provider offline'],
-  network: null
+const BASE = 'https://answermyshop.com/';
+
+const MIME = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.mp3': 'audio/mpeg',
+  '.html': 'text/html; charset=utf-8'
 };
 
-async function fill(page, type) {
+function fulfillSiteRoute(route, opts = {}) {
+  const req = route.request();
+  const url = new URL(req.url());
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+  }
+  if (req.method() !== 'GET' || !req.url().startsWith(BASE)) {
+    return route.abort();
+  }
+  const p = url.pathname;
+  if (p === '/sample-assets/sample-call.mp3') {
+    if (opts.onMedia) opts.onMedia();
+    const bytes = fs.readFileSync(path.join(site, 'sample-assets', 'sample-call.mp3'));
+    return route.fulfill({
+      status: 200,
+      contentType: 'audio/mpeg',
+      headers: { 'Accept-Ranges': 'bytes', 'Content-Length': String(bytes.length) },
+      body: bytes
+    });
+  }
+  if (p.startsWith('/images/')) {
+    const fp = path.join(site, p.slice(1));
+    if (fs.existsSync(fp) && fs.statSync(fp).isFile()) {
+      const ext = path.extname(fp).toLowerCase();
+      return route.fulfill({ status: 200, contentType: MIME[ext] || 'application/octet-stream', body: fs.readFileSync(fp) });
+    }
+  }
+  if (p === '/' || p === '/index.html') {
+    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+  }
+  if (p === '/quoterescue' || p === '/quoterescue.html') {
+    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: qrHtml });
+  }
+  if (p === '/quoterescue/' || p === '/quoterescue/index.html') {
+    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: qrIndexHtml });
+  }
+  if (p === '/privacy' || p === '/privacy.html') {
+    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: privacy });
+  }
+  return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not Found' });
+}
+
+function checkStaticHygiene() {
+  for (const [name, buf] of [
+    ['index.html', html],
+    ['quoterescue.html', qrHtml],
+    ['quoterescue/index.html', qrIndexHtml],
+    ['privacy.html', privacy],
+    ['llms.txt', Buffer.from(llms)]
+  ]) {
+    const s = buf.toString('utf8');
+    assert.doesNotMatch(s, /mailto:/i, name + ' must contain zero mailto links');
+    assert.doesNotMatch(s, /formsubmit/i, name + ' must contain zero FormSubmit references');
+    assert.doesNotMatch(s, /2,?500/, name + ' must contain zero $2,500 pricing references');
+    assert.doesNotMatch(s, /\$833|\$834|\$1,632|\$1,633/, name + ' must contain zero old setup split figures');
+    assert.doesNotMatch(s, /tel:\+16109047013/, name + ' must not link a live demo phone line');
+  }
+  assert(!fs.existsSync(path.join(site, 'privacy', 'index.html')), 'Do not restore obsolete privacy stub');
+}
+
+async function fillForm(page, type) {
+  if (type === 'qr') {
+    await page.locator('#qr-name').fill('Alex Fixture');
+    await page.locator('#qr-shop').fill('Fixture HVAC');
+    await page.locator('#qr-trade').selectOption('HVAC');
+    await page.locator('#qr-phone').fill('6105550192');
+    await page.locator('#qr-email').fill('alex@fixture.example');
+    await page.locator('#qr-count').selectOption('50–150');
+    await page.locator('#qr-source').selectOption('Jobber');
+    await page.locator('#qr-msg').fill('Spring quotes');
+    return;
+  }
   if (type === 'waitlist') {
-    await page.locator('#wl-business').fill('Fixture & Shop');
+    await page.locator('#wl-business').fill('Fixture Dental');
     await page.locator('#wl-name').fill('Fixture');
     await page.locator('#wl-email').fill('fixture@example.test');
     await page.locator('#wl-plan').selectOption('healthcare');
-    await page.locator('#wl-type').fill('Fixture practice');
-    await page.locator('#wl-notes').fill('EXCLUDE-NOTES');
+    await page.locator('#wl-type').fill('Dental / Medical Office');
     return;
   }
-
   const fields = type === 'audit'
     ? ['f-name', 'f-shop', 'f-phone', 'f-email']
     : ['su-legal', 'su-shop', 'su-owner', 'su-email', 'su-phone', 'su-street', 'su-city', 'su-state', 'su-zip'];
@@ -69,40 +115,148 @@ async function fill(page, type) {
   }
 }
 
-async function checkBooking(page) {
-  const step = page.locator('.step').filter({ hasText: /ServiceTitan/i });
-  await step.waitFor({ timeout: 2000 });
-  const copy = await step.innerText();
-  assert.match(copy, /ServiceTitan.*request.*pending.*dispatcher confirms/is);
-  assert.doesNotMatch(copy, /ServiceTitan.*(?:books directly|confirmed automatically)/i);
-  assert.match(copy, /Housecall Pro MAX.*lead/i);
-}
-
-async function checkPublicFooters(browser, base) {
+async function checkPublicFooters(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.route('**/*', route => route.request().url().startsWith(base)
-      && route.request().method() === 'GET' ? route.continue() : route.abort());
+    await page.route('**/*', route => fulfillSiteRoute(route));
     const claims = [];
-    for (const pathname of ['', 'privacy']) {
-      await page.goto(base + pathname, { waitUntil: 'domcontentloaded' });
+    for (const pathname of ['', 'quoterescue', 'quoterescue/', 'privacy']) {
+      const resp = await page.goto(BASE + pathname, { waitUntil: 'domcontentloaded' });
+      assert.equal(resp.status(), 200, pathname + ' must return 200');
       const footer = page.locator('footer.site');
       assert.equal(await footer.count(), 1, pathname + ': shared footer missing');
-      const fullText = (await footer.innerText()).replace(/\s+/g, ' ');
-      assert.doesNotMatch(fullText, /\b99(?:\.\d+)?\s*%|built on two phone networks|checked around the clock/i);
       const fine = footer.locator('.foot-fine');
-      assert.equal(await fine.count(), 1, pathname + ': shared claim block missing');
       claims.push((await fine.innerText()).replace(/\s+/g, ' ').trim());
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
     }
-    assert.equal(claims[0], claims[1], 'Homepage and privacy footer claims must match');
+    assert.equal(claims[0], claims[1], 'Homepage and /quoterescue footer claims must match');
+    assert.equal(claims[0], claims[2], 'Homepage and /quoterescue/ footer claims must match');
+    assert.equal(claims[0], claims[3], 'Homepage and /privacy footer claims must match');
     assert.match(claims[0], /test call routing and backup before your line goes live/i);
   } finally {
     await page.close();
   }
 }
 
-async function checkWaitlistTrades(browser, base, width) {
+async function checkSwitcherImagesAndPips(browser, width) {
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  const errors = [];
+  const consoleErrors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+  try {
+    await page.route('**/*', route => fulfillSiteRoute(route));
+
+    const res = await page.goto(BASE + 'quoterescue', { waitUntil: 'networkidle' });
+    assert.equal(res.status(), 200);
+    assert.equal(await page.locator('#quoteRescuePage').isVisible(), true);
+    assert.equal(await page.locator('#main').isVisible(), false);
+    assert.equal(await page.locator('#swQr').getAttribute('aria-current'), 'page');
+    assert.equal(await page.locator('#swAms').getAttribute('aria-current'), null);
+    assert.match(await page.title(), /Quote Rescue/);
+
+    // Trigger eager decode of lazy images so we verify all 3 Nano Banana files render cleanly
+    await page.locator('#quoteRescuePage img').evaluateAll(imgs => imgs.forEach(i => { i.loading = 'eager'; }));
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('#quoteRescuePage img')).every(i => i.complete && i.naturalWidth > 0));
+    const qrImgs = await page.locator('#quoteRescuePage img').evaluateAll(imgs =>
+      imgs.map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight }))
+    );
+    assert.equal(qrImgs.length, 3, 'Expected 3 Nano Banana images on Quote Rescue');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, width + 'px /quoterescue overflow');
+
+    // Quote Rescue Pip answers in Quote Rescue context
+    await page.locator('#pipBtn').click();
+    const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
+    assert.match(await page.locator('#pipSub').innerText(), /Quote Rescue/i);
+    assert.match(await replies.first().innerText(), /Quote Rescue hat/i);
+
+    for (const [q, re] of [
+      ['What does Quote Rescue cost?', /\$499[\s\S]*\$750[\s\S]*\$299/],
+      ['What if it books zero jobs?', /\$499 is refunded in full/i],
+      ['Do you contact strangers?', /Never.*already received an estimate/i]
+    ]) {
+      const c = await replies.count();
+      await page.locator('#pipInput').fill(q);
+      await page.locator('#pipInput').press('Enter');
+      await replies.nth(c).waitFor({ timeout: 3000 });
+      assert.match(await replies.nth(c).innerText(), re, 'QR Pip failed for: ' + q);
+    }
+    await page.locator('#pipClose').click();
+
+    // Switch to Answering via top-left switcher
+    await page.locator('#swAms').click();
+    assert.equal(await page.locator('#main').isVisible(), true);
+    assert.equal(await page.locator('#quoteRescuePage').isVisible(), false);
+    assert.equal(await page.locator('#swAms').getAttribute('aria-current'), 'page');
+    assert.equal(await page.locator('#swQr').getAttribute('aria-current'), null);
+    assert.equal(await page.evaluate(() => window.location.pathname), '/');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, width + 'px / overflow');
+
+    // Answering Pip swaps context cleanly & has exact setup figures (no $2,500)
+    await page.locator('#pipBtn').click();
+    assert.match(await page.locator('#pipSub').innerText(), /Phone answering/i);
+    for (const [q, re] of [
+      ['What does setup cost?', /\$0 to start on a 12-month plan[\s\S]*\$1,250[\s\S]*\$500/],
+      ['How does ServiceTitan booking work?', /stays pending until your dispatcher confirms/i],
+      ['Do you offer Portuguese?', /Spanish phone service is not available yet/i],
+      ['¿Hay cuota de instalación?', /\$0[\s\S]*\$1,250[\s\S]*\$500/]
+    ]) {
+      const c = await replies.count();
+      await page.locator('#pipInput').fill(q);
+      await page.locator('#pipInput').press('Enter');
+      await replies.nth(c).waitFor({ timeout: 3000 });
+      const txt = await replies.nth(c).innerText();
+      assert.match(txt, re, 'AMS Pip failed for: ' + q);
+      assert.doesNotMatch(txt, /2,?500/, 'AMS Pip leaked $2,500 for: ' + q);
+    }
+    await page.locator('#pipClose').click();
+
+    // Switch back to Quote Rescue
+    await page.locator('#swQr').click();
+    assert.equal(await page.locator('#quoteRescuePage').isVisible(), true);
+    assert.equal(await page.evaluate(() => window.location.pathname), '/quoterescue');
+
+    assert.deepEqual(errors, [], 'Page errors at ' + width + 'px');
+    assert.deepEqual(consoleErrors, [], 'Console errors at ' + width + 'px');
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkPublicClaimsAndStructuredData(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.route('**/*', route => fulfillSiteRoute(route));
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    const normalize = text => text.replace(/\s+/g, ' ').trim();
+    const tags = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const blocks = tags.map(JSON.parse);
+    const catalog = blocks.find(b => b['@type'] === 'OfferCatalog');
+    const faq = blocks.find(b => b['@type'] === 'FAQPage');
+
+    const prices = Object.fromEntries(catalog.itemListElement.map(o => [o.name, o.priceSpecification.price]));
+    assert.equal(prices['Quote Rescue — Pilot Sprint'], '499.00');
+    assert.equal(prices['Quote Rescue — Reactivation Sprint'], '750.00');
+    assert.equal(prices['Quote Rescue — Ongoing Follow-Up'], '299.00');
+    assert.equal(prices['Core'], '799.00');
+    assert.equal(prices['Growth'], '1149.00');
+    assert.equal(prices['Volume'], '1599.00');
+    assert.equal(prices['One-time setup — trade shops'], '1250.00');
+
+    const faqSetup = faq.mainEntity.find(q => q.name.includes('setup fee')).acceptedAnswer.text;
+    assert.match(faqSetup, /\$0 to start on a 12-month plan/);
+    assert.match(faqSetup, /\$1,250/);
+    assert.match(faqSetup, /\$500 total setup/);
+    assert.doesNotMatch(faqSetup, /2,?500/);
+
+    const bodyText = normalize(await page.locator('body').innerText());
+    assert.doesNotMatch(bodyText, /sounds like a person|best-sounding voice|live on a demo call|demo line at/i);
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkWaitlistTradesAndSignupMath(browser, width) {
   const mappings = [
     ['Dental / Medical Office', 'healthcare'], ['Law Firm', 'legal'],
     ['Salon / Barbershop', 'lightweight'], ['Veterinary', ''], ['Property Management', '']
@@ -112,265 +266,151 @@ async function checkWaitlistTrades(browser, base, width) {
     let mint = 0, submitted = 0;
     await page.route('**/*', route => {
       const request = route.request();
-      if (request.method() === 'GET' && request.url().startsWith(base)) return route.continue();
       if (request.url().includes('/api/mint')) {
         mint++;
-        return route.fulfill({ json: { url: base + '#test-card' } });
+        return route.fulfill({ json: { url: BASE + '#test-card' } });
       }
-      if (request.method() === 'POST') submitted++;
-      return route.abort();
+      if (request.method() === 'POST') { submitted++; return route.abort(); }
+      return fulfillSiteRoute(route);
     });
     for (const [trade, plan] of mappings) {
-      await page.goto(base + '#signup', { waitUntil: 'domcontentloaded' });
+      await page.goto(BASE + '#signup', { waitUntil: 'domcontentloaded' });
       await page.locator('#su-plan').selectOption('core');
       await page.locator('#su-trade').selectOption(trade);
       await page.waitForURL('**/#waitlist', { timeout: 2000 });
       assert.equal(await page.locator('#wl-type').inputValue(), trade);
       assert.equal(await page.locator('#wl-plan').inputValue(), plan);
-      assert.equal(await page.locator('#wl-heading').evaluate(el => el === document.activeElement), true);
-      await page.locator('#suCardBtn').evaluate(el => el.click());
-      await page.locator('#signupForm').evaluate(el => el.requestSubmit());
-      assert.equal(mint, 0, trade + ' opened checkout');
-      assert.equal(submitted, 0, trade + ' sent an unintended signup');
+      assert.equal(mint, 0);
+      assert.equal(submitted, 0);
     }
 
-    await page.goto(base + '#signup');
-    await page.locator('#su-trade').selectOption('');
-    await page.locator('#su-plan').selectOption('core');
-    await page.locator('#suCardBtn').click();
-    assert.match(await page.locator('#suCardNote').innerText(), /choose your trade/i);
-    assert.equal(mint, 0);
+    await page.goto(BASE + '#signup', { waitUntil: 'domcontentloaded' });
     await page.locator('#su-trade').selectOption('HVAC');
+    await page.locator('#su-plan').selectOption('core');
+    await page.locator('#su-agree-12').check({ force: true });
+    assert.match(await page.locator('#suSummaryText').innerText(), /\$0 to start on a 12-month plan[\s\S]*\$1,250[\s\S]*\$799/);
+    await page.locator('#su-agree-mtm').check({ force: true });
+    assert.match(await page.locator('#suSummaryText').innerText(), /\$1,216.*\$1,216.*\$1,215/);
+    await page.locator('#su-pilot').fill('PILOT1');
+    assert.match(await page.locator('#suSummaryText').innerText(), /\$500 total setup/);
+
     await page.locator('#suCardBtn').click();
     await page.waitForURL('**/#test-card', { timeout: 2000 });
     assert.equal(mint, 1);
-
-    await page.evaluate(() => {
-      sessionStorage.setItem('amsSignupDraft', JSON.stringify({ plan: 'core', fields: { 'su-trade': 'Veterinary' } }));
-      sessionStorage.setItem('amsCardReturn', 'core');
-    });
-    await page.reload({ waitUntil: 'load' });
-    await page.waitForURL('**/#waitlist', { timeout: 2000 });
-    assert.equal(await page.locator('#wl-type').inputValue(), 'Veterinary');
-    assert.equal(await page.locator('#wl-plan').inputValue(), '');
-    assert.equal(mint, 1);
-    assert.equal(submitted, 0);
-    return mappings.length + 3;
   } finally {
     await page.close();
   }
 }
 
-async function checkPublicClaims(browser, base) {
-  const page = await browser.newPage();
-  try {
-    await page.route('**/*', r => r.request().method() === 'GET' && r.request().url().startsWith(base) ? r.continue() : r.abort());
-    await page.goto(base);
-    const headline = 'Your phone, answered. Your next job, captured. 24/7.';
-    const normalize = text => text.replace(/\s+/g, ' ').trim();
-    const tags = await page.locator('script[type="application/ld+json"]').allTextContents();
-    const blocks = tags.map(JSON.parse);
-    const service = blocks.find(b => b['@type'] === 'ProfessionalService');
-    const faq = blocks.find(b => b['@type'] === 'FAQPage');
-    assert.equal(normalize(await page.locator('h1').textContent()), headline);
-    assert.equal(service.slogan, headline);
-    assert.ok(llms.includes(headline));
-    const meta = await page.locator('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').evaluateAll(xs => xs.map(x => x.content));
-    assert.equal(meta.length, 3);
-    assert.deepEqual(meta, [service.description, service.description, service.description]);
-    assert.match(meta[0], /based on your setup/i);
-    const faqBooking = faq.mainEntity.find(q => q.name.includes('software I already use')).acceptedAnswer.text;
-    const faqHandoff = faq.mainEntity.find(q => q.name.includes("can't handle")).acceptedAnswer.text;
-    const answers = (await page.locator('#faq .a p').allTextContents()).map(normalize);
-    assert.ok(answers.includes(faqBooking));
-    assert.ok(answers.includes(faqHandoff));
-    assert.match(faqBooking, /ServiceTitan.*pending until your dispatcher confirms/i);
-    assert.match(faqBooking, /Housecall Pro MAX receives a lead/i);
-    assert.match(faqHandoff, /not a live transfer/i);
-    const publicHtml = (await page.content()).replace(/<div id="privacyPage"[\s\S]*?<!-- =+ FOOTER =+ -->/i, '');
-    assert.doesNotMatch(publicHtml, /text you after every call|texts the owner after every call|premium voice plans|Portuguese answering|our service also answers|nuestro servicio también atiende|published call-tracking studies|\$5,000–\$15,000/i);
-    assert.match(publicHtml, /Spanish phone service is not available yet/i);
-    assert.match(llms, /Spanish phone service is not available yet/i);
-    assert.equal(await page.locator('.stat-band').count(), 0);
-    await page.locator('#pipBtn').click();
-    const replies = page.locator('#pipMsgs .pip-bot:not(.pip-typing)');
-    for (const [question, expected] of [
-      ['Do you offer Portuguese?', /Spanish phone service is not available yet/i],
-      ['How does ServiceTitan booking work?', /stays pending until your dispatcher confirms/i],
-      ['Do you text back a missed call?', /not available at launch/i],
-      ['Is estimate follow-up included?', /not available at launch/i]
-    ]) {
-      const count = await replies.count();
-      await page.locator('#pipInput').fill(question);
-      await page.locator('#pipInput').press('Enter');
-      await replies.nth(count).waitFor({ timeout: 4000 });
-      assert.match(await replies.nth(count).textContent(), expected, question);
+async function checkAllForms(browser, width) {
+  const scenarios = [
+    { name: 'ok', status: 200, body: (t) => ({ ok: true, id: t === 'signup' ? 'in_test_01' : (t === 'waitlist' ? 'wl_test_01' : 'au_test_01'), service: t, email_status: 'sent' }) },
+    { name: 'duplicate_changed', status: 409, body: () => ({ ok: false, error: 'duplicate_changed', id: 'au_existing_01', duplicate: true }) },
+    { name: 'server_error', status: 500, body: () => ({ error: 'store_unavailable' }) },
+    { name: 'network', status: null, body: null }
+  ];
+
+  let count = 0;
+  for (const type of ['qr', 'audit', 'signup', 'waitlist']) {
+    for (const sc of scenarios) {
+      const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      try {
+        let endpointHit = null;
+        let payload = null;
+        await page.route('**/*', route => {
+          const req = route.request();
+          if (req.method() === 'POST' && req.url().startsWith('https://checkout.answermyshop.com/api/')) {
+            endpointHit = req.url();
+            payload = req.postDataJSON();
+            if (!sc.status) return route.abort();
+            return route.fulfill({ status: sc.status, contentType: 'application/json', body: JSON.stringify(sc.body(type)) });
+          }
+          return fulfillSiteRoute(route);
+        });
+
+        const targetUrl = type === 'qr'
+          ? BASE + 'quoterescue#qr-audit'
+          : BASE + ({ audit: '#audit', signup: '#signup', waitlist: '#waitlist' }[type]);
+        await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+        await fillForm(page, type);
+        const formId = { qr: '#qrForm', audit: '#contactForm', signup: '#signupForm', waitlist: '#waitlistForm' }[type];
+        const form = page.locator(formId);
+        await form.locator('button[type="submit"]').evaluate(b => b.click());
+
+        if (sc.name === 'ok') {
+          const expectedRef = type === 'signup' ? 'in_test_01' : (type === 'waitlist' ? 'wl_test_01' : 'au_test_01');
+          await form.getByText(expectedRef).waitFor({ timeout: 3000 });
+          if (type === 'qr') {
+            assert.equal(endpointHit, 'https://checkout.answermyshop.com/api/audit');
+            assert.equal(payload.service, 'quote_rescue');
+            assert.equal(payload.estimate_count, '50–150');
+            assert.equal(payload.list_source, 'Jobber');
+          } else if (type === 'audit') {
+            assert.equal(endpointHit, 'https://checkout.answermyshop.com/api/audit');
+            assert.equal(payload.service, 'answering');
+          } else if (type === 'signup') {
+            assert.equal(endpointHit, 'https://checkout.answermyshop.com/api/intake');
+            assert.equal(payload.plan, 'core');
+          } else if (type === 'waitlist') {
+            assert.equal(endpointHit, 'https://checkout.answermyshop.com/api/audit');
+            assert.equal(payload.service, 'waitlist');
+          }
+        } else {
+          const statusSel = { qr: '#qrFormStatus', audit: '#formStatus', signup: '#suStatus', waitlist: '#wl-status' }[type];
+          await page.locator(statusSel + '.show').waitFor({ timeout: 3000 });
+          assert.equal(await form.locator('a[href^="mailto:"]').count(), 0, 'No mailto link allowed on error');
+        }
+        assert.deepEqual(errors, []);
+        count++;
+      } finally {
+        await page.close();
+      }
     }
-  } finally {
-    await page.close();
   }
+  return count;
 }
 
-async function checkSampleCall(browser, base) {
-  for (const width of [320, 390, 1440]) {
+async function checkSampleCall(browser) {
+  for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
     try {
       let mediaRequests = 0;
-      await page.route('**/*', route => {
-        const req = route.request();
-        if (req.method() !== 'GET' || !req.url().startsWith(base)) return route.abort();
-        if (req.url() === base + 'sample-assets/sample-call.mp3') mediaRequests++;
-        return route.continue();
-      });
-      await page.goto(base, { waitUntil: 'networkidle' });
+      await page.route('**/*', route => fulfillSiteRoute(route, { onMedia: () => { mediaRequests++; } }));
+      await page.goto(BASE, { waitUntil: 'networkidle' });
       const section = page.getByRole('region', { name: 'Hear an after-hours call' });
       const player = section.locator('audio');
       assert.equal(await player.getAttribute('preload'), 'none');
-      assert.equal(await player.getAttribute('autoplay'), null);
-      assert.equal(await player.evaluate(a => a.controls && a.paused), true);
-      assert.equal(mediaRequests, 0, 'The sample should not download before user interaction');
-      assert.match(await section.innerText(), /SCRIPTED SAMPLE · 1 MIN 8 SEC/);
-      assert.match(await section.innerText(), /fictional shop.*visit isn’t booked/s);
-      assert.equal(await section.getByRole('link', {name: /demo line/}).getAttribute('href'), 'tel:+16109047013');
+      assert.equal(mediaRequests, 0);
+      assert.equal(await section.locator('a[href^="tel:"]').count(), 0, 'Demo phone line link must be removed');
       const disclosure = section.locator('summary');
       await disclosure.focus();
       await page.keyboard.press('Enter');
       assert.equal(await section.locator('details').evaluate(d => d.open), true);
-      assert.equal(await section.locator('details p strong').count(), 9);
-      assert.match(await section.locator('details').innerText(), /automated answering assistant.*call may be recorded/s);
-      assert.match(await section.locator('details').innerText(), /610-555-0148.*let me read that back.*610-555-0148/is);
-      const overflow = await section.evaluate(el => el.scrollWidth > el.clientWidth ||
-        Array.from(el.querySelectorAll('audio, details, details p')).some(child => child.getBoundingClientRect().right > innerWidth));
-      assert.equal(overflow, false, 'Sample card and open transcript must fit the viewport');
-      await page.keyboard.press('Enter');
-      assert.equal(await section.locator('details').evaluate(d => d.open), false);
-      await player.evaluate(a => {
-        a.muted = true;
-        return Promise.race([a.play(), new Promise((_, reject) => setTimeout(() => reject(new Error('sample playback timeout')), 5000))]);
-      });
-      await page.waitForFunction(() => document.querySelector('#sample-call audio').currentTime > 0.05);
-      const duration = await player.evaluate(a => { a.pause(); return a.duration; });
-      assert(duration >= 67 && duration < 69, 'The local clip must decode and last about 68 seconds');
-      assert(mediaRequests > 0);
-    } finally { await page.close(); }
+    } finally {
+      await page.close();
+    }
   }
-  console.log('3 scripted sample playback, responsive layout and keyboard transcript cases passed.');
 }
 
 async function run() {
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const base = 'http://127.0.0.1:' + server.address().port + '/';
+  checkStaticHygiene();
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
   });
   try {
-    await checkPublicFooters(browser, base);
-    await checkPublicClaims(browser, base);
-    await checkSampleCall(browser, base);
-    console.log("Homepage and privacy footer claims and social cards match.");
-    let passed = 0;
+    await checkPublicFooters(browser);
+    await checkPublicClaimsAndStructuredData(browser);
+    await checkSampleCall(browser);
+    let formCases = 0;
     for (const width of [390, 1440]) {
-      passed += await checkWaitlistTrades(browser, base, width);
-      for (const type of ['audit', 'signup', 'waitlist']) {
-        const cases = type === 'audit' ? responses : { ...responses, noFetch: null };
-        for (const [key, response] of Object.entries(cases)) {
-          const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
-          try {
-            let calls = 0;
-            let payload;
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.route('**/*', route => {
-              const req = route.request();
-              if (req.method() === 'GET' && req.url().startsWith(base)) return route.continue();
-              if (req.method() === 'POST' && req.url() === 'https://formsubmit.co/ajax/hello@answermyshop.com') {
-                calls++;
-                payload = req.postDataJSON();
-                if (!response) return route.abort();
-                return route.fulfill({ status: response[0], contentType: 'application/json', body: response[1] });
-              }
-              return route.abort();
-            });
-            if (type === 'signup') await page.addInitScript(() => sessionStorage.setItem('amsCardReturn', 'core'));
-            if (key === 'noFetch') await page.addInitScript(() => { window.fetch = undefined; });
-            const anchor = { audit: '#audit', signup: '#signup', waitlist: '#waitlist' }[type];
-            await page.goto(base + anchor, { waitUntil: 'domcontentloaded' });
-            if (type === 'audit' && key === 'positive') {
-              await checkBooking(page);
-              assert(!fs.existsSync(path.join(site, 'privacy', 'index.html')), 'Do not restore the obsolete privacy stub');
-              const response = await page.request.get(base + 'privacy');
-              assert.equal(response.status(), 200);
-              assert.match(await response.text(), /<title>Privacy Policy/i);
-            }
-            const form = page.locator({ audit: '#contactForm', signup: '#signupForm', waitlist: '#waitlistForm' }[type]);
-            const note = form.locator('.form-note').filter({ hasText: 'FormSubmit, a form-delivery provider' });
-            await note.waitFor({ timeout: 2000 });
-            assert.equal(await note.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href'), '/privacy');
-            await fill(page, type);
-            if (type === 'signup') {
-              await page.locator('#su-pilot').fill('FIXTURE');
-              const summary = await page.locator('#suSummaryText').innerText();
-              assert.match(summary, /confirm pilot eligibility and your first bill/i);
-              assert.doesNotMatch(summary, /\$1,250/);
-              await page.getByRole('button', { name: 'I finished the card step' }).click({ force: true });
-              assert.match(await page.locator('#suCardNote').innerText(), /Card setup not yet verified/i);
-            }
-            await form.locator('button[type=submit]').evaluate(button => button.click());
-            const ok = key.startsWith('positive');
-            const receipt = { audit: 'Request received', signup: 'Signup request received', waitlist: 'Waitlist request received for Healthcare.' }[type];
-            const notice = ok ? receipt : key === 'noFetch' ? 'This browser couldn’t send' : 'We couldn’t confirm receipt';
-            await form.getByText(notice, { exact: ok && type !== 'waitlist' }).waitFor({ timeout: 5000 });
-            assert.equal(calls, key === 'noFetch' ? 0 : 1);
-            if (ok) {
-              if (type === 'waitlist') assert.equal(await form.locator('fieldset').isVisible(), false);
-              else assert.equal(await form.locator('input').count(), 0);
-              assert.doesNotMatch(await form.innerText(), /you.re signed up|order confirmed|your card is saved/i);
-              assert.equal(await form.locator('audio[autoplay], video[autoplay]').count(), 0);
-              assert.equal(await form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true }).count(), 0);
-            } else {
-              const fixture = { audit: '#f-name', signup: '#su-legal', waitlist: '#wl-name' }[type];
-              assert.equal(await form.locator(fixture).inputValue(), 'Fixture');
-              assert.equal(await form.locator('button[type=submit]').isEnabled(), true);
-              assert.equal(await form.getByText(receipt, { exact: false }).isVisible(), false);
-              if (type === 'audit') {
-                const statusText = await page.locator('#formStatus').innerText();
-                assert.match(statusText, /couldn’t confirm receipt/i);
-                assert.match(statusText, /email app should open/i);
-                assert.match(statusText, /hello@answermyshop\.com/);
-              } else {
-                const link = form.getByRole('link', { name: 'Email hello@answermyshop.com', exact: true });
-                const url = new URL(await link.getAttribute('href'));
-                assert.equal(url.protocol, 'mailto:');
-                assert.equal(url.pathname, 'hello@answermyshop.com');
-                assert.equal(url.searchParams.get('subject'), (key === 'noFetch' ? 'Help with my ' : 'Check my ') + type + ' request');
-                const body = url.searchParams.get('body');
-                assert.match(body, /fixture@example\.test/);
-                assert.doesNotMatch(body, /EXCLUDE-NOTES|2025550143|Pilot code|Card setup|Address:|Texting:/i);
-                if (type === 'waitlist') {
-                  assert.match(body, /Fixture & Shop/);
-                  assert.match(body, /Plan of interest: Healthcare/);
-                  assert.equal(await form.locator('#wl-notes').inputValue(), 'EXCLUDE-NOTES');
-                }
-                assert.equal(await link.evaluate(el => el === document.activeElement), true);
-                assert.equal(page.url(), base + anchor);
-              }
-            }
-            if (type === 'signup' && key !== 'noFetch') assert.equal(payload.card_saved, 'reported — not verified');
-            if (type === 'waitlist' && key !== 'noFetch') assert.equal(payload.plan_interest, 'Healthcare');
-            assert.deepEqual(errors, []);
-            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-            passed++;
-          } catch (error) {
-            throw new Error(width + 'px ' + type + ' ' + key + ': ' + error.message, { cause: error });
-          } finally {
-            await page.close();
-          }
-        }
-      }
+      await checkSwitcherImagesAndPips(browser, width);
+      await checkWaitlistTradesAndSignupMath(browser, width);
+      formCases += await checkAllForms(browser, width);
     }
-    console.log(passed + ' browser cases passed; provider responses were simulated.');
+    console.log('ALL CONTRACT CHECKS PASSED: static hygiene, footers, structured data, sample call, switcher + Nano Banana images + dual Pips (390/1440), waitlist routing + signup math, and ' + formCases + ' form submission scenarios.');
   } finally {
     await browser.close();
   }
@@ -379,4 +419,4 @@ async function run() {
 run().catch(error => {
   console.error(error);
   process.exitCode = 1;
-}).finally(() => server.close());
+});

@@ -1,41 +1,60 @@
 # Answer My Shop
 
-Your phone, answered. Your next job, captured. 24/7.
-
-> Answer My Shop helps HVAC, plumbing, electrical and auto repair shops handle calls they cannot answer. The caller's next step depends on the shop's signed setup: a confirmed booking, a request for the shop to confirm, or a message. Texting is not available at launch and will be tested separately before use.
+> Answer My Shop serves HVAC, plumbing, electrical, auto repair, roofing, and remodeling shops across the United States. Our lead offer is **Quote Rescue** (done-for-you follow-up on unsold estimates). Our established service line is **24/7 Phone Answering**, built and tested per shop before any forwarding goes live.
 
 Website: https://answermyshop.com/
+Quote Rescue: https://answermyshop.com/quoterescue
 Contact: hello@answermyshop.com
-Based in: Pennsylvania's Lehigh Valley, United States. U.S. shops can request the free after-hours audit.
-Existing phone number: The shop keeps its number and controls forwarding. We do not port it.
+Based in: Pennsylvania's Lehigh Valley, United States.
 
-## Plans and signup
+## Lead Offer: Quote Rescue (Unsold Estimate Follow-Up)
 
-Trade plans have a signup-request path. A submitted request or saved card does not activate service or create a charge. Setup, testing and shop sign-off come before forwarding goes live.
+URL: https://answermyshop.com/quoterescue
+
+Quote Rescue works the estimates a shop already gave that went quiet — by text and email in the shop's own name, referencing the actual job quoted. Only existing-relationship contacts who received an estimate from the shop are contacted; never cold or purchased lists. Opt-outs are honored immediately and suppressed permanently. Every message is approved by the shop before the first send.
+
+- Free Unsold-Estimate Audit: we count and clean the shop's real export (Jobber, Housecall Pro, ServiceTitan, Shopmonkey, or spreadsheet) before the shop spends a dollar.
+- Pilot Sprint: $499 one-time for the first pilot shops (up to 300 unsold estimates; refunded in full if zero jobs book in 30 days).
+- Standard Reactivation Sprint: $750 one-time (up to 300 unsold estimates; 14/30/60-day sequence, replies handled, warm replies handed off same day, Monday report in booked dollars).
+- Ongoing Follow-Up: $299/month, month-to-month (every new unsold estimate followed up at 48 hours, 7 days, and 21 days; cancel any time).
+- No invented recovery rates or guaranteed job counts: the audit uses the shop's own list and Monday reports track real booked jobs in dollars.
+
+## Established Service Line: Phone Answering
+
+URL: https://answermyshop.com/
+
+Your phone, answered. Your next job, captured. 24/7.
+
+Answer My Shop helps HVAC, plumbing, electrical, and auto repair shops plan and build 24/7 call answering around their own services and rules. The shop keeps its existing phone number and controls call forwarding; we never port it. Every shop's call flow, calendar connection, and emergency rules are built, tested, and signed off by the shop before forwarding goes live. A submitted signup request or saved card does not activate service or create a charge.
+
+### Answering Plans & Setup
 
 - Core: $799/month with 1,200 answering minutes included.
 - Growth: $1,149/month with 2,400 answering minutes included.
 - Volume: $1,599/month with 4,000 answering minutes included.
-- Trade setup: $2,500. Month-to-month setup is billed over the first three monthly bills in installments of $833, $833 and $834. With a 12-month agreement, setup is waived; the portion for the remaining months is due upon early cancellation under the written terms.
-- Trade overage: $0.35 per extra minute, subject to the usage terms. We report overage before billing it.
+- Setup — lead framing: **$0 to start on a 12-month plan** (standard setup of $1,250 is waived on a 12-month plan; leaving early owes only the pro-rated portion for the months remaining). On month-to-month, standard setup ($1,250) is split over the first three monthly bills ($417, $417, and $416).
+- Pilot setup: **$500 total** for the first 3 pilot shops (also available to Quote Rescue customers who add answering within 90 days), in exchange for a testimonial and shared results.
+- Trade overage: $0.35 per extra minute, averaged over a rolling three months (one month in month one, two months in month two, trailing three months thereafter), reported on the Monday report before billing.
 
-Healthcare, Legal intake and Lightweight are **waitlist only**. Joining the waitlist is not signup, requires no card and carries no charge. There is no checkout for these plans.
+Healthcare, Legal intake, and Lightweight are **waitlist only**. Joining the waitlist is not signup, requires no card, and carries no charge.
 
-- Published Lightweight terms, not an invitation to sign up: $449/month with 500 answering minutes included; $0.35 per extra minute, based on one month in month one, two months in month two and the trailing three months thereafter, reported before billing. Setup is $995, split into $332, $332 and $331 on the first three monthly bills, or waived on a 12-month agreement with the remaining-months portion due on early exit. Lightweight is not eligible for the trades pilot concession.
+- Published Lightweight terms (waitlist only): $449/month with 500 answering minutes included; $0.35/min overage under the same rolling average; $995 setup split into $332, $332, and $331 on the first three bills, or waived on a 12-month agreement with the remaining-months portion due on early exit.
 
-## Booking and caller handling
+### Booking, Safety & Scope
 
-- Booking depends on the shop's approved rules and integration. With Jobber and Shopmonkey, direct booking is available after the connection is set up and tested. With ServiceTitan, requests remain pending until a dispatcher confirms. On Housecall Pro MAX, the connection sends a lead for the office to follow up. A pending request is not a confirmed booking.
-- The intake is tailored to the shop. For example, a home-service caller may need to give the service address, while an auto repair caller is asked about the vehicle rather than a home address.
-- We verify texting separately before turning it on. Review requests require texting and a verified completed-job signal; a booking alone is not enough.
-- The opening identifies the automated assistant and gives the recording notice.
-- When someone is in danger, the safety instruction comes first. The caller is directed to emergency services without waiting for the shop to answer. The service does not troubleshoot dangerous situations.
-- The design uses primary and backup phone routes. Both routes and failure handling are tested before a shop forwards live customer calls. There is no uptime guarantee or published measured availability yet.
-- Phone answering is available in English. Spanish phone service is not available yet. Website chat and phone-service language support are separate.
+- Booking depends on the shop's approved rules and tested integration. Once set up and tested, Jobber and Shopmonkey support direct booking. ServiceTitan receives a request that stays pending until a dispatcher confirms. Housecall Pro MAX receives a lead for the office to schedule. A pending request is not a confirmed booking.
+- Intake is tailored by trade (service address for home-service shops; vehicle year/make/model for auto repair, never a home address).
+- Answering texting features are verified separately before turning them on and are not active at launch. Review requests require texting and a verified completed-job signal.
+- The opening identifies the shop's automated answering assistant and gives the call recording notice.
+- Safety first: any report of gas smell, fire, sparking, carbon-monoxide symptoms, injury, or medical distress triggers an immediate instruction to hang up and call 911 (and leave the building first for gas) without troubleshooting.
+- Primary and backup phone routes and failure handling are tested before a shop forwards live customer calls. No uptime guarantee or measured availability claim is published.
+- Phone answering is in English. Spanish phone service is not available yet. Website chat (Pip) and phone-service language support are separate.
 
-## Learn more
+## Links
 
-- Request a free after-hours audit: https://answermyshop.com/#audit
-- See pricing and the waitlist: https://answermyshop.com/#pricing
-- Privacy policy: https://answermyshop.com/privacy
-- Email: hello@answermyshop.com
+- Quote Rescue (lead offer): https://answermyshop.com/quoterescue
+- Quote Rescue Free Unsold-Estimate Audit: https://answermyshop.com/quoterescue#qr-audit
+- Phone Answering & Free After-Hours Audit: https://answermyshop.com/#audit
+- Answering Pricing & Waitlist: https://answermyshop.com/#pricing
+- Privacy Policy: https://answermyshop.com/privacy
+- Contact: hello@answermyshop.com
